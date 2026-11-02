@@ -354,7 +354,7 @@ export function drawHealthBar(
 const HP_BAR_W = 60;
 const HP_BAR_H = 12;
 const HP_X = VIEWPORT_X0 + floor((render_width - HP_BAR_W)/2);
-const HP_Y = VIEWPORT_Y0 + render_height - HP_BAR_H - 8;
+const HP_Y = VIEWPORT_Y0 + render_height + 2; // dcexjam26 - HP_BAR_H - 8;
 let color_temp = vec4();
 type IncomingDamage = {
   start: number;
@@ -638,7 +638,7 @@ function bumpEntityCallback(target_ent: Entity): void {
 }
 
 const MOVE_BUTTONS_X0 = MINIMAP_X;
-const MOVE_BUTTONS_Y0 = 179;
+const MOVE_BUTTONS_Y0 = game_height - (MOVE_BUTTON_H + MOVE_BUTTON_YPAD) * 2;
 
 
 function useNoText(): boolean {
@@ -821,7 +821,7 @@ function playCrawl(): void {
 
 
   // Escape / open/close menu button - *before* pauseMenu()
-  button_x0 = 317;
+  button_x0 = game_width - MOVE_BUTTON_W - 3;
   button_y0 = 3;
   let menu_up = frame_map_view || build_mode || overlay_menu_up;
   let menu_actions: ActionKey[] = ['menu'];

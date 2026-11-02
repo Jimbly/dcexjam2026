@@ -66,6 +66,7 @@ import {
   v3copy,
   v3lerp,
   v4copy,
+  vec2,
   Vec2,
   Vec4,
   vec4,
@@ -146,6 +147,7 @@ import {
   crawlerScriptAPIClientCreate,
 } from './crawler_script_api_client';
 import { dialogReset } from './dialog_system';
+import { render_height, render_width } from './globals';
 
 const { PI, max, floor, round } = Math;
 
@@ -1300,8 +1302,8 @@ export function crawlerRenderFramePrep(param: RenderFramePrepParam): void {
   } = param;
   let cv = crawlerRenderViewportGet();
   let do_postprocess = false;
-  let ppw = cv.w;
-  let pph = cv.h;
+  let ppw = cv.w * 2; // dcexjam26
+  let pph = cv.h * 2; // dcexjam26
   if (setting_pixely) {
     do_postprocess = true;
   } else if (cv.flip_h) {
@@ -1455,6 +1457,9 @@ export function crawlerRenderFrame(is_first_viewport: boolean, no_controller?: b
       let viewport = crawlerCalc3DViewport();
       applyCopy({
         shader: 'palettize',
+        params: {
+          half_texel_size: vec2(0.25/render_width, 0.25/render_height),
+        },
         final: effectsIsFinal(), clear: true, clear_all: true,
         viewport,
       });
