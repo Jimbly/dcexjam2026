@@ -1,6 +1,5 @@
 /* eslint-disable n/global-require */
 /* eslint @stylistic/comma-spacing:error*/
-
 import assert from 'assert';
 import { autoAtlasTextureOpts } from 'glov/client/autoatlas';
 import { bindUIStartup } from 'glov/client/bind_ui';
@@ -112,7 +111,14 @@ export function main(): void {
   let need_dfdxy = false;
 
   // @ts-expect-error truthy
-  if (!'AA hires pixel art') {
+  if ('dcexjam26') {
+    use_fbos = 0;
+    settingsSet('pixely', 3);
+    settingsSet('filter', 1);
+    settingsSet('entity_split', 0);
+    settingsSet('entity_nosplit_use_near', 1);
+  // @ts-expect-error truthy
+  } else if (!'AA hires pixel art') {
     need_dfdxy = true;
     antialias = true; // antialiases 3D geometry edges only
     use_fbos = 1;
@@ -180,6 +186,7 @@ export function main(): void {
   const font_info_04b03x1 = require('./img/font/04b03_8x1.json');
   const font_info_palanquin32 = require('./img/font/palanquin32.json');
   let pixely = settings.pixely === 2 ? 'strict' : settings.pixely ? 'on' : false;
+  pixely = 'strict'; // dcexjam26
   let font;
   if (pixely === 'strict') {
     font = { info: font_info_04b03x1, texture: 'font/04b03_8x1' };
@@ -203,7 +210,7 @@ export function main(): void {
     game_height,
     pixely,
     font,
-    viewport_postprocess: true,
+    //viewport_postprocess: true, // dcexjam26
     antialias,
     znear: 11,
     zfar: 2000,

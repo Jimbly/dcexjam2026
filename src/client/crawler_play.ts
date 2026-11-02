@@ -7,7 +7,6 @@ import { cmd_parse } from 'glov/client/cmds';
 import { dynGeomForward, dynGeomUp } from 'glov/client/dyn_geom';
 import {
   applyCopy,
-  applyPixelyExpand,
   effectsIsFinal,
   effectsPassAdd,
   effectsPassConsume,
@@ -1454,7 +1453,8 @@ export function crawlerRenderFrame(is_first_viewport: boolean, no_controller?: b
       crawlerRenderEntities(SPLIT_ALL, ignore_vis);
       profilerStopStart('bottom');
       let viewport = crawlerCalc3DViewport();
-      applyPixelyExpand({
+      applyCopy({
+        shader: 'palettize',
         final: effectsIsFinal(), clear: true, clear_all: true,
         viewport,
       });
@@ -1684,6 +1684,10 @@ export function crawlerPlayStartup<AppEntity extends Entity>(param: {
 
   registerShader('copy_depth', {
     fp: 'shaders/copy_depth.fp',
+  });
+
+  registerShader('palettize', {
+    fp: 'shaders/palettize.fp',
   });
 
   setting_pixely = settings.pixely;
