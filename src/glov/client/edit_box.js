@@ -383,6 +383,7 @@ class GlovUIEditBox {
     }
     let drag = inputDrag({
       ...clipped_rect,
+      min_dist: 4,
       eat_clicks: true,
     });
     if (drag) {
@@ -1011,7 +1012,11 @@ class GlovUIEditBox {
     }
     // Eat mouse events going to the edit box
     if (allow_focus) {
-      mouseConsumeClicks(clipped_rect);
+      if (!this.dom_backed) {
+        // don't consume clicks here, it breaks drags, we're consuming clicks naturally with inputDrag and mouseDownEdge
+      } else {
+        mouseConsumeClicks(clipped_rect);
+      }
     }
 
     // TODO: move this global and overridable
