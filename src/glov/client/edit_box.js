@@ -318,7 +318,7 @@ class GlovUIEditBox {
   texteditGetWidth(n/*: number*/, i/*: number*/)/*: number*/ {
     let text = this.textedit_string.text;
     return text[n + i] === '\n' ? STB_TEXTEDIT_GETWIDTH_NEWLINE :
-      uiGetFont().getCharacterWidth(this.font_style, this.font_height, text.charCodeAt(n));
+      uiGetFont().getCharacterWidth(this.font_style, this.font_height, text.charCodeAt(n + i));
   }
   texteditCanInsert(where/*: number*/, chars/*: string*/)/*: boolean*/ {
     if (!this.max_len) {
