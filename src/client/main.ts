@@ -6,6 +6,7 @@ import { bindUIStartup } from 'glov/client/bind_ui';
 import { ChatUI, chatUICreate } from 'glov/client/chat_ui';
 import { MODE_DEVELOPMENT, platformGetID } from 'glov/client/client_config';
 import { cmd_parse } from 'glov/client/cmds';
+import { applyCopy, effectsQueue, registerShader } from 'glov/client/effects';
 import * as engine from 'glov/client/engine';
 import { environmentsInit } from 'glov/client/environments';
 import { Font, fontCreate } from 'glov/client/font';
@@ -34,6 +35,7 @@ import {
 } from './crawler_play.js';
 import { crawlerRenderSetLODBiasRange } from './crawler_render';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
+import { palette_packed } from './palette';
 import { playStartup } from './play';
 import { SOUND_DATA } from './sound_data';
 import { titleInit, titleStartup } from './title';
@@ -52,6 +54,7 @@ Z.DIALOG = 140;
 Z.STATUS = 160;
 Z.CHAT_FOCUSED = 100;
 Z.FLOATERS = 250;
+Z.REPALETTE = 99999;
 
 let fonts: Font[] | undefined;
 
@@ -66,6 +69,18 @@ export let chat_ui: ChatUI;
 
 export function chatUI(): ChatUI {
   return chat_ui;
+}
+
+export function doRepalette(): void {
+  effectsQueue(Z.REPALETTE, function () {
+    applyCopy({
+      shader: 'repalette',
+      params: {
+        param: [1, 1],
+        pal: palette_packed,
+      },
+    });
+  });
 }
 
 export function main(): void {
@@ -214,8 +229,9 @@ export function main(): void {
     antialias,
     znear: 11,
     zfar: 2000,
-    do_borders: false,
+    do_borders: true,
     show_fps: false,
+    pixel_perfect: 1,
     ui_sprites: {
       ...spriteSetGet('pixely'),
       // color_set_shades: [1, 1, 1],
@@ -246,6 +262,7 @@ export function main(): void {
   v4copy(engine.border_clear_color, clear_color);
   v4copy(engine.border_color, clear_color);
   crawlerRenderSetUIClearColor(clear_color);
+  engine.setBorderClearColor([0.1, 0.1, 0.4, 1]);
 
   if (settings.filter === 0) {
     textureDefaultFilters(gl.NEAREST, gl.NEAREST);
@@ -298,6 +315,10 @@ export function main(): void {
   playStartup();
 
   bindUIStartup();
+
+  registerShader('repalette', {
+    fp: 'shaders/repalette.fp',
+  });
 
   engine.setState(titleInit);
   titleStartup();

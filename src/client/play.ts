@@ -173,7 +173,7 @@ import {
   VIEWPORT_Y0,
 } from './globals';
 import { levelGenTest } from './level_gen_test';
-import { chatUI } from './main';
+import { chatUI, doRepalette } from './main';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
 import {
@@ -522,7 +522,7 @@ function calcAttackCameraOffs(): Vec3 {
 const ENEMY_HP_BAR_W = render_width / 4;
 const ENEMY_HP_BAR_X = VIEWPORT_X0 + (render_width - ENEMY_HP_BAR_W)/2;
 const ENEMY_HP_BAR_Y = VIEWPORT_Y0 + 8;
-const ENEMY_HP_BAR_H = HP_BAR_H * 0.75;
+const ENEMY_HP_BAR_H = HP_BAR_H;
 function drawEnemyStats(ent: Entity): void {
   let stats = ent.data.stats;
   if (!stats) {
@@ -1002,6 +1002,8 @@ export function play(dt: number): void {
     return profilerStopFunc();
   }
   profilerStart('top');
+
+  doRepalette();
 
   if (engine.DEBUG) {
     let tex_load_count = textureLoadCount();

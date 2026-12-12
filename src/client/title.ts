@@ -91,6 +91,7 @@ function localStorageCachedInit(): void {
 }
 
 function title(dt: number): void {
+  main.doRepalette();
   main.chat_ui.run({
     hide: true,
   });
