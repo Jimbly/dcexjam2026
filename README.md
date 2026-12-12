@@ -1,16 +1,8 @@
-JavaScript GLOV.js framework - Crawler Demo
+DCEXJam2026 - Theme: (Stone Egg Image)
 ============================
 
-TODO
-====
-* shaders weren't merged, dual-tint, aniso probably wrong
-* Forward zoom auto hotzone
-* simplify buttons and get hotkeys showing up on them
-* Merge from moraff, maybe?
-  * atlas swaps in vstyle
-  * floor/ceiling images
+Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "TBD"
 
 Credits
 =======
 
-* Player placeholder derived from art by Clint Bellanger - https://opengameart.org/content/first-person-dungeon-crawl-art-pack
