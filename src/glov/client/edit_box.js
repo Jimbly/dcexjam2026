@@ -318,7 +318,7 @@ class GlovUIEditBox {
   texteditGetWidth(n/*: number*/, i/*: number*/)/*: number*/ {
     let text = this.textedit_string.text;
     return text[n + i] === '\n' ? STB_TEXTEDIT_GETWIDTH_NEWLINE :
-      uiGetFont().getCharacterWidth(this.font_style, this.font_height, text.charCodeAt(n));
+      uiGetFont().getCharacterWidth(this.font_style, this.font_height, text.charCodeAt(n + i));
   }
   texteditCanInsert(where/*: number*/, chars/*: string*/)/*: boolean*/ {
     if (!this.max_len) {
@@ -377,15 +377,18 @@ class GlovUIEditBox {
     let { x, y } = this;
     let mouse_down = mouseDownEdge(clipped_rect);
     if (mouse_down) {
-      stb_textedit_click(this.textedit_string, this.textedit_state, mouse_down.pos[0] - x, mouse_down.pos[1] - y);
+      stb_textedit_click(this.textedit_string, this.textedit_state,
+        mouse_down.pos[0] - x + this.scroll_left, mouse_down.pos[1] - y);
       this.focus();
     }
     let drag = inputDrag({
       ...clipped_rect,
+      min_dist: 4,
       eat_clicks: true,
     });
     if (drag) {
-      stb_textedit_drag(this.textedit_string, this.textedit_state, drag.cur_pos[0] - x, drag.cur_pos[1] - y);
+      stb_textedit_drag(this.textedit_string, this.textedit_state,
+        drag.cur_pos[0] - x + this.scroll_left, drag.cur_pos[1] - y);
       this.focus();
     }
     if (mouse_down || drag || mouseOver(clipped_rect)) {
@@ -1009,7 +1012,11 @@ class GlovUIEditBox {
     }
     // Eat mouse events going to the edit box
     if (allow_focus) {
-      mouseConsumeClicks(clipped_rect);
+      if (!this.dom_backed) {
+        // don't consume clicks here, it breaks drags, we're consuming clicks naturally with inputDrag and mouseDownEdge
+      } else {
+        mouseConsumeClicks(clipped_rect);
+      }
     }
 
     // TODO: move this global and overridable
