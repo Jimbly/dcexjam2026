@@ -239,8 +239,8 @@ settingsRegister({
       }
       setTimeout(() => {
         setting_pixely = settings.pixely;
-        engine.setPixelyStrict(setting_pixely === 2);
-        engine.setViewportPostprocess(setting_pixely >= 2);
+        // dcexjam26 engine.setPixelyStrict(setting_pixely === 2);
+        // dcexjam26 engine.setViewportPostprocess(setting_pixely >= 2);
         callEach(on_pixely_change, null, setting_pixely);
       }, 1);
     },
@@ -1302,8 +1302,8 @@ export function crawlerRenderFramePrep(param: RenderFramePrepParam): void {
   } = param;
   let cv = crawlerRenderViewportGet();
   let do_postprocess = false;
-  let ppw = cv.w * 2; // dcexjam26
-  let pph = cv.h * 2; // dcexjam26
+  let ppw = cv.w * 4; // dcexjam26
+  let pph = cv.h * 4; // dcexjam26
   if (setting_pixely) {
     do_postprocess = true;
   } else if (cv.flip_h) {
@@ -1448,7 +1448,7 @@ export function crawlerRenderFrame(is_first_viewport: boolean, no_controller?: b
   let cv = crawlerRenderViewportGet();
   if (setting_pixely) {
     effectsPassConsume();
-    if (setting_pixely === 3) {
+    if (setting_pixely >= 2) { // dcexjam26
       profilerStopStart('renderAll');
       render(game_state, script_api, SPLIT_ALL);
       profilerStopStart('drawEntitiesAll');
@@ -1456,9 +1456,9 @@ export function crawlerRenderFrame(is_first_viewport: boolean, no_controller?: b
       profilerStopStart('bottom');
       let viewport = crawlerCalc3DViewport();
       applyCopy({
-        shader: 'palettize',
+        shader: setting_pixely === 3 ? 'palettize' : undefined,
         params: {
-          half_texel_size: vec2(0.25/render_width, 0.25/render_height),
+          half_texel_size: vec2(0.125/render_width, 0.125/render_height),
         },
         final: effectsIsFinal(), clear: true, clear_all: true,
         viewport,

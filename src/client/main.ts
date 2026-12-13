@@ -26,7 +26,7 @@ import * as ui from 'glov/client/ui';
 import { getURLBase } from 'glov/client/urlhash';
 import { v4copy, vec4 } from 'glov/common/vmath';
 // import './client_cmds.js'; // for side effects
-import { crawlerBuildModeStartup } from './crawler_build_mode';
+import { buildModeActive, crawlerBuildModeStartup } from './crawler_build_mode';
 import { controllerAllowOverlapViaDoorToVacate } from './crawler_controller';
 import { drawableSpriteLoadNear } from './crawler_entity_client';
 import {
@@ -71,16 +71,37 @@ export function chatUI(): ChatUI {
   return chat_ui;
 }
 
+let repalette_on = true;
+
+export function repaletteToggle(): void {
+  repalette_on = !repalette_on;
+  if (repalette_on) {
+    settingsSet('pixely', 3);
+  } else {
+    settingsSet('pixely', 2);
+  }
+}
+
 export function doRepalette(): void {
-  effectsQueue(Z.REPALETTE, function () {
-    applyCopy({
-      shader: 'repalette',
-      params: {
-        param: [1, 1],
-        pal: palette_packed,
-      },
+  if (repalette_on) {
+    effectsQueue(Z.REPALETTE, function () {
+      applyCopy({
+        shader: 'repalette',
+        params: {
+          param: [1, 1],
+          pal: palette_packed,
+        },
+      });
     });
-  });
+  }
+}
+
+function preTickFunc(): void {
+  if (buildModeActive() || !repalette_on) {
+    engine.setRenderDims(0, 0);
+  } else {
+    engine.setRenderDims(game_width, game_height);
+  }
 }
 
 export function main(): void {
@@ -128,7 +149,15 @@ export function main(): void {
   // @ts-expect-error truthy
   if ('dcexjam26') {
     use_fbos = 0;
-    settingsSet('pixely', 3);
+    // @ts-expect-error truthy
+    if (!'testing') {
+      repalette_on = false;
+      settingsSet('pixely', 2);
+    } else {
+      repalette_on = true;
+      settingsSet('pixely', 3);
+    }
+    crawlerRenderSetLODBiasRange(0, 0);
     settingsSet('filter', 1);
     settingsSet('entity_split', 0);
     settingsSet('entity_nosplit_use_near', 1);
@@ -320,6 +349,7 @@ export function main(): void {
     fp: 'shaders/repalette.fp',
   });
 
+  engine.addPreTickFunc(preTickFunc);
   engine.setState(titleInit);
   titleStartup();
 }

@@ -1,5 +1,7 @@
 #pragma WebGL2
 
+// Full-screen quantize to palette entries
+
 precision lowp float;
 
 varying vec2 interp_texcoord;
@@ -16,7 +18,7 @@ void main()
   vec3 tex = texture2D(inputTexture0, interp_texcoord).rgb;
   vec3 color = pal[0];
   float dist = colordist(tex, color);
-  for (int i=1; i < 16; i++) {
+  for (int i=1; i < 4; i++) {
     float dist2 = colordist(tex, pal[i]);
     if (dist2 < dist) {
       dist = dist2;

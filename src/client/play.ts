@@ -104,7 +104,6 @@ import {
   controllerOnBumpEntity,
   CrawlerController,
   crawlerControllerTouchHotzonesAuto,
-  shiftDown,
 } from './crawler_controller';
 import {
   crawlerEntityClientStartupEarly,
@@ -173,7 +172,7 @@ import {
   VIEWPORT_Y0,
 } from './globals';
 import { levelGenTest } from './level_gen_test';
-import { chatUI, doRepalette } from './main';
+import { chatUI, doRepalette, repaletteToggle } from './main';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
 import {
@@ -731,9 +730,9 @@ function playCrawl(): void {
   if (build_mode && !controller.ignoreGameplay()) {
     let build_y = MINIMAP_Y + minimap_display_h + 2;
     crawlerBuildModeUI({
-      x: MINIMAP_X,
+      x: game_width - 80,
       y: build_y,
-      w: game_width - MINIMAP_X - 2,
+      w: 80 - 2,
       h: MOVE_BUTTONS_Y0 - build_y - 2,
       map_view: frame_map_view,
     });
@@ -1032,12 +1031,15 @@ export function play(dt: number): void {
   if (keyDownEdge(KEYS.F)) {
     settingsSet('filter', 1 - settings.filter);
   }
+  // if (keyDownEdge(KEYS.G)) {
+  //   const types = ['instant', 'instantblend', 'queued', 'queued2'];
+  //   let type_idx = types.indexOf(controller.getControllerType());
+  //   type_idx = (type_idx + (shiftDown() ? -1 : 1) + types.length) % types.length;
+  //   controller.setControllerType(types[type_idx]);
+  //   statusPush(`Controller: ${types[type_idx]}`);
+  // }
   if (keyDownEdge(KEYS.G)) {
-    const types = ['instant', 'instantblend', 'queued', 'queued2'];
-    let type_idx = types.indexOf(controller.getControllerType());
-    type_idx = (type_idx + (shiftDown() ? -1 : 1) + types.length) % types.length;
-    controller.setControllerType(types[type_idx]);
-    statusPush(`Controller: ${types[type_idx]}`);
+    repaletteToggle();
   }
 
   profilerStopStart('playCrawl');

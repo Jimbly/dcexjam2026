@@ -5,7 +5,7 @@ background_color: '#191c0e'
 fog_params:
 - 0.003
 - 0.0005
-- 800.0
+- 2000.0
 cell_swaps:
   open: demo_open
   floorswitch: demo_floorswitch
