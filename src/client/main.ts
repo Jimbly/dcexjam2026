@@ -157,10 +157,11 @@ export function main(): void {
       repalette_on = true;
       settingsSet('pixely', 3);
     }
-    crawlerRenderSetLODBiasRange(0, 0);
+    crawlerRenderSetLODBiasRange(-1, -1);
     settingsSet('filter', 1);
     settingsSet('entity_split', 0);
     settingsSet('entity_nosplit_use_near', 1);
+    drawableSpriteLoadNear(false);
   // @ts-expect-error truthy
   } else if (!'AA hires pixel art') {
     need_dfdxy = true;
@@ -244,7 +245,6 @@ export function main(): void {
   });
 
   autoAtlasTextureOpts('whitebox', { force_mipmaps: true });
-  autoAtlasTextureOpts('utumno', { force_mipmaps: true });
 
   // settingsSet('show_fps', 3);
   // settingsSet('fps_graph', 1);
@@ -286,6 +286,17 @@ export function main(): void {
   ];
 
   let build_font = fonts[0];
+
+  autoAtlasTextureOpts('demo', {
+    force_mipmaps: true,
+    filter_min: gl.NEAREST_MIPMAP_NEAREST,
+    filter_mag: gl.NEAREST,
+  });
+  autoAtlasTextureOpts('utumno', {
+    force_mipmaps: true,
+    filter_min: gl.NEAREST_MIPMAP_NEAREST,
+    filter_mag: gl.NEAREST,
+  });
 
   gl.clearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
   v4copy(engine.border_clear_color, clear_color);

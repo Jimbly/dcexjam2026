@@ -97,9 +97,11 @@ module.exports = function (config) {
     name: 'texture-index',
     input: [
       'client_autoatlas:client/img/atlas_demo.png',
+      'client_autoatlas:client/img/atlas_utumno.png',
     ],
     ...textureIndex(),
   });
   config.client_png.push('texture-index:**');
   config.client_png.push('client_autoatlas:!client/img/atlas_demo.png');
+  config.client_png.push('client_autoatlas:!client/img/atlas_utumno.png');
 };

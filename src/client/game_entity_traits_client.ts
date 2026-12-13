@@ -19,7 +19,7 @@ export function gameEntityTraitsClientStartup(
   });
   ent_factory.extendTrait<DrawableOpts>('drawable', {
     default_opts: {
-      // lod_bias: [0,0],
+      lod_bias: [0,0],
       // biasL: [-0.2,0.45],
       // biasF: [-0.25,0],
       // biasR: [-0.2,0.45],

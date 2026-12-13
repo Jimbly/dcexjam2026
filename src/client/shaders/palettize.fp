@@ -19,7 +19,7 @@ void main()
       color = max(color, texture2D(tex0, interp_texcoord + half_texel_size * vec2(x, y)).rgb);
     }
   }
-  // nearest: color = texture2D(tex0, interp_texcoord).rgb;
+  color = texture2D(tex0, interp_texcoord).rgb;
 
   gl_FragColor.rgb = texture2D(tex1, vec2(color.r, 0.5)).rgb;
   gl_FragColor.a = 1.0;

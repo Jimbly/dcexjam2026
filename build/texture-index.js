@@ -6,22 +6,20 @@ module.exports = function () {
     type: gb.SINGLE,
     func: function (job, done) {
       let file = job.getFile();
-      let pngin;
-      try {
-        pngin = pngRead(file.contents, { bpp: 4 });
-      } catch (err) {
-        return void done(err);
+      let ret = pngRead(file.contents, { bpp: 4 });
+      if (ret.err) {
+        return void done(ret.err);
       }
+      let pngin = ret.img;
       job.depAdd('client/img/palette-index.png', function (err, palettefile) {
         if (err) {
           return void done(err);
         }
-        let palette;
-        try {
-          palette = pngRead(palettefile.contents, { bpp: 4 });
-        } catch (err) {
-          return void done(err);
+        ret = pngRead(palettefile.contents, { bpp: 4 });
+        if (ret.err) {
+          return void done(ret.err);
         }
+        let palette = ret.img;
         let logged = false;
         for (let ii = 0; ii < pngin.data.length;) {
           let r = pngin.data[ii];

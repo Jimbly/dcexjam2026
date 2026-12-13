@@ -1,6 +1,6 @@
 ---
 rules:
-  atlas_demo:
+  atlas_(demo|utumno):
     formats:
     - png
     packed_mipmaps: true

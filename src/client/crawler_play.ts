@@ -1303,8 +1303,8 @@ export function crawlerRenderFramePrep(param: RenderFramePrepParam): void {
   } = param;
   let cv = crawlerRenderViewportGet();
   let do_postprocess = false;
-  let ppw = cv.w * 4; // dcexjam26
-  let pph = cv.h * 4; // dcexjam26
+  let ppw = cv.w; // * 4 dcexjam26
+  let pph = cv.h; // dcexjam26
   if (setting_pixely) {
     do_postprocess = true;
   } else if (cv.flip_h) {
