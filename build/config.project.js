@@ -1,6 +1,7 @@
 const gb = require('glov-build');
 // const ldtk = require('./ldtk');
 const nodeSDL = require('./sdl-build');
+const textureIndex = require('./texture-index.js');
 const yamlproc = require('./yamlproc.js');
 
 module.exports = function (config) {
@@ -91,4 +92,14 @@ module.exports = function (config) {
       ['node_modules/console-api/prebuilds', 'native/console-api'],
     ],
   });
+
+  gb.task({
+    name: 'texture-index',
+    input: [
+      'client_autoatlas:client/img/atlas_demo.png',
+    ],
+    ...textureIndex(),
+  });
+  config.client_png.push('texture-index:**');
+  config.client_png.push('client_autoatlas:!client/img/atlas_demo.png');
 };

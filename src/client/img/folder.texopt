@@ -1,0 +1,7 @@
+---
+rules:
+  atlas_demo:
+    formats:
+    - png
+    packed_mipmaps: true
+    mipmap_filter: max

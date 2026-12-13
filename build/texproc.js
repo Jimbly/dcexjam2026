@@ -419,7 +419,58 @@ function texproc(opts) {
       next(null);
     });
   }
-  function makeMipmapsArray(img) {
+
+  function drawImageFiltered(
+    mipmap_filter,
+    dest, dbpp, dx, dy, dw, dh, src, sbpp, sx0, sy0, sw, sh, channel_mask
+  ) {
+    let fn;
+    if (mipmap_filter === 'max') {
+      fn = max;
+    } else {
+      assert(false);
+    }
+    let dd = dest.data;
+    let target_width = dest.width;
+    let sd = src.data;
+    let source_width = src.width;
+    let ratiox = sw / dw;
+    let ratioy = sh / dh;
+    for (let jj = 0; jj < dh; ++jj) {
+      let sy = max(0, ratioy * (jj + 0.5) - 0.5);
+      let sy_low = sy | 0;
+      let sy_high = min(sh - 1, sy_low + 1);
+      let dyidx = (dy + jj) * target_width;
+      sy_low += sy0;
+      sy_high += sy0;
+      sy_low *= source_width * sbpp;
+      sy_high *= source_width * sbpp;
+      for (let ii = 0; ii < dw; ++ii) {
+        let sx = max(0, ratiox * (ii + 0.5) - 0.5);
+        let sx_low = sx | 0;
+        let sx_high = min(sw - 1, sx_low + 1);
+        sx_low += sx0;
+        sx_high += sx0;
+        sx_low *= sbpp;
+        sx_high *= sbpp;
+        let idxa = sx_low + sy_low;
+        let idxb = sx_low + sy_high;
+        let idxc = sx_high + sy_low;
+        let idxd = sx_high + sy_high;
+        for (let kk = 0; kk < dbpp; ++kk) {
+          if ((1 << kk) & channel_mask) {
+            let a = sd[idxa + kk];
+            let b = sd[idxb + kk];
+            let c = sd[idxc + kk];
+            let d = sd[idxd + kk];
+            dd[(dx + ii + dyidx) * dbpp + kk] = fn(fn(a, b), fn(c, d));
+          }
+        }
+      }
+    }
+  }
+
+  function makeMipmapsArray(img, mipmap_filter) {
     let { width, height } = img;
     let tile_w = width;
     let num_images = height / tile_w;
@@ -438,8 +489,13 @@ function texproc(opts) {
 
       // resize and copy from last_x/y -> next_x/y
       for (let frame = 0; frame < num_images; ++frame) {
-        drawImageBilinear(dest2, 4, next_x, next_y + next_w * frame, next_w, next_w,
-          img, 4, last_x, last_y + last_w * frame, last_w, last_w, 0xF);
+        if (mipmap_filter && mipmap_filter !== 'bilinear') {
+          drawImageFiltered(mipmap_filter, dest2, 4, next_x, next_y + next_w * frame, next_w, next_w,
+            img, 4, last_x, last_y + last_w * frame, last_w, last_w, 0xF);
+        } else {
+          drawImageBilinear(dest2, 4, next_x, next_y + next_w * frame, next_w, next_w,
+            img, 4, last_x, last_y + last_w * frame, last_w, last_w, 0xF);
+        }
       }
 
       last_w = next_w;
@@ -447,7 +503,7 @@ function texproc(opts) {
     }
     return ret;
   }
-  function makeMipmapsFlat(img) {
+  function makeMipmapsFlat(img, mipmap_filter) {
     let { width, height } = img;
     let last_w = width;
     let last_h = height;
@@ -459,8 +515,13 @@ function texproc(opts) {
       let dest2 = pngAlloc({ width: next_w, height: next_h, byte_depth: 4 });
       ret.push(dest2);
 
-      drawImageBilinear(dest2, 4, 0, 0, next_w, next_h,
-        img, 4, 0, 0, last_w, last_h, 0xF);
+      if (mipmap_filter && mipmap_filter !== 'bilinear') {
+        drawImageFiltered(mipmap_filter, dest2, 4, 0, 0, next_w, next_h,
+          img, 4, 0, 0, last_w, last_h, 0xF);
+      } else {
+        drawImageBilinear(dest2, 4, 0, 0, next_w, next_h,
+          img, 4, 0, 0, last_w, last_h, 0xF);
+      }
 
       last_w = next_w;
       last_h = next_h;
@@ -562,6 +623,12 @@ function texproc(opts) {
         }
       }
 
+      if (texopt.mipmap_filter) {
+        if (!['bilinear', 'max'].includes(texopt.mipmap_filter)) {
+          return void done(`Unexpected mipmap_fitler "${texopt.mipmap_filter}"`);
+        }
+      }
+
       if (img.width <= 4096 && img.height <= 4096) {
         need_uncompressed = false;
       }
@@ -586,10 +653,10 @@ function texproc(opts) {
         let is_array = filename.includes('.array.');
         let mipmaps;
         if (is_array) {
-          mipmaps = makeMipmapsArray(img);
+          mipmaps = makeMipmapsArray(img, texopt.mipmap_filter);
           assert(mipmaps.length);
         } else {
-          mipmaps = makeMipmapsFlat(img);
+          mipmaps = makeMipmapsFlat(img, texopt.mipmap_filter);
           assert(mipmaps.length);
         }
         for (let ii = 0; ii < mipmaps.length; ++ii) {
@@ -649,6 +716,7 @@ function texproc(opts) {
       texprocJob,
       findTexOpt,
       makeMipmapsArray,
+      makeMipmapsFlat,
       texproc,
     ],
   };

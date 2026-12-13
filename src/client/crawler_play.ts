@@ -37,6 +37,7 @@ import { spotSuppressPad } from 'glov/client/spot';
 import {
   Sprite,
   spriteCreate,
+  Texture,
 } from 'glov/client/sprites';
 import {
   textureLoad,
@@ -1443,6 +1444,8 @@ const flip_h_params = {
   copy_uv_scale: vec4(-1, 1, 1, 0),
 };
 
+let tex_palette: Texture;
+
 export function crawlerRenderFrame(is_first_viewport: boolean, no_controller?: boolean): void {
   let ignore_vis = crawlerRenderIgnoreVis();
   let cv = crawlerRenderViewportGet();
@@ -1455,8 +1458,10 @@ export function crawlerRenderFrame(is_first_viewport: boolean, no_controller?: b
       crawlerRenderEntities(SPLIT_ALL, ignore_vis);
       profilerStopStart('bottom');
       let viewport = crawlerCalc3DViewport();
+      let fb = framebufferEnd({});
       applyCopy({
         shader: setting_pixely === 3 ? 'palettize' : undefined,
+        source: [fb, tex_palette],
         params: {
           half_texel_size: vec2(0.125/render_width, 0.125/render_height),
         },
@@ -1698,6 +1703,14 @@ export function crawlerPlayStartup<AppEntity extends Entity>(param: {
   setting_pixely = settings.pixely;
 
   crawlerControllerStartup();
+
+  tex_palette = textureLoad({
+    url: 'img/palette-lookup.png',
+    wrap_s: gl.CLAMP_TO_EDGE,
+    wrap_t: gl.CLAMP_TO_EDGE,
+    filter_mag: gl.NEAREST,
+    filter_min: gl.NEAREST,
+  });
 
   past_startup = true;
 }

@@ -319,7 +319,7 @@ gb.task({
   deps: ['texopt_folders'],
   ...gbcache({
     key: 'texproc',
-    version: 2,
+    version: 3,
     gzexts: config.gzipped_textures,
   }, texproc({
     format_exclude: config.astc_in_dev ? [] : ['astc'],
