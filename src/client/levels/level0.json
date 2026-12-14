@@ -1241,7 +1241,7 @@
     {
       "id": "open",
       "walls": [
-        "stairs_out",
+        "solid",
         "open",
         "stairs_in",
         "open"
@@ -1683,7 +1683,7 @@
       "id": "open",
       "walls": [
         "open",
-        "secret_door",
+        "solid",
         "solid",
         "open"
       ]
@@ -2442,6 +2442,14 @@
         5,
         11,
         2
+      ]
+    },
+    {
+      "type": "demo_enemy1",
+      "pos": [
+        0,
+        10,
+        1
       ]
     }
   ],

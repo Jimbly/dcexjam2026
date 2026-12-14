@@ -209,18 +209,17 @@ declare module 'glov/client/actions' {
 }
 
 // const ATTACK_WINDUP_TIME = 1000;
-const MINIMAP_RADIUS = 3;
-const MINIMAP_X = VIEWPORT_X0 + render_width + 2;
-const MINIMAP_Y = 3;
-const MINIMAP_W = 5+7*(MINIMAP_RADIUS*2 + 1);
-const MINIMAP_H = MINIMAP_W;
+const MINIMAP_X = 188;
+const MINIMAP_Y = 88;
+const MINIMAP_W = 66;
+const MINIMAP_H = 52;
 const MINIMAP_STEP_SIZE = 6;
 const MINIMAP_TILE_SIZE = MINIMAP_STEP_SIZE * 7/6;
 const FULLMAP_STEP_SIZE = MINIMAP_STEP_SIZE;
 const FULLMAP_TILE_SIZE = FULLMAP_STEP_SIZE * 7/6;
 const COMPASS_X = MINIMAP_X;
 const COMPASS_Y = MINIMAP_Y + MINIMAP_H;
-const DO_COMPASS = true;
+const DO_COMPASS = false;
 const DO_MOVEMENT_BUTTONS = true;
 
 const DIALOG_RECT = {
@@ -350,10 +349,17 @@ export function drawHealthBar(
   }
 }
 
-const HP_BAR_W = 60;
+function drawFrames(): void {
+  autoAtlas('ui', 'frame').draw({
+    x: 0, y: 0, w: 320, h: 200,
+    z: 1,
+  });
+}
+
+// const HP_BAR_W = 60;
 const HP_BAR_H = 12;
-const HP_X = VIEWPORT_X0 + floor((render_width - HP_BAR_W)/2);
-const HP_Y = VIEWPORT_Y0 + render_height + 2; // dcexjam26 - HP_BAR_H - 8;
+// const HP_X = VIEWPORT_X0 + floor((render_width - HP_BAR_W)/2);
+// const HP_Y = VIEWPORT_Y0 + render_height + 2; // dcexjam26 - HP_BAR_H - 8;
 let color_temp = vec4();
 type IncomingDamage = {
   start: number;
@@ -376,9 +382,9 @@ let screen_shake = 0;
 function drawStatsOverViewport(): void {
   let my_ent = myEnt();
   assert(my_ent.isMe());
-  let { hp, hp_max } = my_ent.data.stats;
-  drawHealthBar(HP_X, HP_Y, my_ent.isAlive() ? Z.UI : Z.CONTROLLER_FADE - 3,
-    HP_BAR_W, HP_BAR_H, blend('myhp', hp), hp_max, true);
+  // let { hp, hp_max } = my_ent.data.stats;
+  // drawHealthBar(HP_X, HP_Y, my_ent.isAlive() ? Z.UI : Z.CONTROLLER_FADE - 3,
+  //   HP_BAR_W, HP_BAR_H, blend('myhp', hp), hp_max, true);
 
   // Draw damage "floaters" on us, but on the UI layer
   if (autoResetSkippedFrames('incoming_damage')) {
@@ -462,7 +468,7 @@ function drawStatsOverViewport(): void {
   }
   if (blink < 1) {
     let v = easeOut(blink, 2);
-    v4set(color_temp, 1, 0, 0, 0.5 * (1 - v));
+    v4set(color_temp, 1, 0, 1, 0.5 * (1 - v));
     drawRect2({
       x: VIEWPORT_X0,
       y: VIEWPORT_Y0,
@@ -535,7 +541,7 @@ function drawEnemyStats(ent: Entity): void {
     hp ? blend(`enemyhp${ent.id}`, hp) : 0, hp_max, show_text);
   if (ent.display_name) {
     font.drawSizedAligned(style_text, ENEMY_HP_BAR_X, ENEMY_HP_BAR_Y + bar_h, Z.UI,
-      uiTextHeight(), ALIGN.HVCENTERFIT,
+      uiTextHeight(), ALIGN.HVCENTER,
       ENEMY_HP_BAR_W, bar_h, ent.display_name);
   }
 }
@@ -636,7 +642,7 @@ function bumpEntityCallback(target_ent: Entity): void {
   }
 }
 
-const MOVE_BUTTONS_X0 = MINIMAP_X;
+const MOVE_BUTTONS_X0 = game_width - (MOVE_BUTTON_W + MOVE_BUTTON_XPAD) * 3;
 const MOVE_BUTTONS_Y0 = game_height - (MOVE_BUTTON_H + MOVE_BUTTON_YPAD) * 2;
 
 
@@ -761,8 +767,7 @@ function playCrawl(): void {
     let no_visible_ui = frame_map_view;
     let my_disabled = disabled;
     if (key === 'menu') {
-      // always show this button
-      no_visible_ui = false;
+      no_visible_ui = !(frame_map_view || overlay_menu_up);
       if (frame_map_view) {
         z = Z.MAP + 1;
       } else if (pauseMenuActive()) {
@@ -837,6 +842,7 @@ function playCrawl(): void {
     if (!build_mode) {
       // Do game UI/stats here
       drawStatsOverViewport();
+      drawFrames();
       doEngagedEnemy();
       // crawlerButton(2, 0, inventory_frame, 'inventory', ['inv']);
     }
@@ -979,6 +985,7 @@ function playCrawl(): void {
       level_gen_test: false,
       script_api,
       button_disabled: overlay_menu_up,
+      style_map_name_override: null,
     });
   }
 
@@ -1384,19 +1391,19 @@ export function playStartup(): void {
   };
   button_sprites = {
     regular: spriteCreate({
-      name: 'crawler_buttons/buttons',
+      name: 'crawler_buttons/buttons_notext',
       ...button_param,
     }),
     down: spriteCreate({
-      name: 'crawler_buttons/buttons_down',
+      name: 'crawler_buttons/buttons_notext_down',
       ...button_param,
     }),
     rollover: spriteCreate({
-      name: 'crawler_buttons/buttons_rollover',
+      name: 'crawler_buttons/buttons_notext_rollover',
       ...button_param,
     }),
     disabled: spriteCreate({
-      name: 'crawler_buttons/buttons_disabled',
+      name: 'crawler_buttons/buttons_notext_disabled',
       ...button_param,
     }),
   };
@@ -1479,6 +1486,7 @@ export function playStartup(): void {
 
   // pre-load
   autoAtlas('map', 'def');
+  autoAtlas('ui', 'frame');
 
   playActionsInit();
 }

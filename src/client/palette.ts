@@ -3,20 +3,20 @@ import { vec4, Vec4 } from 'glov/common/vmath';
 
 export const palette_font = [
   0x080808FF,
-  0xff5555FF,
-  0xff55ffFF,
+  0x00aaaaFF,
+  0xaa00aaFF,
   0xffffffFF,
 
+  0xff5555FF,
+  0xff55ffFF,
   0x555555FF,
   0xaaaaaaFF,
   0x0000aaFF,
   0x5555ffFF,
   0x00aa00FF,
   0x55ff55FF,
-  0x00aaaaFF,
   0x55ffffFF,
   0xaa0000FF,
-  0xaa00aaFF,
   0xaa5500FF,
   0xffff55FF,
 ];

@@ -161,6 +161,7 @@ export function main(): void {
     settingsSet('filter', 1);
     settingsSet('entity_split', 0);
     settingsSet('entity_nosplit_use_near', 1);
+    settingsSet('filter', 0);
     drawableSpriteLoadNear(false);
   // @ts-expect-error truthy
   } else if (!'AA hires pixel art') {
