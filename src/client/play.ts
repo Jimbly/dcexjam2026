@@ -50,6 +50,7 @@ import {
   ButtonStateString,
   buttonText,
   drawBox,
+  drawLine,
   drawRect2,
   modalDialog,
   playUISound,
@@ -58,6 +59,7 @@ import {
 } from 'glov/client/ui';
 import { webFSAPI } from 'glov/client/webfs';
 import {
+  DataObject,
   EntityID,
   TSMap,
 } from 'glov/common/types';
@@ -158,6 +160,7 @@ import {
 import {
   entitiesAt,
   EntityClient,
+  EntityDataClient,
   entityManager,
 } from './entity_game_client';
 import {
@@ -175,6 +178,7 @@ import {
 } from './globals';
 import { levelGenTest } from './level_gen_test';
 import { chatUI, doRepalette, repaletteToggle } from './main';
+import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
 import {
@@ -183,10 +187,14 @@ import {
   statusTick,
 } from './status';
 import {
+  COLOR_CYAN,
+  COLOR_MAGENTA,
+  style_black,
   style_hotkey,
   style_incoming_damage,
   style_incoming_miss,
   style_text,
+  style_white,
 } from './styles';
 import { uiActionClear, uiActionCurrent, uiActionTick } from './uiaction';
 import { deadOpen } from './uiaction_dead';
@@ -646,6 +654,120 @@ function bumpEntityCallback(target_ent: Entity): void {
   }
 }
 
+function minibar(x: number, y: number, w: number, v: number, v_max: number): void {
+  let filled_w = round(v / v_max * w);
+  if (v < v_max) {
+    filled_w = min(filled_w, w - 1);
+  }
+  if (v > 0) {
+    filled_w = max(filled_w, 1);
+  }
+  drawLine(x, y + 0.5, x + filled_w, y + 0.5, Z.UI, 1, 1, palette[COLOR_CYAN], 0);
+  if (filled_w !== w) {
+    drawLine(x + filled_w, y + 0.5, x + w, y + 0.5, Z.UI, 1, 1, palette[COLOR_MAGENTA], 0);
+  }
+}
+
+function drawPartyList(): void {
+  let { data } = myEnt();
+  let { party } = data;
+
+  let x0 = 190;
+  let y = 3;
+  let cw = [
+    6, 2,
+    76, 2,
+    20, 5,
+    15,
+  ];
+  let cx = [x0];
+  for (let ii = 1; ii < cw.length; ++ii) {
+    cx[ii] = cx[ii-1] + cw[ii-1];
+  }
+  let x1 = cx[cx.length - 1] + cw[cw.length - 1];
+  let header = {
+    color: palette_font[COLOR_CYAN],
+    y,
+    align: ALIGN.HCENTER,
+  };
+  font.draw({
+    ...header,
+    x: cx[2],
+    w: cw[2],
+    text: 'PARTY',
+  });
+  font.draw({
+    ...header,
+    x: cx[4],
+    w: cw[4],
+    text: 'HP',
+  });
+  font.draw({
+    ...header,
+    x: cx[6],
+    w: cw[6],
+    text: 'SP',
+  });
+  y += FONT_HEIGHT;
+  for (let ii = 0; ii < party.length; ++ii) {
+    let char = party[ii];
+    font.draw({
+      text: `${ii+1}`,
+      color: palette_font[COLOR_CYAN],
+      x: cx[0],
+      y,
+    });
+    if (char) {
+      let { name, hp, hp_max, sp, sp_max } = char;
+      font.draw({
+        text: name,
+        style: hp ? style_white : style_black,
+        x: cx[2],
+        y,
+      });
+      if (hp) {
+        font.draw({
+          text: `${hp}`,
+          color: palette_font[hp === hp_max ? COLOR_CYAN : COLOR_MAGENTA],
+          x: cx[4],
+          w: cw[4],
+          y,
+          align: ALIGN.HCENTER,
+        });
+        minibar(cx[4], y + 9, cw[4], hp, hp_max);
+        font.draw({
+          text: `${sp}`,
+          color: palette_font[sp === sp_max ? COLOR_CYAN : COLOR_MAGENTA],
+          x: cx[6],
+          w: cw[6],
+          y,
+          align: ALIGN.HCENTER,
+        });
+        minibar(cx[6], y + 9, cw[6], sp, sp_max);
+      } else {
+        font.draw({
+          text: 'DEAD',
+          style: style_black,
+          x: cx[4],
+          w: cw[4] + cw[5] + cw[6],
+          y,
+          align: ALIGN.HCENTER,
+        });
+      }
+    } else {
+      font.draw({
+        text: '<EMPTY SLOT>',
+        color: palette_font[COLOR_MAGENTA],
+        x: cx[2],
+        y,
+        w: x1 - cx[2],
+        align: ALIGN.HCENTER,
+      });
+    }
+    y += 12;
+  }
+}
+
 const MOVE_BUTTONS_X0 = game_width - (MOVE_BUTTON_W + MOVE_BUTTON_XPAD) * 3;
 const MOVE_BUTTONS_Y0 = game_height - (MOVE_BUTTON_H + MOVE_BUTTON_YPAD) * 2;
 
@@ -848,6 +970,7 @@ function playCrawl(): void {
       drawStatsOverViewport();
       drawFrames();
       doEngagedEnemy();
+      drawPartyList();
       // crawlerButton(2, 0, inventory_frame, 'inventory', ['inv']);
     }
     // Do modal UIs here
@@ -939,7 +1062,7 @@ function playCrawl(): void {
     hudbutton_y += FONT_HEIGHT;
     return ret;
   }
-  if (!overlay_menu_up) {
+  if (!overlay_menu_up && !build_mode && !frame_map_view) {
     if (hudButton('[c=hotkey]P[/c]ARTY', 'party')) {
       // TODO
     }
@@ -1373,18 +1496,47 @@ function musicDimmer(): number {
 export function playStartup(): void {
   font = uiGetFont();
   crawlerScriptAPIDummyServer(true); // No script API running on server
+  let new_player_data: EntityDataClient = {
+    type: 'player',
+    pos: [0, 0, 0],
+    floor: 0,
+    stats: { hp: 10, hp_max: 10 },
+    party: [{
+      name: 'Eggward',
+      char_type: 'fighter',
+      hp: 10,
+      hp_max: 10,
+      sp: 10,
+      sp_max: 10,
+      xp: 0,
+      elems: [1, 0, 0, 0],
+    }, {
+      name: 'Eggwene',
+      char_type: 'healer',
+      hp: 10,
+      hp_max: 10,
+      sp: 10,
+      sp_max: 10,
+      xp: 0,
+      elems: [0, 1, 0, 0],
+    }, {
+      name: 'Eggmond',
+      char_type: 'tank',
+      hp: 10,
+      hp_max: 10,
+      sp: 10,
+      sp_max: 10,
+      xp: 0,
+      elems: [0, 0, 1, 0],
+    }, null, null, null],
+  };
   crawlerPlayStartup({
     // on_broadcast: onBroadcast,
     play_init_online: playInitEarly,
     play_init_offline: playInitOffline,
     turn_based_step: CRAWLER_TURN_BASED ? aiStep : undefined,
     offline_data: {
-      new_player_data: {
-        type: 'player',
-        pos: [0, 0, 0],
-        floor: 0,
-        stats: { hp: 10, hp_max: 10 },
-      },
+      new_player_data: new_player_data as unknown as DataObject,
       loading_state: playOfflineLoading,
     },
     play_state: play,

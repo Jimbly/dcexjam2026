@@ -232,7 +232,16 @@ export function main(): void {
   const font_info_palanquin32 = require('./img/font/palanquin32.json');
   let pixely = settings.pixely === 2 ? 'strict' : settings.pixely ? 'on' : false;
   pixely = 'strict'; // dcexjam26
-  let font = { info: require('./img/font/dcexj26.json'), texture: 'font/dcexj26' };
+  let font_info = require('./img/font/dcexj26.json');
+  // extra spacers
+  font_info.char_infos.push({
+    c: 2,
+    xpad: 2,
+  }, {
+    c: 3,
+    xpad: 3,
+  });
+  let font = { info: font_info, texture: 'font/dcexj26' };
   settingsPush({
     'use_fbos': use_fbos, // If needed for our effects
   });

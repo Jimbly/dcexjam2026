@@ -37,3 +37,13 @@ export const style_buttontext_focused = fontStyle(style_buttontext, {
 export const style_hotkey = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
 });
+
+export const style_black = fontStyle(null, {
+  color: palette_font[COLOR_BLACK],
+  outline_width: 4,
+  outline_color: palette_font[COLOR_MAGENTA],
+});
+
+export const style_white = fontStyle(null, {
+  color: palette_font[COLOR_WHITE],
+});

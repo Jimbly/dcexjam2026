@@ -11,6 +11,7 @@ import type {
 import type {
   JSVec2,
   JSVec3,
+  JSVec4,
   ROVec2,
 } from 'glov/common/vmath';
 import {
@@ -58,14 +59,32 @@ export type StatsData = {
   hp_max: number;
 };
 
+export type CharData = {
+  name: string;
+  char_type: string;
+  hp: number;
+  hp_max: number;
+  sp: number;
+  sp_max: number;
+  xp: number;
+  elems: JSVec4;
+  // all implicit?
+  // level: xp / 10 or something
+  // atk: number;
+  // def: number;
+  // spdbonus: number
+};
+
 export type EntityDataClient = {
   type: string;
   pos: JSVec3;
-  state: string;
   floor: number;
   stats: StatsData;
+
   // Player:
   events_done?: Partial<Record<string, boolean>>;
+  party: (CharData | null)[];
+
 } & EntityCrawlerDataCommon;
 
 class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
