@@ -16,8 +16,6 @@ import {
 } from './uiaction';
 import { pauseMenuOpen } from './uiaction_pause_menu';
 
-const { floor } = Math;
-
 const BIND_CMDS: Rec<BindValue, string> = {
   up: 'General Interface#Menus Up',
   down: 'Menus Down',
@@ -39,6 +37,9 @@ const BIND_CMDS: Rec<BindValue, string> = {
 
   menu: 'Menu',
   map: 'Map',
+
+  items: 'Items',
+  party: 'Party',
 };
 
 class BindUIAction extends UIAction {
@@ -50,7 +51,7 @@ class BindUIAction extends UIAction {
     const z = Z.MODAL + 2;
     const SCREEN_PAD = 8;
 
-    let w = floor(game_width * 3/4);
+    let w = game_width;
     if (bindUIRun({
       bindable_cmds: BIND_CMDS,
       x: (game_width - w) / 2,

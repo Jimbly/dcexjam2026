@@ -24,20 +24,20 @@ import { textureDefaultFilters } from 'glov/client/textures';
 import { uiSetPanelColor } from 'glov/client/ui';
 import * as ui from 'glov/client/ui';
 import { getURLBase } from 'glov/client/urlhash';
-import { v4copy, vec4 } from 'glov/common/vmath';
+import { v4copy } from 'glov/common/vmath';
 // import './client_cmds.js'; // for side effects
 import { buildModeActive, crawlerBuildModeStartup } from './crawler_build_mode';
 import { controllerAllowOverlapViaDoorToVacate } from './crawler_controller';
 import { drawableSpriteLoadNear } from './crawler_entity_client';
 import {
-  crawlerOnPixelyChange,
   crawlerRenderSetUIClearColor,
 } from './crawler_play.js';
 import { crawlerRenderSetLODBiasRange } from './crawler_render';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
-import { palette_packed } from './palette';
+import { palette, palette_packed } from './palette';
 import { playStartup } from './play';
 import { SOUND_DATA } from './sound_data';
+import { style_buttontext, style_buttontext_focused } from './styles';
 import { titleInit, titleStartup } from './title';
 
 const { round } = Math;
@@ -57,19 +57,18 @@ Z.CHAT_FOCUSED = 100;
 Z.FLOATERS = 250;
 Z.REPALETTE = 99999;
 
-let fonts: Font[] | undefined;
+let font_tiny: Font;
 
-crawlerOnPixelyChange(function (new_value: number): void {
-  assert(fonts);
-  engine.setFonts(fonts[new_value] || fonts[2]);
-});
-
-const clear_color = vec4(0, 0, 0, 1);
+const clear_color = palette[0];
 
 export let chat_ui: ChatUI;
 
 export function chatUI(): ChatUI {
   return chat_ui;
+}
+
+export function tinyFont(): Font {
+  return font_tiny;
 }
 
 let repalette_on = true;
@@ -229,19 +228,11 @@ export function main(): void {
     settingsSet('entity_split', 1);
   }
 
-  const font_info_04b03x2 = require('./img/font/04b03_8x2.json');
   const font_info_04b03x1 = require('./img/font/04b03_8x1.json');
   const font_info_palanquin32 = require('./img/font/palanquin32.json');
   let pixely = settings.pixely === 2 ? 'strict' : settings.pixely ? 'on' : false;
   pixely = 'strict'; // dcexjam26
-  let font;
-  if (pixely === 'strict') {
-    font = { info: font_info_04b03x1, texture: 'font/04b03_8x1' };
-  } else if (pixely && pixely !== 'off') {
-    font = { info: font_info_04b03x2, texture: 'font/04b03_8x2' };
-  } else {
-    font = { info: font_info_palanquin32, texture: 'font/palanquin32' };
-  }
+  let font = { info: require('./img/font/dcexj26.json'), texture: 'font/dcexj26' };
   settingsPush({
     'use_fbos': use_fbos, // If needed for our effects
   });
@@ -281,13 +272,9 @@ export function main(): void {
       assert(ext, 'GL_OES_standard_derivatives not supported!');
     }
   }
-  fonts = [
-    fontCreate(font_info_palanquin32, 'font/palanquin32'),
-    fontCreate(font_info_04b03x2, 'font/04b03_8x2'),
-    fontCreate(font_info_04b03x1, 'font/04b03_8x1'),
-  ];
 
-  let build_font = fonts[0];
+  font_tiny = fontCreate(font_info_04b03x1, 'font/04b03_8x1');
+  let build_font = fontCreate(font_info_palanquin32, 'font/palanquin32');
 
   autoAtlasTextureOpts('demo', {
     force_mipmaps: true,
@@ -326,6 +313,10 @@ export function main(): void {
   //   outline_width: 2.5,
   //   outline_color: dawnbringer.font_colors[8],
   // }));
+  ui.setFontStyles(
+    style_buttontext,
+    style_buttontext_focused,
+  );
 
   chat_ui = chatUICreate({
     max_len: 1000,

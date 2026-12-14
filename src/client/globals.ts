@@ -13,4 +13,4 @@ export const MOVE_BUTTON_XPAD = 2;
 export const MOVE_BUTTON_YPAD = 2;
 export const MOVE_BUTTON_H = MOVE_BUTTON_W;
 
-export const FONT_HEIGHT = 8;
+export const FONT_HEIGHT = 11;

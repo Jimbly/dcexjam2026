@@ -48,6 +48,7 @@ import { textureLoadCount, texturesDelayStreamingPostLoad } from 'glov/client/te
 import * as transition from 'glov/client/transition';
 import {
   ButtonStateString,
+  buttonText,
   drawBox,
   drawRect2,
   modalDialog,
@@ -160,6 +161,7 @@ import {
   entityManager,
 } from './entity_game_client';
 import {
+  FONT_HEIGHT,
   game_height,
   game_width,
   MOVE_BUTTON_H,
@@ -205,6 +207,8 @@ declare module 'glov/client/actions' {
     wait: 0;
     map: 0;
     build_mode: 0;
+    items: 0;
+    party: 0;
   }
 }
 
@@ -917,6 +921,39 @@ function playCrawl(): void {
     }
   }
 
+  const hudbutton_x = 256;
+  let hudbutton_y = 93;
+  const hudbutton_w = 59;
+  function hudButton(label: string, action: ActionKey): boolean {
+    let ret = false;
+    if (buttonText({
+      x: hudbutton_x,
+      y: hudbutton_y,
+      w: hudbutton_w,
+      text: label,
+      hotaction: action,
+      markdown: true,
+    })) {
+      ret = true;
+    }
+    hudbutton_y += FONT_HEIGHT;
+    return ret;
+  }
+  if (!overlay_menu_up) {
+    if (hudButton('[c=hotkey]P[/c]ARTY', 'party')) {
+      // TODO
+    }
+    if (hudButton('[c=hotkey]I[/c]TEMS', 'items')) {
+      // TODO
+    }
+    if (hudButton('[c=hotkey]M[/c]AP', 'map')) {
+      mapViewToggle();
+    }
+    if (hudButton('[c=hotkey]Esc[/c]\x03MENU', 'menu')) {
+      up_edge.menu++;
+    }
+  }
+
   if (up_edge.menu) {
     if (menu_up) {
       if (build_mode && mapViewActive()) {
@@ -1315,6 +1352,14 @@ function playActionsInit(): void {
 
   actionRegister('build_mode');
   actionBindKB('B', 'build_mode', 0, 'non_user_bind');
+
+  actionRegister('items');
+  actionBindKB('I', 'items');
+  actionBindPad('Y', 'items');
+
+  actionRegister('party');
+  actionBindKB('P', 'party');
+  actionBindPad('X', 'party');
 }
 
 function musicDimmer(): number {

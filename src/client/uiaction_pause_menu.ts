@@ -54,13 +54,13 @@ class PauseMenuAction extends UIAction {
         uiActionClear();
       },
     }, {
-      name: 'SFX Vol',
+      name: 'SFX',
       slider: true,
       value_inc: 0.05,
       value_min: 0,
       value_max: 1,
     }, {
-      name: 'Mus Vol',
+      name: 'Mus',
       slider: true,
       value_inc: 0.05,
       value_min: 0,
@@ -104,10 +104,10 @@ class PauseMenuAction extends UIAction {
 
     let volume_item = items[1];
     volume_item.value = settings.volume_sound;
-    volume_item.name = `SFX Vol: ${(settings.volume_sound * 100).toFixed(0)}`;
+    volume_item.name = `SFX: ${(settings.volume_sound * 100).toFixed(0)}`;
     volume_item = items[2];
     volume_item.value = settings.volume_music;
-    volume_item.name = `Mus Vol: ${(settings.volume_music * 100).toFixed(0)}`;
+    volume_item.name = `Mus: ${(settings.volume_music * 100).toFixed(0)}`;
 
     pause_menu.run({
       slider_w: floor(PAUSE_MENU_W/2),

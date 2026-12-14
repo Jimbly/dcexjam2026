@@ -1,20 +1,39 @@
 import { fontStyle } from 'glov/client/font';
+import { palette_font } from './palette';
+
+export const COLOR_BLACK = 0;
+export const COLOR_CYAN = 1;
+export const COLOR_MAGENTA = 2;
+export const COLOR_WHITE = 3;
 
 export const style_floater = fontStyle(null, {
-  color: 0xFFFFFFff,
+  color: palette_font[COLOR_WHITE],
   outline_width: 4,
-  outline_color: 0x000000ff,
+  outline_color: palette_font[COLOR_BLACK],
 });
 
 export const style_text = fontStyle(null, {
-  color: 0xFFFFFFff,
+  color: palette_font[COLOR_WHITE],
   outline_width: 4,
-  outline_color: 0x000000ff,
+  outline_color: palette_font[COLOR_BLACK],
 });
 export const style_damage = style_text;
 export const style_incoming_miss = style_text;
 export const style_incoming_damage = style_text;
 
-export const style_hotkey = fontStyle(style_text, {
-  color: 0x80FF80ff,
+export const style_buttontext = fontStyle(null, {
+  glow_xoffs: 2.75,
+  glow_yoffs: 2.75,
+  glow_color: palette_font[COLOR_MAGENTA],
+  glow_inner: 0,
+  glow_outer: 1,
+  color: palette_font[COLOR_CYAN],
+});
+
+export const style_buttontext_focused = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_WHITE],
+});
+
+export const style_hotkey = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_WHITE],
 });
