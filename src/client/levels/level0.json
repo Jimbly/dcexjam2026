@@ -1542,6 +1542,12 @@
         "open",
         "solid",
         "open"
+      ],
+      "events": [
+        {
+          "id": "combat",
+          "param": "test"
+        }
       ]
     },
     {

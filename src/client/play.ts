@@ -95,6 +95,7 @@ import {
   clientEntitiesStartup,
   myEnt,
 } from './client_entities';
+import { combatStart, combatStartup } from './combat';
 import {
   buildModeActive,
   crawlerBuildModeUI,
@@ -189,7 +190,7 @@ import {
 import {
   COLOR_CYAN,
   COLOR_MAGENTA,
-  style_black,
+  style_dead,
   style_hotkey,
   style_incoming_damage,
   style_incoming_miss,
@@ -318,7 +319,7 @@ function drawBar(
   const MIN_VIS_W = bar.min_width || 4;
   let full_w = round(p * w);
   if (p > 0 && p < 1) {
-    full_w = clamp(full_w, MIN_VIS_W, w - MIN_VIS_W/2);
+    full_w = clamp(full_w, MIN_VIS_W, w - 1); // dcexjam26
   }
   let empty_w = w - full_w;
   drawBox({
@@ -654,7 +655,7 @@ function bumpEntityCallback(target_ent: Entity): void {
   }
 }
 
-function minibar(x: number, y: number, w: number, v: number, v_max: number): void {
+export function minibar(x: number, y: number, w: number, v: number, v_max: number): void {
   let filled_w = round(v / v_max * w);
   if (v < v_max) {
     filled_w = min(filled_w, w - 1);
@@ -721,7 +722,7 @@ function drawPartyList(): void {
       let { name, hp, hp_max, sp, sp_max } = char;
       font.draw({
         text: name,
-        style: hp ? style_white : style_black,
+        style: hp ? style_white : style_dead,
         x: cx[2],
         y,
       });
@@ -747,7 +748,7 @@ function drawPartyList(): void {
       } else {
         font.draw({
           text: 'DEAD',
-          style: style_black,
+          style: style_dead,
           x: cx[4],
           w: cw[4] + cw[5] + cw[6],
           y,
@@ -1159,6 +1160,8 @@ function playCrawl(): void {
 
 let last_tex_load_count = 0;
 
+let did_debug = false;
+
 export function play(dt: number): void {
   profilerStartFunc();
   let game_state = crawlerGameState();
@@ -1170,6 +1173,13 @@ export function play(dt: number): void {
   profilerStart('top');
 
   doRepalette();
+
+  if (!did_debug) {
+    did_debug = true;
+    if (engine.debugDefineIsSet('COMBAT')) {
+      combatStart('test');
+    }
+  }
 
   if (engine.DEBUG) {
     let tex_load_count = textureLoadCount();
@@ -1647,6 +1657,7 @@ export function playStartup(): void {
   });
   bar_sprites = {
     healthbar: {
+      min_width: 5,
       bg: healthbar_bg,
       hp: spriteCreate({
         name: 'crawler_healthbar_hp',
@@ -1686,4 +1697,5 @@ export function playStartup(): void {
   autoAtlas('ui', 'frame');
 
   playActionsInit();
+  combatStartup();
 }

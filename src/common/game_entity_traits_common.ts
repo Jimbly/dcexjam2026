@@ -28,7 +28,7 @@ export function gameEntityTraitsCommonStartup(
   });
   ent_factory.extendTrait('enemy', {
     properties: {
-      blocks_player: true,
+      // blocks_player: true,
     },
     alloc_state: function (opts: unknown, ent: Entity) {
       // fillInEnemyStats(ent);

@@ -72,7 +72,8 @@ export type CharData = {
   // level: xp / 10 or something
   // atk: number;
   // def: number;
-  // spdbonus: number
+  // initiative: number;
+  // spdbonus: number;
 };
 
 export type EntityDataClient = {

@@ -25,6 +25,7 @@ import { uiSetPanelColor } from 'glov/client/ui';
 import * as ui from 'glov/client/ui';
 import { getURLBase } from 'glov/client/urlhash';
 import { v4copy } from 'glov/common/vmath';
+import { aiStartup } from './ai';
 // import './client_cmds.js'; // for side effects
 import { buildModeActive, crawlerBuildModeStartup } from './crawler_build_mode';
 import { controllerAllowOverlapViaDoorToVacate } from './crawler_controller';
@@ -360,6 +361,12 @@ export function main(): void {
 
   registerShader('repalette', {
     fp: 'shaders/repalette.fp',
+  });
+
+  aiStartup({
+    enemy_attack_func: function () {
+      return false;
+    },
   });
 
   engine.addPreTickFunc(preTickFunc);

@@ -54,7 +54,7 @@ crawlerScriptRegisterFunc('KEY', function (
 crawlerScriptRegisterEvent({
   key: 'key_set',
   when: CrawlerScriptWhen.PRE, // Must be PRE so that the if happens before the server applies it
-  // map_icon: CrawlerScriptEventMapIcons.EXCLAMATION,
+  // map_icon: CrawlerScriptEventMapIcons.EXCLAIMATION,
   func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
     if (!param && cell.props?.key_cell) {
       param = cell.props?.key_cell as string;

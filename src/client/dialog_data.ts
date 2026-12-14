@@ -1,4 +1,5 @@
 /* eslint prefer-template:off, @stylistic/max-len:off, @typescript-eslint/no-unused-vars:off */
+import { CrawlerCell } from 'common/crawler_state';
 import { cmd_parse } from 'glov/client/cmds';
 import { ALIGN } from 'glov/client/font';
 import { inputTouchMode } from 'glov/client/input';
@@ -13,8 +14,12 @@ import { dialogIconsRegister } from '../common/crawler_events';
 import {
   CrawlerScriptAPI,
   CrawlerScriptEventMapIcon,
+  CrawlerScriptEventMapIcons,
+  crawlerScriptRegisterEvent,
+  CrawlerScriptWhen,
 } from '../common/crawler_script';
 import { myEntOptional } from './client_entities';
+import { combatStart } from './combat';
 import { INDEX_FLOOR } from './crawler_entity_client';
 import { crawlerController, crawlerScriptAPI } from './crawler_play';
 import {
@@ -159,5 +164,21 @@ cmd_parse.register({
   cmd: 'status',
   func: function (param, resp_func) {
     statusPush(param);
+  },
+});
+
+crawlerScriptRegisterEvent({
+  key: 'combat',
+  when: CrawlerScriptWhen.POST,
+  map_icon: CrawlerScriptEventMapIcons.EXCLAIMATION,
+  func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
+    if (!param && cell.props?.foe) {
+      param = cell.props?.foe as string;
+    }
+    if (!param) {
+      api.status('key_pickup', '"combat" event requires a string "foe" parameter');
+    } else {
+      combatStart(param);
+    }
   },
 });

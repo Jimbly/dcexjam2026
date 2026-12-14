@@ -38,12 +38,20 @@ export const style_hotkey = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
 });
 
-export const style_black = fontStyle(null, {
+export const style_dead = fontStyle(null, {
   color: palette_font[COLOR_BLACK],
   outline_width: 4,
   outline_color: palette_font[COLOR_MAGENTA],
 });
 
 export const style_white = fontStyle(null, {
+  color: palette_font[COLOR_WHITE],
+});
+
+export const style_black = fontStyle(null, {
+  color: palette_font[COLOR_BLACK],
+});
+
+export const style_white_shadow = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
 });
