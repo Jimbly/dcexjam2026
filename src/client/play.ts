@@ -734,7 +734,7 @@ function playCrawl(): void {
   let compass_h = show_compass ? 11 : 0;
 
   if (build_mode && !controller.ignoreGameplay()) {
-    let build_y = MINIMAP_Y + minimap_display_h + 2;
+    let build_y = 2 + minimap_display_h + 2;
     crawlerBuildModeUI({
       x: game_width - 80,
       y: build_y,
@@ -972,7 +972,7 @@ function playCrawl(): void {
     crawlerMapViewDraw({
       game_state,
       x: MINIMAP_X,
-      y: MINIMAP_Y,
+      y: build_mode ? 2 : MINIMAP_Y,
       w: MINIMAP_W,
       h: minimap_display_h,
       step_size: MINIMAP_STEP_SIZE,

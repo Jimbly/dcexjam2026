@@ -1241,7 +1241,7 @@
     {
       "id": "open",
       "walls": [
-        "solid",
+        "stairs_out",
         "open",
         "stairs_in",
         "open"
@@ -1255,6 +1255,9 @@
         "door",
         "solid"
       ],
+      "props": {
+        "noai": "1"
+      },
       "events": [
         {
           "id": "floor_delta",
