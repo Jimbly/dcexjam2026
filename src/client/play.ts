@@ -211,7 +211,7 @@ declare module 'glov/client/actions' {
 // const ATTACK_WINDUP_TIME = 1000;
 const MINIMAP_X = 188;
 const MINIMAP_Y = 88;
-const MINIMAP_W = 66;
+const MINIMAP_W = 65;
 const MINIMAP_H = 52;
 const MINIMAP_STEP_SIZE = 6;
 const MINIMAP_TILE_SIZE = MINIMAP_STEP_SIZE * 7/6;
@@ -352,7 +352,7 @@ export function drawHealthBar(
 function drawFrames(): void {
   autoAtlas('ui', 'frame').draw({
     x: 0, y: 0, w: 320, h: 200,
-    z: 1,
+    z: Z.FRAMES,
   });
 }
 
