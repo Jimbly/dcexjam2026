@@ -10,6 +10,7 @@ import { keyDownEdge, KEYS } from 'glov/client/input';
 import { markdownAuto } from 'glov/client/markdown';
 import { musicSet } from 'glov/client/music';
 import { spot, SPOT_DEFAULT_BUTTON, spotFocusSteal, SpotParam } from 'glov/client/spot';
+import { spriteClipPop, spriteClipPush } from 'glov/client/sprites';
 import { buttonText, drawBox, drawRect, uiGetFont } from 'glov/client/ui';
 import { shuffleArray } from 'glov/common/rand_alea';
 import { myEnt } from './client_entities';
@@ -69,7 +70,9 @@ type CombatState = {
   counter: number;
   msgs: string[];
   choosing_target: boolean;
+  choosing_target_time?: number;
   chose_target: number;
+  time_estimate: null | number;
   floater: null | CombatFloater;
   last_floater: null | CombatFloater;
 };
@@ -140,7 +143,7 @@ function choiceListInit(
 function choiceListSkip(): void {
   choice_list.y += choice_list.row_h;
 }
-function choiceListChoice(text: string, hotkey: number): boolean {
+function choiceListChoice(text: string, hotkey: number, choice_time?: number): boolean {
   let spot_ret = spot({
     key: `action${choice_list.iter}`,
     def: SPOT_DEFAULT_BUTTON,
@@ -155,6 +158,7 @@ function choiceListChoice(text: string, hotkey: number): boolean {
   }
   let selected = choice_list.idx === choice_list.iter;
   if (selected) {
+    combat_state.time_estimate = typeof choice_time === 'number' ? choice_time : null;
     drawRect(choice_list.x, choice_list.y - 1,
       choice_list.x + choice_list.w,
       choice_list.y - 1 + choice_list.rect_h, Z.UI - 1, palette[choice_list.bg_color]);
@@ -359,7 +363,7 @@ function drawEnemyList(): void {
       });
     }
     if (choosing_target && hp) {
-      if (choiceListChoice(name, KEYS['1'] + ii)) {
+      if (choiceListChoice(name, KEYS['1'] + ii, combat_state.choosing_target_time)) {
         combat_state.chose_target = ii;
         combat_state.floater = {
           t: 0,
@@ -386,16 +390,29 @@ function drawEnemyList(): void {
   }
 }
 
-let order: ['enemies' | 'chars', number][];
+type OrderPair = ['enemies' | 'chars', number, number];
+function cmpOrder(a: OrderPair, b: OrderPair): number {
+  let elema = combat_state[a[0]][a[1]];
+  let elemb = combat_state[b[0]][b[1]];
+  let dt = a[2] - b[2];
+  if (dt) {
+    return dt;
+  }
+  return elema.tiebreak - elemb.tiebreak;
+}
+
+let order_t0 = 0;
+let order: OrderPair[];
 function orderEnts(): 'won' | 'lost' | null {
   let { enemies, chars, t } = combat_state;
+  order_t0 = t;
   order = [];
   let living_enemies = false;
   for (let ii = 0; ii < enemies.length; ++ii) {
     let enemy = enemies[ii];
     if (enemy.hp) {
       living_enemies = true;
-      order.push(['enemies', ii]);
+      order.push(['enemies', ii, enemy.t - t]);
     }
   }
   let living_players = false;
@@ -403,18 +420,10 @@ function orderEnts(): 'won' | 'lost' | null {
     let info = chars[ii];
     if (info.char && info.char.hp) {
       living_players = true;
-      order.push(['chars', ii]);
+      order.push(['chars', ii, info.t - t]);
     }
   }
-  order.sort(function (a, b) {
-    let elema = combat_state[a[0]][a[1]];
-    let elemb = combat_state[b[0]][b[1]];
-    let dt = elema.t - elemb.t;
-    if (dt) {
-      return dt;
-    }
-    return elema.tiebreak - elemb.tiebreak;
-  });
+  order.sort(cmpOrder);
   if (order[0][0] === 'chars' && chars[order[0][1]].t === t) {
     combat_state.active_player = order[0][1];
   } else {
@@ -431,7 +440,7 @@ const TICK_W = {
 type TickType = keyof typeof TICK_W;
 
 function drawTurnOrder(): void {
-  let { t, active_player, shift_px } = combat_state;
+  let { t, active_player, shift_px, time_estimate } = combat_state;
   font.draw({
     x: 6,
     y: 6,
@@ -441,6 +450,28 @@ function drawTurnOrder(): void {
   let x = 7 + shift_px;
   let y = 16;
 
+  let eff_order = order;
+  let ghost: OrderPair | undefined;
+  if (active_player !== -1 && time_estimate !== null) {
+    eff_order = order.slice(0);
+    let new_char = combat_state.chars[active_player];
+    let new_t = new_char.t + time_estimate;
+    ghost = ['chars', active_player, new_t - t];
+    let done = false;
+    for (let ii = 0; ii < eff_order.length; ++ii) {
+      if (cmpOrder(ghost, eff_order[ii]) < 0) {
+        eff_order.splice(ii, 0, ghost);
+        done = true;
+        break;
+      }
+    }
+    if (!done) {
+      eff_order.push(ghost);
+    }
+  }
+
+  spriteClipPush(Z.UI, 7, y, 152, 14);
+
   function tick(name: TickType): void {
     let w = TICK_W[name];
     autoAtlas('ui', name).draw({
@@ -449,12 +480,17 @@ function drawTurnOrder(): void {
     x += w;
   }
 
-  for (let ii = 0; ii < order.length; ++ii) {
-    let orderelem = order[ii];
+  let selected_enemy = -1;
+  if (combat_state.choosing_target) {
+    selected_enemy = choice_list.idx;
+  }
+
+  for (let ii = 0; ii < eff_order.length; ++ii) {
+    let orderelem = eff_order[ii];
     let team = orderelem[0];
     let who = orderelem[1];
-    let elem = combat_state[team][who];
-    let dt = elem.t - t;
+    let elem_t = order_t0 + orderelem[2];
+    let dt = elem_t - t;
     assert(dt >= 0);
     if (!dt) {
       if (ii) {
@@ -468,51 +504,64 @@ function drawTurnOrder(): void {
         --dt;
       }
     }
-    t = elem.t;
-    autoAtlas('ui', team === 'enemies' ? 'token-enemy' :
+    t = elem_t;
+    autoAtlas('ui', team === 'enemies' ? who === selected_enemy ? 'token-enemy-selected' : 'token-enemy' :
       who === active_player ? 'token-player-active' : 'token-player'
     ).draw({
       x,
       y,
+      z: Z.UI,
       w: 12, h: 11,
     });
     font.draw({
       x,
       y: y + 1,
       w: 12,
+      z: Z.UI + 1,
       align: ALIGN.HCENTER,
       text: `${who+1}`,
-      color: palette_font[team === 'enemies' ? COLOR_MAGENTA : COLOR_CYAN],
+      color: palette_font[team === 'enemies' ? who === selected_enemy ? COLOR_BLACK : COLOR_MAGENTA : COLOR_CYAN],
     });
+    if (orderelem === ghost) {
+      autoAtlas('ui', 'token-dither').draw({
+        x, y, w: 12, h: 11,
+        z: Z.UI + 2,
+      });
+    }
     x += 12;
   }
+
+  spriteClipPop();
 }
 
 function drawMessages(): void {
   let x = 5;
-  let y = 142;
-  let h = game_height - 142 - 5;
+  let y = 141;
+  let w = game_width - x * 2;
+  let h = game_height - 141 - 3;
   let { msgs } = combat_state;
   while (msgs.length > 5) {
     msgs.shift();
   }
+  spriteClipPush(Z.UI, x, y, w, h);
   markdownAuto({
     font_style: style_white_shadow,
     x,
     y,
     h,
-    w: game_width - x * 2,
+    w,
     text: msgs.join('\n'),
-    align: ALIGN.HWRAP,
+    align: ALIGN.HWRAP | ALIGN.VBOTTOM,
   });
+  spriteClipPop();
 }
 
-function finishTurn(): void {
+function finishTurn(turn_time: number): void {
   let which = order[0];
   let ent = combat_state[which[0]][which[1]];
   let next = order[1];
   let next_dt = combat_state[next[0]][next[1]].t - ent.t;
-  ent.t += 10;
+  ent.t += turn_time;
   combat_state.counter = COMBAT_TICK_TIME;
   combat_state.shift_px = 11;
   if (next_dt === 0) {
@@ -563,15 +612,17 @@ function startMonsterAttack(idx: number): void {
   });
   anim.add(t, 0, () => {
     enemy.attacking = false;
-    finishTurn();
+    finishTurn(10);
   });
 }
 
-function startPlayerAttack(target_idx: number): void {
+function startPlayerAttack(target_idx: number, attack_time: number): void {
   let { active_player, enemies, chars } = combat_state;
   let player_info = chars[active_player];
   assert(player_info && player_info.char);
   let player = player_info.char;
+
+  combat_state.time_estimate = attack_time;
 
   let target = enemies[target_idx];
   let damage = 1 + randInt(3);
@@ -600,7 +651,7 @@ function startPlayerAttack(target_idx: number): void {
     }
   });
   anim.add(t, 0, () => {
-    finishTurn();
+    finishTurn(attack_time);
   });
 }
 
@@ -619,11 +670,12 @@ function playerChoice(): void {
   let { char } = char_info;
   assert(char);
 
+  let attack_time = 5;
 
   if (choosing_target) {
     if (chose_target !== -1) {
       combat_state.choosing_target = false;
-      startPlayerAttack(combat_state.chose_target);
+      startPlayerAttack(combat_state.chose_target, attack_time);
     } else {
       // generally handled by enemy list
       y += 9;
@@ -642,17 +694,18 @@ function playerChoice(): void {
         pad_focusable: false,
         markdown: true,
       })) {
+        combat_state.time_estimate = combat_state.choosing_target_time || null; // keep it so as not to flicker
         combat_state.choosing_target = false;
       }
     }
   } else {
-    let attack_time = 5;
-    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${attack_time}T)`, KEYS.A)) {
+    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${attack_time}T)`, KEYS.A, attack_time)) {
       combat_state.choosing_target = true;
+      combat_state.choosing_target_time = attack_time;
       combat_state.chose_target = -1;
     }
     choiceListChoice('S[c=hotkey]K[/c]ILL', KEYS.K);
-    choiceListChoice('[c=hotkey]R[/c]UN (10T)', KEYS.R);
+    choiceListChoice('[c=hotkey]R[/c]UN (10T)', KEYS.R, 10);
     // choice('[c=hotkey]O[/c]THER', KEYS.O);
   }
 }
@@ -661,7 +714,6 @@ function stateCombat(dt: number): void {
   doRepalette();
   musicSet('combat');
 
-
   if (anim) {
     if (!anim.update(dt)) {
       anim = null;
@@ -669,6 +721,10 @@ function stateCombat(dt: number): void {
     } else {
       // ? eatAllInput();
     }
+  }
+
+  if (!anim) {
+    combat_state.time_estimate = null;
   }
 
   let resolution = orderEnts();
@@ -714,10 +770,10 @@ function stateCombat(dt: number): void {
     playerChoice();
   }
 
-  drawTurnOrder();
   drawPartyList();
   drawEnemyList();
   drawMessages();
+  drawTurnOrder();
   const FLOAT_TIME = 1000;
 
   function drawFloater(floater: CombatFloater): void {
@@ -821,6 +877,7 @@ export function combatStart(foe: string): void {
     msgs: [],
     choosing_target: false,
     chose_target: -1,
+    time_estimate: null,
     floater: null,
     last_floater: null,
   };

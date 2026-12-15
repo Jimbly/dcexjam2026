@@ -5,8 +5,8 @@ Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "TBD"
 
 TODO
 * combat
-  * telegraph new turn location on time bar
   * implement skills - one quick hit skill for everyone
+  * running
   * danger meter on HUD somewhere (click to trigger immediate combat?)
 
 Elements
