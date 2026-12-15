@@ -1559,7 +1559,7 @@ export function playStartup(): void {
     play_state: play,
     on_init_level_offline: initLevel,
     on_init_level_online: initLevel,
-    default_vstyle: 'demo',
+    default_vstyle: 'town',
     allow_offline_console: engine.DEBUG,
     chat_ui_param: {
       x: 3,

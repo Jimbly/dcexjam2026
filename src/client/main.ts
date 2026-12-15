@@ -259,7 +259,7 @@ export function main(): void {
     font,
     //viewport_postprocess: true, // dcexjam26
     antialias,
-    znear: 11,
+    znear: 5,
     zfar: 2000,
     do_borders: true,
     show_fps: false,
@@ -286,15 +286,17 @@ export function main(): void {
   font_tiny = fontCreate(font_info_04b03x1, 'font/04b03_8x1');
   let build_font = fontCreate(font_info_palanquin32, 'font/palanquin32');
 
-  autoAtlasTextureOpts('demo', {
-    force_mipmaps: true,
-    filter_min: gl.NEAREST_MIPMAP_NEAREST,
-    filter_mag: gl.NEAREST,
-  });
-  autoAtlasTextureOpts('utumno', {
-    force_mipmaps: true,
-    filter_min: gl.NEAREST_MIPMAP_NEAREST,
-    filter_mag: gl.NEAREST,
+  [
+    'demo',
+    'town',
+    'dun1',
+    'utumno',
+  ].forEach((name) => {
+    autoAtlasTextureOpts(name, {
+      force_mipmaps: true,
+      filter_min: gl.NEAREST_MIPMAP_NEAREST,
+      filter_mag: gl.NEAREST,
+    });
   });
 
   gl.clearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);

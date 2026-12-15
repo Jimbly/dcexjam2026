@@ -1,0 +1,5 @@
+---
+pad: 96
+tile_regex: . # everything tiles
+tile_horiz_regex: wall|door|exit|lair # except these only horizontally
+tile_vert_regex: null

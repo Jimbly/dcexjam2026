@@ -93,15 +93,20 @@ module.exports = function (config) {
     ],
   });
 
+  let indexed_atlases = [
+    'demo',
+    'town',
+    'dun1',
+    'dun2',
+    'dun3',
+    'dun4',
+    'utumno',
+  ];
   gb.task({
     name: 'texture-index',
-    input: [
-      'client_autoatlas:client/img/atlas_demo.png',
-      'client_autoatlas:client/img/atlas_utumno.png',
-    ],
+    input: indexed_atlases.map((a) => `client_autoatlas:client/img/atlas_${a}.png`),
     ...textureIndex(),
   });
   config.client_png.push('texture-index:**');
-  config.client_png.push('client_autoatlas:!client/img/atlas_demo.png');
-  config.client_png.push('client_autoatlas:!client/img/atlas_utumno.png');
+  config.client_png.push(...indexed_atlases.map((a) => `client_autoatlas:!client/img/atlas_${a}.png`));
 };

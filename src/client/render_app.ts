@@ -44,7 +44,7 @@ export function renderAppStartup(): void {
       alpha_blend: true,
     }],
     atlas_aliases: {
-      default: 'demo',
+      default: 'town',
     },
     split_dist: 2.8,
     angle_offs: 0, // 9.5,

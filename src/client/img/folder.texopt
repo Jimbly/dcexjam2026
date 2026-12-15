@@ -1,6 +1,6 @@
 ---
 rules:
-  atlas_(demo|utumno):
+  atlas_(demo|utumno|town|dun1|dun2|dun3|dun4): # 'demo' 'town'
     formats:
     - png
     packed_mipmaps: true

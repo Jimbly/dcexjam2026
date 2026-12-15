@@ -28,6 +28,8 @@ const { floor } = Math;
 
 const ATLASES = [
   'demo',
+  'town',
+  'dun1',
   'utumno',
 ];
 

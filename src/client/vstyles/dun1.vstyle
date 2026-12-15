@@ -1,0 +1,21 @@
+---
+fog_color: '#000000'
+background_color: '#000000'
+# background_img: backdrop_sky_cm
+fog_params:
+- 0.003
+- 0.0005
+- 2000.0
+cell_swaps:
+  open: dun1_open
+wall_swaps:
+  open: dun1_open
+  door: dun1_door
+  door_oneway: dun1_door
+  entrance: dun1_exit
+  # secret_door: demo_secret_door
+  # secret_door_unvisited: demo_secret_door
+  solid: dun1_solid
+  stairs_in: dun1_exit
+  stairs_out: dun1_exit
+  # floorswitch: demo_floorswitch

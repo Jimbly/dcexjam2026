@@ -16,7 +16,6 @@ Zones
     fixed number of random encounters per floor, need to click to get more
 
 TODO
-* start making hub and first dungeon
 * back to combat
   * define some foes with levels and stats
   * simulated combat against them?

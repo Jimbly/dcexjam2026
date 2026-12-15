@@ -1,0 +1,15 @@
+---
+open_move: true
+open_vis: true
+default_wall: solid
+visuals:
+- pass: bg
+  type: simple_floor
+  opts:
+    atlas: town
+    tile: floor
+# - pass: bg
+#   type: simple_ceiling
+#   opts:
+#     atlas: town
+#     tile: ceiling

@@ -31,8 +31,8 @@ tiles:
   door_oneway_west: [2,3]
   door_oneway_south: [3,3]
 
-  stairs_in: [0,4]
-  stairs_out: [1,4]
+  stairs_in: [1,4]
+  stairs_out: [0,4]
   water: [3,4]
   icon_shop1: [4,4]
   icon_shop2: [5,4]
