@@ -2,7 +2,7 @@ import { vec4ColorFromIntColor } from 'glov/client/font';
 import { vec4, Vec4 } from 'glov/common/vmath';
 
 export const palette_font = [
-  0x080808FF,
+  0x0D0F08FF,
   0x00aaaaFF,
   0xaa00aaFF,
   0xffffffFF,
