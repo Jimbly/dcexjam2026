@@ -356,6 +356,7 @@ export function main(): void {
     ],
     level_props: [
       'footstep',
+      'is_town',
     ],
   });
   playStartup();

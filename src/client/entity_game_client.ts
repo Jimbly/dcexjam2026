@@ -85,6 +85,7 @@ export type EntityDataClient = {
   // Player:
   events_done?: Partial<Record<string, boolean>>;
   party: (CharData | null)[];
+  danger: number;
 
 } & EntityCrawlerDataCommon;
 
@@ -117,6 +118,13 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
 
     if (!data.pos) {
       data.pos = [0,0,0];
+    }
+    if (data.party) {
+      // is a player
+      // fixups for development
+      if (!data.danger) {
+        data.danger = 0;
+      }
     }
     while (data.pos.length < 3) {
       data.pos.push(0);

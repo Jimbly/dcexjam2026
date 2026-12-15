@@ -182,3 +182,21 @@ crawlerScriptRegisterEvent({
     }
   },
 });
+
+dialogRegister({
+  danger: function () {
+    dialogPush({
+      text: 'WARNING: This button immediately initiates a [c=cyansh]random encounter[/c].\n\n' +
+        'This warning will not be shown again.\n\n' +
+        'Normally, once the [c=cyansh]danger bar[/c] is full, [c=cyansh]random encounters[/c] happen with a 50% chance on each step.',
+      buttons: [{
+        label: 'LET\'S FIGHT!',
+        cb: function () {
+          combatStart('default');
+        },
+      }, {
+        label: 'THANKS FOR THE WARNING.',
+      }]
+    });
+  },
+});

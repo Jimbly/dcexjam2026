@@ -2331,6 +2331,8 @@
   "state": {},
   "vstyle": "town",
   "seed": "32845502",
-  "props": {},
+  "props": {
+    "is_town": "1"
+  },
   "paths": {}
 }

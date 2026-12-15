@@ -40,6 +40,7 @@ const BIND_CMDS: Rec<BindValue, string> = {
 
   items: 'Items',
   party: 'Party',
+  danger: 'Start Combat',
 };
 
 class BindUIAction extends UIAction {

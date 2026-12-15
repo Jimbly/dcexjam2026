@@ -32,7 +32,6 @@ import { ClientChannelWorker, netSubs } from 'glov/client/net';
 import * as settings from 'glov/client/settings';
 import {
   settingsRegister,
-  settingsSet,
 } from 'glov/client/settings';
 import {
   SPOT_NAVTYPE_EXTENDED,
@@ -51,6 +50,7 @@ import {
   buttonText,
   drawBox,
   drawLine,
+  drawRect,
   drawRect2,
   modalDialog,
   playUISound,
@@ -63,7 +63,7 @@ import {
   EntityID,
   TSMap,
 } from 'glov/common/types';
-import { clamp, easeIn, easeOut, ridx, spiralPos } from 'glov/common/util';
+import { clamp, easeIn, easeOut, empty, ridx, spiralPos } from 'glov/common/util';
 import {
   JSVec2,
   JSVec3,
@@ -152,6 +152,7 @@ import { crawlerScriptAPIDummyServer } from './crawler_script_api_client';
 import { crawlerOnScreenButton } from './crawler_ui';
 import { dialogNameRender } from './dialog_data';
 import {
+  dialog,
   dialogActive,
   dialogMoveLocked,
   dialogReset,
@@ -190,6 +191,7 @@ import {
 import {
   COLOR_CYAN,
   COLOR_MAGENTA,
+  COLOR_WHITE,
   style_buttontext,
   style_dead,
   style_hotkey,
@@ -199,13 +201,14 @@ import {
   style_magenta,
   style_text,
   style_white,
+  style_white_shadow,
 } from './styles';
 import { uiActionClear, uiActionCurrent, uiActionTick } from './uiaction';
 import { deadOpen } from './uiaction_dead';
 import { pauseMenuActive, pauseMenuOpen } from './uiaction_pause_menu';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { atan2, exp, floor, max, min, random, round, PI } = Math;
+const { atan2, exp, floor, max, min, random, round, sin, PI } = Math;
 
 declare module 'glov/client/settings' {
   export let ai_pause: 0 | 1; // TODO: move to ai.ts
@@ -221,6 +224,7 @@ declare module 'glov/client/actions' {
     build_mode: 0;
     items: 0;
     party: 0;
+    danger: 0;
   }
 }
 
@@ -239,10 +243,10 @@ const DO_COMPASS = false;
 const DO_MOVEMENT_BUTTONS = true;
 
 const DIALOG_RECT = {
-  x: VIEWPORT_X0 + 8,
-  w: render_width - 16,
-  y: VIEWPORT_Y0,
-  h: render_height + 4,
+  x: 4,
+  w: game_width - 8,
+  y: 4,
+  h: game_height - 8,
 };
 
 type Entity = EntityClient;
@@ -310,6 +314,10 @@ function aiStep(reason: TurnBasedStepReason): void {
     distance_limit: 9,
     payload,
   });
+}
+
+function floorIsTown(): boolean {
+  return Boolean(crawlerGameState().level?.props?.is_town);
 }
 
 function drawBar(
@@ -803,6 +811,38 @@ function checkForAutoEvict(): void {
   assert(false, 'on an auto_evict, but nowhere to go!');
 }
 
+function dangerBar(): void {
+  let { danger } = myEnt().data;
+  let x = 222;
+  let y = 142;
+  let w = 10;
+  let h = 55;
+  let z = Z.UI;
+  let is_town = floorIsTown();
+  let flash = danger >= 0.94 ? engine.getFrameTimestamp() % 300 > 200 : false;
+  autoAtlas('ui', is_town ? 'dangerbar-safe-bg' : flash ? 'dangerbar-bg-flash' : 'dangerbar-bg').draw({
+    x, y, z, w, h,
+  });
+  const DBH = 42;
+  x += 6;
+  y += 2;
+  z++;
+  let bar_h = min(round(DBH * danger), DBH);
+  if (danger && !is_town) {
+    bar_h += round(sin(engine.getFrameTimestamp() * 0.004) * 2);
+    bar_h = clamp(bar_h, 1, DBH);
+  }
+  if (bar_h) {
+    drawRect(x + 1, y + DBH - bar_h, x + 2, y + DBH, z, palette[COLOR_WHITE]);
+    drawRect(x, y + DBH - bar_h, x + 1, y + DBH + 1, z, palette[COLOR_CYAN]);
+    if (bar_h === DBH) {
+      drawRect(x + 1, y - 1, x + 2, y, z, palette[COLOR_CYAN]);
+    }
+  }
+}
+
+let did_danger_warning = false;
+
 function playCrawl(): void {
   profilerStartFunc();
 
@@ -842,16 +882,16 @@ function playCrawl(): void {
   let dialog_viewport = {
     ...DIALOG_RECT,
     z: Z.STATUS,
-    pad_top: 2,
+    pad_top: 8,
     pad_bottom: 4,
     pad_bottom_with_buttons: 4,
-    pad_lr: 4,
+    pad_lr: 8,
   };
   if (is_fullscreen_ui || frame_map_view) {
-    dialog_viewport.x = 0;
-    dialog_viewport.w = game_width;
-    dialog_viewport.y = 0;
-    dialog_viewport.h = game_height - 3;
+    // dialog_viewport.x = 0;
+    // dialog_viewport.w = game_width;
+    // dialog_viewport.y = 0;
+    // dialog_viewport.h = game_height - 3;
     dialog_viewport.z = Z.MODAL + 100;
   }
   dialogRun(dt, dialog_viewport, false);
@@ -1048,9 +1088,9 @@ function playCrawl(): void {
     }
   }
 
-  const hudbutton_x = 256;
-  let hudbutton_y = 93;
-  const hudbutton_w = 59;
+  let hudbutton_x = 256;
+  let hudbutton_y = 92;
+  let hudbutton_w = 59;
   function hudButton(label: string, action: ActionKey): boolean {
     let ret = false;
     if (buttonText({
@@ -1079,6 +1119,34 @@ function playCrawl(): void {
     if (hudButton('[c=hotkey]Esc[/c]\x03MENU', 'menu')) {
       up_edge.menu++;
     }
+
+    hudbutton_x = 222;
+    hudbutton_w = 10;
+    hudbutton_y = 186;
+    dangerBar();
+    // if (floorIsTown()) {
+    //   font.draw({
+    //     x: hudbutton_x,
+    //     y: hudbutton_y + 1,
+    //     w: hudbutton_w,
+    //     text: 'G',
+    //     style: style_magenta,
+    //     align: ALIGN.HCENTER,
+    //   });
+    // } else {
+    if (hudButton('[c=hotkey]G[/c]', 'danger')) {
+      if (floorIsTown()) {
+        statusPush('There are no monsters to fight here.');
+      } else {
+        if (did_danger_warning) {
+          combatStart('default');
+        } else {
+          did_danger_warning = true;
+          dialog('danger');
+        }
+      }
+    }
+    // }
   }
 
   if (up_edge.menu) {
@@ -1156,6 +1224,7 @@ function playCrawl(): void {
   statusTick({
     ...dialog_viewport,
     z: overlay_menu_up ? Z.MODAL + 100 : Z.STATUS,
+    pad_bottom: 8,
   });
 
   profilerStopFunc();
@@ -1180,7 +1249,10 @@ export function play(dt: number): void {
   if (!did_debug) {
     did_debug = true;
     if (engine.debugDefineIsSet('COMBAT')) {
-      combatStart('test');
+      combatStart('default');
+    }
+    if (engine.debugDefineIsSet('DIALOG')) {
+      dialog('danger');
     }
   }
 
@@ -1208,9 +1280,9 @@ export function play(dt: number): void {
 
   profilerStopStart('mid');
 
-  if (keyDownEdge(KEYS.F)) {
-    settingsSet('filter', 1 - settings.filter);
-  }
+  // if (keyDownEdge(KEYS.F)) {
+  //   settingsSet('filter', 1 - settings.filter);
+  // }
   // if (keyDownEdge(KEYS.G)) {
   //   const types = ['instant', 'instantblend', 'queued', 'queued2'];
   //   let type_idx = types.indexOf(controller.getControllerType());
@@ -1218,7 +1290,7 @@ export function play(dt: number): void {
   //   controller.setControllerType(types[type_idx]);
   //   statusPush(`Controller: ${types[type_idx]}`);
   // }
-  if (keyDownEdge(KEYS.G)) {
+  if (keyDownEdge(KEYS.F)) {
     repaletteToggle();
   }
 
@@ -1272,6 +1344,28 @@ export function returnToPlay(): void {
   engine.setState(play);
 }
 
+// post-move
+function onEnterCell(pos: Vec2): void {
+  if (buildModeActive()) {
+    return;
+  }
+
+  let level = crawlerGameState().level;
+  // let cell = level?.getCell(new_pos[0], new_pos[1]);
+  // let target_is_event = cell && cell.props && cell.props.noai;
+  let cell = level?.getCell(pos[0], pos[1]);
+  let source_is_anything = cell && (cell.desc.auto_evict || cell.props && !empty(cell.props));
+
+  if (!source_is_anything && !floorIsTown()) {
+    let { danger } = myEnt().data;
+    if (danger > 1) {
+      if (random() > 0.5) {
+        combatStart('default');
+      }
+    }
+  }
+}
+
 function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
   if (buildModeActive()) {
     return;
@@ -1288,6 +1382,9 @@ function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
   if (source_is_autoevict) {
     // no AI ticking, etc
   } else {
+    let danger_delta = floorIsTown() ? -0.1 : 0.1 * (0.5 + random() * 0.5);
+    let { data } = myEnt();
+    data.danger = clamp(data.danger + danger_delta, 0, 1.1);
     crawlerTurnBasedMovePreStart();
   }
 }
@@ -1301,6 +1398,7 @@ function playInitShared(online: boolean): void {
 
   // controller.setOnTurnStart(onTurnStart);
   controller.setOnPlayerMove(onPlayerMove);
+  controller.setOnEnterCell(onEnterCell);
   controller.setOnInitPos(onInitPos);
 
   uiActionClear();
@@ -1495,11 +1593,15 @@ function playActionsInit(): void {
 
   actionRegister('items');
   actionBindKB('I', 'items');
-  actionBindPad('Y', 'items');
+  actionBindPad('B', 'items');
 
   actionRegister('party');
   actionBindKB('P', 'party');
   actionBindPad('X', 'party');
+
+  actionRegister('danger');
+  actionBindKB('G', 'danger');
+  actionBindPad('RIGHT_STICK', 'danger');
 }
 
 function musicDimmer(): number {
@@ -1517,6 +1619,7 @@ export function playStartup(): void {
     type: 'player',
     pos: [0, 0, 0],
     floor: 0,
+    danger: 0,
     stats: { hp: 10, hp_max: 10 },
     party: [{
       name: 'Eggward',
@@ -1684,6 +1787,7 @@ export function playStartup(): void {
     font,
     // text_style_cb: dialogTextStyle,
     name_render_cb: dialogNameRender,
+    style_default: style_white_shadow,
   });
   crawlerLoadData(webFSAPI());
   crawlerMapViewStartup({
@@ -1705,6 +1809,8 @@ export function playStartup(): void {
   // pre-load
   autoAtlas('map', 'def');
   autoAtlas('ui', 'frame');
+  autoAtlas('town', 'ceiling');
+  autoAtlas('dun1', 'ceiling');
 
   playActionsInit();
   combatStartup();

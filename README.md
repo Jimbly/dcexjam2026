@@ -19,7 +19,6 @@ TODO
 * back to combat
   * define some foes with levels and stats
   * simulated combat against them?
-  * danger meter on HUD somewhere (click to trigger immediate combat?)
   * egg rewards - increase XP or add to party
 
 TODO
