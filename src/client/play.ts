@@ -192,6 +192,7 @@ import {
   COLOR_MAGENTA,
   style_dead,
   style_hotkey,
+  style_hotkey_on_white,
   style_incoming_damage,
   style_incoming_miss,
   style_text,
@@ -1689,6 +1690,7 @@ export function playStartup(): void {
   });
 
   markdownSetColorStyle('hotkey', style_hotkey);
+  markdownSetColorStyle('hotkeyw', style_hotkey_on_white);
 
   applyAtlasSwaps();
 

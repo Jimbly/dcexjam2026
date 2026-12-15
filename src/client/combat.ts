@@ -1,26 +1,32 @@
 import assert from 'assert';
+import { actionEdge } from 'glov/client/actions';
 import { AnimationSequencer, animationSequencerCreate } from 'glov/client/animation';
+import { autoResetSkippedFrames } from 'glov/client/auto_reset';
 import { autoAtlas } from 'glov/client/autoatlas';
 import { blend } from 'glov/client/blend';
 import { setState } from 'glov/client/engine';
-import { ALIGN, Font } from 'glov/client/font';
+import { ALIGN, Font, FontStyle } from 'glov/client/font';
 import { keyDownEdge, KEYS } from 'glov/client/input';
 import { markdownAuto } from 'glov/client/markdown';
 import { musicSet } from 'glov/client/music';
-import { drawRect, uiGetFont } from 'glov/client/ui';
+import { spot, SPOT_DEFAULT_BUTTON, spotFocusSteal, SpotParam } from 'glov/client/spot';
+import { buttonText, drawRect, uiGetFont } from 'glov/client/ui';
 import { shuffleArray } from 'glov/common/rand_alea';
 import { myEnt } from './client_entities';
 import { CharData } from './entity_game_client';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { doRepalette, repaletteToggle } from './main';
 import { palette, palette_font } from './palette';
-import { drawHealthBar, minibar, randInt } from './play';
+import { drawHealthBar, minibar, playSound, randInt } from './play';
 import {
   COLOR_BLACK,
   COLOR_CYAN,
   COLOR_MAGENTA,
   COLOR_WHITE,
   style_black,
+  style_black_on_cyan,
+  style_buttontext,
+  style_cyan_on_black,
   style_dead,
   style_white,
   style_white_shadow,
@@ -36,6 +42,7 @@ type EnemyStats = {
   t: number;
   tiebreak: number;
   attacking: boolean;
+  defending: boolean;
 };
 
 type CharState = {
@@ -45,6 +52,7 @@ type CharState = {
   defending: boolean;
 };
 
+const FLOATER_H = 12;
 type CombatState = {
   active_player: number;
   enemies: EnemyStats[];
@@ -53,14 +61,121 @@ type CombatState = {
   shift_px: number;
   counter: number;
   msgs: string[];
+  choosing_target: boolean;
+  chose_target: number;
+  floater: null | {
+    x: number;
+    y: number;
+    text: string;
+  };
 };
 
 let anim: AnimationSequencer | null;
 
-const COMBAT_TICK_TIME = 17;
+const COMBAT_TICK_TIME = 15;
 
 let font: Font;
 let combat_state: CombatState;
+
+
+let choice_list = {
+  x: 0,
+  y: 0,
+  w: 0,
+  num_choices: 0,
+  idx: 0,
+  iter: 0,
+  did_something: false,
+  row_h: 0,
+  rect_h: 0,
+  dx0: 0,
+  bg_color: 0,
+  style_selected: style_black_on_cyan,
+  style_unselected: style_buttontext,
+};
+function choiceListInit(
+  key: string,
+  x: number,
+  y: number,
+  w: number,
+  num_choices: number,
+  row_h: number,
+  rect_h: number,
+  dx0: number,
+  bg_color: number,
+  style_selected: FontStyle,
+  style_unselected: FontStyle,
+): void {
+  choice_list.x = x;
+  choice_list.y = y;
+  choice_list.w = w;
+  choice_list.num_choices = num_choices;
+  choice_list.iter = 0;
+  choice_list.row_h = row_h;
+  choice_list.rect_h = rect_h;
+  choice_list.dx0 = dx0;
+  choice_list.bg_color = bg_color;
+  choice_list.style_selected = style_selected;
+  choice_list.style_unselected = style_unselected;
+  choice_list.did_something = false;
+  if (autoResetSkippedFrames(`choicelist-${key}`)) {
+    choice_list.idx = 0;
+    spotFocusSteal({ key: `action${choice_list.idx}` } as SpotParam);
+  }
+  if (actionEdge('down')) {
+    choice_list.idx = (choice_list.idx + 1) % num_choices;
+    spotFocusSteal({ key: `action${choice_list.idx}` } as SpotParam);
+    playSound('rollover');
+  }
+  if (actionEdge('up')) {
+    choice_list.idx = (choice_list.idx - 1 + num_choices) % num_choices;
+    spotFocusSteal({ key: `action${choice_list.idx}` } as SpotParam);
+    playSound('rollover');
+  }
+}
+
+function choiceListSkip(): void {
+  choice_list.y += choice_list.row_h;
+}
+function choiceListChoice(text: string, hotkey: number): boolean {
+  let spot_ret = spot({
+    key: `action${choice_list.iter}`,
+    def: SPOT_DEFAULT_BUTTON,
+    hotkey,
+    x: choice_list.x,
+    y: choice_list.y,
+    w: choice_list.w,
+    h: 11,
+  });
+  if (spot_ret.focused) {
+    choice_list.idx = choice_list.iter;
+  }
+  let selected = choice_list.idx === choice_list.iter;
+  if (selected) {
+    drawRect(choice_list.x, choice_list.y - 1,
+      choice_list.x + choice_list.w,
+      choice_list.y - 1 + choice_list.rect_h, Z.UI - 1, palette[choice_list.bg_color]);
+    text = text.replace('hotkey', 'hotkeyw');
+  }
+  markdownAuto({
+    font_style: selected ? choice_list.style_selected : choice_list.style_unselected,
+    x: choice_list.x + choice_list.dx0,
+    y: choice_list.y,
+    text,
+  });
+
+  choice_list.iter++;
+  choice_list.y += choice_list.row_h;
+  if (selected && actionEdge('accept')) {
+    spot_ret.ret = 1;
+    playSound('button_click');
+  }
+  if (spot_ret.ret && !choice_list.did_something) {
+    choice_list.did_something = true;
+    return true;
+  }
+  return false;
+}
 
 function drawPartyList(): void {
   let { data } = myEnt();
@@ -119,6 +234,10 @@ function drawPartyList(): void {
       let active = ii === active_player;
       let { name, hp, hp_max, sp, sp_max } = char;
       let { defending } = char_info;
+      if (defending && combat_state.floater && !combat_state.floater.x) {
+        combat_state.floater.x = cx[4] + cw[4] / 2;
+        combat_state.floater.y = y - FLOATER_H;
+      }
       if (hp) {
         autoAtlas('ui', active ? 'token-player-active' : 'token-player').draw({
           x: cx[0],
@@ -182,7 +301,7 @@ function drawPartyList(): void {
 }
 
 function drawEnemyList(): void {
-  let { enemies } = combat_state;
+  let { enemies, choosing_target } = combat_state;
   let x0 = 5;
   let y = 33;
 
@@ -198,16 +317,27 @@ function drawEnemyList(): void {
   }
   let x1 = cx[cx.length - 1] + cw[cw.length - 1];
 
+  let living_enemies = 0;
+  for (let ii = 0; ii < enemies.length; ++ii) {
+    if (enemies[ii].hp) {
+      ++living_enemies;
+    }
+  }
+
   font.draw({
     text: ' ENEMIES',
     x: x0, y,
     color: palette_font[COLOR_MAGENTA],
   });
   y += 12;
+  if (choosing_target) {
+    choiceListInit('choosetarget', x0 - 1, y, x1 - x0 - 1, living_enemies, 12, 11, 14, COLOR_MAGENTA,
+      style_cyan_on_black, style_white_shadow);
+  }
   for (let ii = 0; ii < enemies.length; ++ii) {
     let enemy = enemies[ii];
-    let { name, hp, hp_max, attacking } = enemy;
-    if (attacking) {
+    let { name, hp, hp_max, attacking, defending } = enemy;
+    if (attacking || defending) {
       drawRect(x0 - 1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
     }
     if (hp) {
@@ -225,23 +355,28 @@ function drawEnemyList(): void {
         align: ALIGN.HCENTER,
       });
     }
-    font.draw({
-      text: name,
-      style: hp ? style_white_shadow : style_dead,
-      x: cx[2],
-      y,
-    });
+    if (choosing_target && hp) {
+      if (choiceListChoice(name, KEYS['1'] + ii)) {
+        combat_state.chose_target = ii;
+        combat_state.floater = {
+          x: cx[4] + cw[4]/2,
+          y: y - FLOATER_H,
+          text: '',
+        };
+      }
+    } else {
+      if (choosing_target) {
+        choiceListSkip();
+      }
+      font.draw({
+        text: name,
+        style: hp ? style_white_shadow : style_dead,
+        x: cx[2],
+        y,
+      });
+    }
     if (hp) {
-      drawHealthBar(cx[4], y, Z.UI, cw[4], 9, hp, hp_max, false);
-      // font.draw({
-      //   text: `${hp}`,
-      //   color: palette_font[hp === hp_max ? COLOR_CYAN : COLOR_MAGENTA],
-      //   x: cx[4],
-      //   w: cw[4],
-      //   y,
-      //   align: ALIGN.HCENTER,
-      // });
-      // minibar(cx[4], y + 9, cw[4], hp, hp_max);
+      drawHealthBar(cx[4], y, Z.UI, cw[4], 9, floor(blend(`enemyhp${ii}`, hp)), hp_max, false);
     }
     y += 12;
   }
@@ -363,12 +498,12 @@ function drawMessages(): void {
   });
 }
 
-function finishMonsterAttack(idx: number): void {
-  let { enemies } = combat_state;
-  let enemy = enemies[idx];
+function finishTurn(): void {
+  let which = order[0];
+  let ent = combat_state[which[0]][which[1]];
   let next = order[1];
-  let next_dt = combat_state[next[0]][next[1]].t - enemy.t;
-  enemy.t += 10;
+  let next_dt = combat_state[next[0]][next[1]].t - ent.t;
+  ent.t += 10;
   combat_state.counter = COMBAT_TICK_TIME;
   combat_state.shift_px = 12;
   if (next_dt === 0) {
@@ -378,6 +513,7 @@ function finishMonsterAttack(idx: number): void {
   } else {
     combat_state.shift_px += TICK_W['tick-plusone'];
   }
+  combat_state.floater = null;
 }
 
 function startMonsterAttack(idx: number): void {
@@ -394,6 +530,11 @@ function startMonsterAttack(idx: number): void {
   let damage = 1 + randInt(3);
 
   combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1}) for ${damage}`);
+
+  combat_state.floater = {
+    x: 0, y: 0,
+    text: `-${damage}`,
+  };
 
   anim = animationSequencerCreate();
   let t = 300;
@@ -415,8 +556,98 @@ function startMonsterAttack(idx: number): void {
   });
   anim.add(t, 0, () => {
     enemy.attacking = false;
-    finishMonsterAttack(idx);
+    finishTurn();
   });
+}
+
+function startPlayerAttack(target_idx: number): void {
+  let { active_player, enemies, chars } = combat_state;
+  let player_info = chars[active_player];
+  assert(player_info && player_info.char);
+  let player = player_info.char;
+
+  let target = enemies[target_idx];
+  let damage = 1 + randInt(3);
+
+  combat_state.floater!.text = `-${damage}`;
+
+  combat_state.msgs.push(`${player.name} (${active_player + 1}) hits` +
+    ` ${target.name} (${target_idx+1}) for ${damage}`);
+
+  anim = animationSequencerCreate();
+  let t = 0;
+  t = anim.add(t, 0, () => {
+    target.hp = max(0, target.hp - damage);
+  });
+  for (let ii = 0; ii < 2; ++ii) {
+    t = anim.add(t, 200, () => {
+      target.defending = true;
+    });
+    t = anim.add(t, 50, () => {
+      target.defending = false;
+    });
+  }
+  t = anim.add(t, 0, () => {
+    if (!target.hp) {
+      combat_state.msgs.push(`${target.name} (${target_idx + 1}) DIES!`);
+    }
+  });
+  anim.add(t, 0, () => {
+    finishTurn();
+  });
+}
+
+function playerChoice(): void {
+  let { active_player, chars, choosing_target, chose_target } = combat_state;
+  let x = 165;
+  let y = 92;
+  let w = game_width - 4 - x;
+  if (choosing_target) {
+    // elsewhere
+  } else {
+    choiceListInit('playerchoice', x, y, w, 3, 11, 12, 1, COLOR_WHITE,
+      style_black_on_cyan, style_buttontext);
+  }
+  let char_info = chars[active_player];
+  let { char } = char_info;
+  assert(char);
+
+
+  if (choosing_target) {
+    if (chose_target !== -1) {
+      combat_state.choosing_target = false;
+      startPlayerAttack(combat_state.chose_target);
+    } else {
+      // generally handled by enemy list
+      y += 9;
+      font.draw({
+        x, y,
+        w,
+        align: ALIGN.HCENTER,
+        color: palette_font[COLOR_CYAN],
+        text: 'PICK TARGET',
+      });
+      y += 11;
+      if (buttonText({
+        x, y, w,
+        text: '[c=hotkey]Esc[/c] CANCEL',
+        hotaction: 'cancel',
+        pad_focusable: false,
+        markdown: true,
+      })) {
+        combat_state.choosing_target = false;
+      }
+    }
+  } else {
+    let attack_time = 5;
+    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${attack_time}T)`, KEYS.A)) {
+      combat_state.choosing_target = true;
+      combat_state.chose_target = -1;
+    }
+    choiceListChoice('S[c=hotkey]K[/c]ILL', KEYS.K);
+    choiceListChoice('[c=hotkey]R[/c]UN (10T)', KEYS.R);
+    // choice('[c=hotkey]O[/c]THER', KEYS.O);
+  }
 }
 
 function stateCombat(dt: number): void {
@@ -427,6 +658,7 @@ function stateCombat(dt: number): void {
   if (anim) {
     if (!anim.update(dt)) {
       anim = null;
+      combat_state.counter = COMBAT_TICK_TIME;
     } else {
       // ? eatAllInput();
     }
@@ -437,7 +669,7 @@ function stateCombat(dt: number): void {
   if (combat_state.counter) {
     combat_state.counter -= dt;
     if (combat_state.counter <= 0) {
-      combat_state.counter += COMBAT_TICK_TIME;
+      combat_state.counter = max(1, combat_state.counter + COMBAT_TICK_TIME);
       if (combat_state.shift_px) {
         combat_state.shift_px--;
       } else {
@@ -471,11 +703,30 @@ function stateCombat(dt: number): void {
     x: 0, y: 0, w: 320, h: 200,
   });
 
+  if (combat_state.active_player !== -1 && !anim) {
+    playerChoice();
+  }
 
   drawTurnOrder();
   drawPartyList();
   drawEnemyList();
   drawMessages();
+
+  let { floater } = combat_state;
+  if (floater && floater.text && floater.x) {
+    let text_w = font.draw({
+      color: palette_font[COLOR_BLACK],
+      x: floater.x,
+      y: floater.y,
+      z: Z.FLOATERS,
+      w: 0,
+      align: ALIGN.HCENTER,
+      text: floater.text,
+    });
+    drawRect(floor(floater.x - text_w/2 - 2), floater.y - 2,
+      floor(floater.x + text_w/2 + 2), floater.y + FLOATER_H, Z.FLOATERS - 1,
+      palette[COLOR_MAGENTA]);
+  }
 }
 
 export function combatStart(foe: string): void {
@@ -494,6 +745,7 @@ export function combatStart(foe: string): void {
       t: 4 + ii, // randInt(10),
       tiebreak: -1,
       attacking: false,
+      defending: false,
     });
     tiebreaks.push(tiebreaks.length);
   }
@@ -501,7 +753,7 @@ export function combatStart(foe: string): void {
     let char = party[ii];
     chars.push({
       char,
-      t: 5 + ii, // randInt(10),
+      t: 3 + ii, // randInt(10),
       tiebreak: -1,
       defending: false,
     });
@@ -525,6 +777,9 @@ export function combatStart(foe: string): void {
     shift_px: 0,
     counter: COMBAT_TICK_TIME,
     msgs: [],
+    choosing_target: false,
+    chose_target: -1,
+    floater: null,
   };
   anim = null;
   setState(stateCombat);

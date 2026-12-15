@@ -38,6 +38,11 @@ export const style_hotkey = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
 });
 
+export const style_hotkey_on_white = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_MAGENTA],
+  glow_color: palette_font[COLOR_CYAN],
+});
+
 export const style_dead = fontStyle(null, {
   color: palette_font[COLOR_BLACK],
   outline_width: 4,
@@ -54,4 +59,14 @@ export const style_black = fontStyle(null, {
 
 export const style_white_shadow = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
+});
+
+export const style_black_on_cyan = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_BLACK],
+  glow_color: palette_font[COLOR_CYAN],
+});
+
+export const style_cyan_on_black = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_CYAN],
+  glow_color: palette_font[COLOR_BLACK],
 });
