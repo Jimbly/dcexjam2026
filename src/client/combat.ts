@@ -18,7 +18,7 @@ import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { doRepalette, repaletteToggle } from './main';
-import { Skill, skillApply, skillGetBasic, skillsGet } from './mechanics';
+import { Skill, skillApply, skillGetBasic, skillGetTargets, skillsGet, Team } from './mechanics';
 import { palette, palette_font } from './palette';
 import { drawHealthBar, minibar, playSound, randInt, returnToPlay } from './play';
 import {
@@ -66,16 +66,17 @@ type CombatFloater = {
 export type CombatMechanicsState = {
   enemies: EntCombatStats[];
   chars: (EntCombatStats | null)[];
+  t: number;
 };
 type CombatState = CombatMechanicsState & {
   active_player: number;
-  t: number;
   shift_px: number;
   counter: number;
   msgs: string[];
   alert?: string;
   alert_counter?: number;
   choosing_target: boolean;
+  choosing_target_team: Team;
   choosing_target_skill?: Skill;
   chose_target: number;
   choosing_skill: boolean;
@@ -211,7 +212,10 @@ let floater_pos: TSMap<JSVec2> = {};
 function drawPartyList(): void {
   let { data } = myEnt();
   let { party } = data;
-  let { active_player, chars } = combat_state;
+  let { active_player, chars, choosing_target, choosing_target_team } = combat_state;
+  if (choosing_target_team !== 'chars') {
+    choosing_target = false;
+  }
   let x0 = 164;
   let y = 3;
   let cw = [
@@ -250,6 +254,18 @@ function drawPartyList(): void {
     text: 'SP',
   });
   y += FONT_HEIGHT;
+  let max_char_idx = -1;
+  for (let ii = 0; ii < chars.length; ++ii) {
+    let char = chars[ii];
+    if (char && char.hp) {
+      max_char_idx = ii;
+    }
+  }
+  assert(max_char_idx !== -1);
+  if (choosing_target) {
+    choiceListInit('choosetargetchars', x0 - 1, y, x1 - x0 - 1, max_char_idx + 1, 12, 11, 14, COLOR_WHITE,
+      style_cyan_on_black, style_white);
+  }
   for (let ii = 0; ii < party.length; ++ii) {
     let party_char = party[ii];
     let char = chars[ii];
@@ -274,16 +290,27 @@ function drawPartyList(): void {
           w: 12, h: 11,
         });
       }
-      font.draw({
-        text: name,
-        style: ran ? style_escaped : active ? style_black : char!.hp ? style_white : style_dead,
-        x: cx[2],
-        y,
-      });
-      if (active) {
-        drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_WHITE]);
-      } else if (defending) {
-        drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
+      if (choosing_target && !ran && char!.hp) {
+        if (choiceListChoice(name, KEYS['1'] + ii, combat_state.choosing_target_skill!.time)) {
+          combat_state.chose_target = ii;
+        }
+      } else {
+        if (choosing_target) {
+          choiceListSkip();
+        }
+        font.draw({
+          text: name,
+          style: ran ? style_escaped : active ? style_black : char!.hp ? style_white : style_dead,
+          x: cx[2],
+          y,
+        });
+      }
+      if (!choosing_target) {
+        if (active) {
+          drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_WHITE]);
+        } else if (defending) {
+          drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
+        }
       }
       if (ran) {
         font.draw({
@@ -329,6 +356,9 @@ function drawPartyList(): void {
         }
       }
     } else {
+      if (choosing_target) {
+        choiceListSkip();
+      }
       font.draw({
         text: '<EMPTY SLOT>',
         color: palette_font[COLOR_MAGENTA],
@@ -343,7 +373,10 @@ function drawPartyList(): void {
 }
 
 function drawEnemyList(): void {
-  let { enemies, choosing_target } = combat_state;
+  let { enemies, choosing_target, choosing_target_team } = combat_state;
+  if (choosing_target_team !== 'enemies') {
+    choosing_target = false;
+  }
   let x0 = 5;
   let y = 33;
 
@@ -420,7 +453,7 @@ function drawEnemyList(): void {
   }
 }
 
-type OrderPair = ['enemies' | 'chars', number, number];
+type OrderPair = [Team, number, number];
 function cmpOrder(a: OrderPair, b: OrderPair): number {
   let elema = combat_state[a[0]][a[1]];
   assert(elema);
@@ -522,8 +555,13 @@ function drawTurnOrder(): void {
   }
 
   let selected_enemy = -1;
+  let selected_player = -1;
   if (combat_state.choosing_target) {
-    selected_enemy = choice_list.idx;
+    if (combat_state.choosing_target_team === 'enemies') {
+      selected_enemy = choice_list.idx;
+    } else {
+      selected_player = choice_list.idx;
+    }
   }
 
   for (let ii = 0; ii < eff_order.length; ++ii) {
@@ -546,8 +584,11 @@ function drawTurnOrder(): void {
       }
     }
     t = elem_t;
-    autoAtlas('ui', team === 'enemies' ? who === selected_enemy ? 'token-enemy-selected' : 'token-enemy' :
-      who === active_player ? 'token-player-active' : 'token-player'
+    autoAtlas('ui',
+      team === 'enemies' ? who === selected_enemy ? 'token-enemy-selected' : 'token-enemy' :
+      who === selected_player ? 'token-player-selected' :
+      who === active_player ? 'token-player-active' :
+      'token-player'
     ).draw({
       x,
       y,
@@ -561,7 +602,9 @@ function drawTurnOrder(): void {
       z: Z.UI + 1,
       align: ALIGN.HCENTER,
       text: `${who+1}`,
-      color: palette_font[team === 'enemies' ? who === selected_enemy ? COLOR_BLACK : COLOR_MAGENTA : COLOR_CYAN],
+      color: palette_font[
+        team === 'enemies' ? who === selected_enemy ? COLOR_BLACK : COLOR_MAGENTA :
+        who === selected_player ? COLOR_BLACK : COLOR_CYAN],
     });
     if (orderelem === ghost) {
       autoAtlas('ui', 'token-dither').draw({
@@ -763,7 +806,7 @@ function resolveCombat(): void {
 }
 
 function playerChoice(): void {
-  let { active_player, chars, choosing_target, chose_target, choosing_skill } = combat_state;
+  let { active_player, chars, choosing_target, chose_target, choosing_skill, choosing_target_skill } = combat_state;
   let x = 165;
   let y = 92;
   let w = game_width - 4 - x;
@@ -779,10 +822,16 @@ function playerChoice(): void {
   }
 
   if (choosing_target) {
-    assert(combat_state.choosing_target_skill);
+    assert(choosing_target_skill);
     if (chose_target !== -1) {
-      combat_state.choosing_target = false;
-      startPlayerAction(combat_state.chose_target, combat_state.choosing_target_skill);
+      let targets = skillGetTargets(combat_state, char, active_player, choosing_target_skill, chose_target);
+      if (targets.length) {
+        combat_state.choosing_target = false;
+        startPlayerAction(combat_state.chose_target, choosing_target_skill);
+      } else {
+        combat_state.chose_target = -1;
+        combatAlert('INVALID TARGET');
+      }
     } else {
       // generally handled by enemy list
       y += 9;
@@ -801,12 +850,12 @@ function playerChoice(): void {
         pad_focusable: false,
         markdown: true,
       })) {
-        combat_state.time_estimate = combat_state.choosing_target_skill.time || null; // keep it so as not to flicker
+        combat_state.time_estimate = choosing_target_skill.time || null; // keep it so as not to flicker
         combat_state.choosing_target = false;
       }
 
-      if (combat_state.choosing_target_skill?.desc) {
-        showSkillSummary(combat_state.choosing_target_skill);
+      if (choosing_target_skill.desc) {
+        showSkillSummary(choosing_target_skill);
       }
     }
   } else if (choosing_skill) {
@@ -825,9 +874,15 @@ function playerChoice(): void {
           combatAlert('NOT ENOUGH SP');
         } else {
           if (skill.targets_all || skill.targets === 'self') {
-            startPlayerAction(-1, skill);
+            let targets = skillGetTargets(combat_state, char, active_player, skill, -1);
+            if (targets.length) {
+              startPlayerAction(-1, skill);
+            } else {
+              combatAlert('NO VALID TARGETS');
+            }
           } else {
             combat_state.choosing_target = true;
+            combat_state.choosing_target_team = skill.targets;
             combat_state.choosing_target_skill = skill;
             combat_state.chose_target = -1;
           }
@@ -845,6 +900,7 @@ function playerChoice(): void {
     let skill_basic = skillGetBasic(char);
     if (choiceListChoice('[c=hotkey]A[/c]TTACK', KEYS.A, skill_basic.time, `${skill_basic.time}[img=clock-cyan]`)) {
       combat_state.choosing_target = true;
+      combat_state.choosing_target_team = 'enemies';
       combat_state.choosing_target_skill = skill_basic;
       combat_state.chose_target = -1;
     }
@@ -1077,6 +1133,7 @@ export function combatStart(foe: string): void {
     counter: COMBAT_TICK_TIME,
     msgs: [],
     choosing_target: false,
+    choosing_target_team: 'enemies',
     choosing_skill: false,
     chose_target: -1,
     time_estimate: null,

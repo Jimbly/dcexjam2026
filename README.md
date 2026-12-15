@@ -8,8 +8,6 @@ TODO
   * implement skills
     * haste all? haste single? get this telegraphing generically
     * show predicted next turns on time bar as well
-    * prevent using non-targeted skill if there are no valid targets (e.g. hasteall and we're tied)
-    * prevent using targeted skill if we selected an invalid target (e.g. hastesingle and chose self)
   * danger meter on HUD somewhere (click to trigger immediate combat?)
 * draft out story and levels
   * start making hub or first dungeon
