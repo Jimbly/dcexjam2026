@@ -16,7 +16,6 @@ import { shuffleArray } from 'glov/common/rand_alea';
 import { TSMap } from 'glov/common/types';
 import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
-import { CharData } from './entity_game_client';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { doRepalette, repaletteToggle } from './main';
 import { Skill, skillApply, skillGetBasic, skillsGet } from './mechanics';
@@ -42,21 +41,15 @@ import { deadOpen } from './uiaction_dead';
 
 const { floor, max } = Math;
 
-export type EnemyStats = {
+export type EntCombatStats = {
   name: string;
   hp: number;
   hp_max: number;
-  elem: number;
+  sp: number;
+  sp_max: number;
   t: number;
   tiebreak: number;
   attacking: boolean;
-  defending: boolean;
-};
-
-export type CharState = {
-  char: CharData | null;
-  t: number;
-  tiebreak: number;
   defending: boolean;
   running: boolean;
 };
@@ -71,8 +64,8 @@ type CombatFloater = {
   text: string;
 };
 export type CombatMechanicsState = {
-  enemies: EnemyStats[];
-  chars: CharState[];
+  enemies: EntCombatStats[];
+  chars: (EntCombatStats | null)[];
 };
 type CombatState = CombatMechanicsState & {
   active_player: number;
@@ -258,8 +251,8 @@ function drawPartyList(): void {
   });
   y += FONT_HEIGHT;
   for (let ii = 0; ii < party.length; ++ii) {
-    let char = party[ii];
-    let char_info = chars[ii];
+    let party_char = party[ii];
+    let char = chars[ii];
     font.draw({
       text: `${ii+1}`,
       color: palette_font[COLOR_CYAN],
@@ -268,13 +261,13 @@ function drawPartyList(): void {
       y,
       align: ALIGN.HCENTER,
     });
-    if (char) {
+    if (party_char) {
       let active = ii === active_player;
-      let { name, hp, hp_max, sp, sp_max } = char;
-      let { defending } = char_info;
-      let ran = !char_info.char;
+      let { name } = party_char;
+      let ran = !char;
+      let defending = char && char.defending;
       floater_pos[`charshp${ii}`] = [cx[4] + cw[4] / 2, y];
-      if (hp && !ran) {
+      if (char && char.hp) {
         autoAtlas('ui', active ? 'token-player-active' : 'token-player').draw({
           x: cx[0],
           y: y - 1,
@@ -283,7 +276,7 @@ function drawPartyList(): void {
       }
       font.draw({
         text: name,
-        style: ran ? style_escaped : active ? style_black : hp ? style_white : style_dead,
+        style: ran ? style_escaped : active ? style_black : char!.hp ? style_white : style_dead,
         x: cx[2],
         y,
       });
@@ -292,7 +285,6 @@ function drawPartyList(): void {
       } else if (defending) {
         drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
       }
-      hp = floor(blend(`php${ii}`, hp));
       if (ran) {
         font.draw({
           text: 'ESCAPED',
@@ -302,34 +294,39 @@ function drawPartyList(): void {
           y,
           align: ALIGN.HCENTER,
         });
-      } else if (hp) {
-        font.draw({
-          text: `${hp}`,
-          color: palette_font[hp === hp_max ? COLOR_CYAN : defending ? COLOR_BLACK : COLOR_MAGENTA],
-          x: cx[4],
-          w: cw[4],
-          y,
-          align: ALIGN.HCENTER,
-        });
-        minibar(cx[4], y + 9, cw[4], hp, hp_max);
-        font.draw({
-          text: `${sp}`,
-          color: palette_font[sp === sp_max ? COLOR_CYAN : defending ? COLOR_BLACK : COLOR_MAGENTA],
-          x: cx[6],
-          w: cw[6],
-          y,
-          align: ALIGN.HCENTER,
-        });
-        minibar(cx[6], y + 9, cw[6], sp, sp_max);
       } else {
-        font.draw({
-          text: 'DEAD',
-          style: style_dead,
-          x: cx[4],
-          w: cw[4] + cw[5] + cw[6],
-          y,
-          align: ALIGN.HCENTER,
-        });
+        assert(char);
+        let { hp, hp_max, sp, sp_max } = char;
+        hp = floor(blend(`php${ii}`, hp));
+        if (hp) {
+          font.draw({
+            text: `${hp}`,
+            color: palette_font[hp === hp_max ? COLOR_CYAN : defending ? COLOR_BLACK : COLOR_MAGENTA],
+            x: cx[4],
+            w: cw[4],
+            y,
+            align: ALIGN.HCENTER,
+          });
+          minibar(cx[4], y + 9, cw[4], hp, hp_max);
+          font.draw({
+            text: `${sp}`,
+            color: palette_font[sp === sp_max ? COLOR_CYAN : defending ? COLOR_BLACK : COLOR_MAGENTA],
+            x: cx[6],
+            w: cw[6],
+            y,
+            align: ALIGN.HCENTER,
+          });
+          minibar(cx[6], y + 9, cw[6], sp, sp_max);
+        } else {
+          font.draw({
+            text: 'DEAD',
+            style: style_dead,
+            x: cx[4],
+            w: cw[4] + cw[5] + cw[6],
+            y,
+            align: ALIGN.HCENTER,
+          });
+        }
       }
     } else {
       font.draw({
@@ -426,7 +423,9 @@ function drawEnemyList(): void {
 type OrderPair = ['enemies' | 'chars', number, number];
 function cmpOrder(a: OrderPair, b: OrderPair): number {
   let elema = combat_state[a[0]][a[1]];
+  assert(elema);
   let elemb = combat_state[b[0]][b[1]];
+  assert(elemb);
   let dt = a[2] - b[2];
   if (dt) {
     return dt;
@@ -451,7 +450,7 @@ function orderEnts(): 'won' | 'lost' | 'escaped' | null {
   let active_players = false;
   for (let ii = 0; ii < chars.length; ++ii) {
     let info = chars[ii];
-    if (info.char && info.char.hp) {
+    if (info && info.hp) {
       active_players = true;
       order.push(['chars', ii, info.t - t]);
     }
@@ -465,7 +464,7 @@ function orderEnts(): 'won' | 'lost' | 'escaped' | null {
     }
   }
   order.sort(cmpOrder);
-  if (order[0][0] === 'chars' && chars[order[0][1]].t === t) {
+  if (order[0][0] === 'chars' && chars[order[0][1]]!.t === t) {
     combat_state.active_player = order[0][1];
   } else {
     combat_state.active_player = -1;
@@ -496,6 +495,7 @@ function drawTurnOrder(): void {
   if (active_player !== -1 && time_estimate !== null) {
     eff_order = order.slice(0);
     let new_char = combat_state.chars[active_player];
+    assert(new_char);
     let new_t = new_char.t + time_estimate;
     ghost = ['chars', active_player, new_t - t];
     let done = false;
@@ -601,9 +601,13 @@ function drawMessages(): void {
 function finishTurn(turn_time: number): void {
   let which = order[0];
   let ent = combat_state[which[0]][which[1]];
+  if (ent) {
+    ent.t += turn_time;
+  }
   let next = order[1];
-  let next_dt = combat_state[next[0]][next[1]].t - ent.t;
-  ent.t += turn_time;
+  let next_ent = combat_state[next[0]][next[1]];
+  assert(next_ent);
+  let next_dt = next_ent.t - combat_state.t;
   combat_state.counter = COMBAT_TICK_TIME;
   combat_state.shift_px += 11;
   if (next_dt === 0) {
@@ -618,10 +622,9 @@ function startMonsterAttack(idx: number): void {
   let target_idx;
   do {
     target_idx = randInt(chars.length);
-  } while (!chars[target_idx].char || !chars[target_idx].char!.hp);
-  let target_info = chars[target_idx];
-  assert(target_info.char);
-  let target = target_info.char;
+  } while (!chars[target_idx] || !chars[target_idx]!.hp);
+  let target = chars[target_idx];
+  assert(target);
   let damage = 1 + randInt(3);
 
   combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1}) for ${damage}`);
@@ -641,10 +644,10 @@ function startMonsterAttack(idx: number): void {
   });
   for (let ii = 0; ii < 3; ++ii) {
     t = anim.add(t, 200, () => {
-      target_info.defending = true;
+      target.defending = true;
     });
     t = anim.add(t, 50, () => {
-      target_info.defending = false;
+      target.defending = false;
     });
   }
   t = anim.add(t, 0, () => {
@@ -660,9 +663,8 @@ function startMonsterAttack(idx: number): void {
 
 function startPlayerAction(target_idx: number, skill: Skill): void {
   let { active_player, chars } = combat_state;
-  let player_info = chars[active_player];
-  assert(player_info && player_info.char);
-  let player = player_info.char;
+  let player = chars[active_player];
+  assert(player);
 
   combat_state.choosing_skill = false;
   combat_state.time_estimate = skill.time;
@@ -674,7 +676,7 @@ function startPlayerAction(target_idx: number, skill: Skill): void {
   results.forEach(function (result) {
     const { who, type, team, msg_start, msg_end, value } = result;
     assert(anim);
-    let target_info: CharState | EnemyStats | null = null;
+    let target_info: EntCombatStats | null = null;
     if (who !== -1) {
       if (team === 'chars') {
         target_info = combat_state.chars[who];
@@ -742,17 +744,35 @@ function showSkillSummary(skill: Skill): void {
   });
 }
 
+function resolveCharacter(idx: number): void {
+  let { party } = myEnt().data;
+  let { chars } = combat_state;
+  let party_char = party[idx];
+  let combat_char = chars[idx];
+  if (party_char && combat_char) {
+    party_char.hp = combat_char.hp;
+    party_char.sp = combat_char.sp;
+  }
+}
+
+function resolveCombat(): void {
+  let { party } = myEnt().data;
+  for (let ii = 0; ii < party.length; ++ii) {
+    resolveCharacter(ii);
+  }
+}
+
 function playerChoice(): void {
   let { active_player, chars, choosing_target, chose_target, choosing_skill } = combat_state;
   let x = 165;
   let y = 92;
   let w = game_width - 4 - x;
-  let char_info = chars[active_player];
-  let { char } = char_info;
+  let char = chars[active_player];
   assert(char);
 
-  if (char_info.running) {
-    chars[active_player].char = null;
+  if (char.running) {
+    resolveCharacter(active_player);
+    chars[active_player] = null;
     finishTurn(0);
     orderEnts();
     return;
@@ -845,7 +865,7 @@ function playerChoice(): void {
     const RUN_TIME = 10;
     if (choiceListChoice('[c=hotkey]R[/c]UN', KEYS.R, RUN_TIME, `${RUN_TIME}[img=clock-cyan]`)) {
       combat_state.time_estimate = null;
-      char_info.running = true;
+      char.running = true;
       finishTurn(RUN_TIME);
       orderEnts();
     }
@@ -941,7 +961,9 @@ function stateCombat(dt: number): void {
         combat_state.shift_px--;
       } else {
         let team_first = order[0][0];
+        assert(team_first);
         let order_first = combat_state[team_first][order[0][1]];
+        assert(order_first);
         let first_dt = order_first.t - combat_state.t;
         if (first_dt) {
           combat_state.t++;
@@ -983,6 +1005,7 @@ function stateCombat(dt: number): void {
 
 
   if (resolution && !anim) {
+    resolveCombat();
     if (resolution === 'won') {
       returnToPlay();
       // TODO: loot, etc
@@ -999,32 +1022,39 @@ export function combatStart(foe: string): void {
   let { data } = myEnt();
   let { party } = data;
 
-  let enemies: EnemyStats[] = [];
-  let chars: CharState[] = [];
+  let enemies: EntCombatStats[] = [];
+  let chars: (EntCombatStats | null)[] = [];
   let tiebreaks: number[] = [];
   for (let ii = 0; ii < 3; ++ii) {
     enemies.push({
       name: 'Mineggtaur',
-      elem: 0,
       hp: 10,
       hp_max: 10,
+      sp: 0,
+      sp_max: 0,
       t: 4 + ii, // randInt(10),
       tiebreak: -1,
       attacking: false,
       defending: false,
+      running: false,
     });
     tiebreaks.push(tiebreaks.length);
   }
   for (let ii = 0; ii < party.length; ++ii) {
     let char = party[ii];
-    chars.push({
-      char,
-      t: 3 + ii, // randInt(10),
-      tiebreak: -1,
-      defending: false,
-      running: false,
-    });
-    tiebreaks.push(tiebreaks.length);
+    if (char) {
+      chars.push({
+        ...char,
+        t: 3 + ii, // randInt(10),
+        tiebreak: -1,
+        attacking: false,
+        defending: false,
+        running: false,
+      });
+      tiebreaks.push(tiebreaks.length);
+    } else {
+      chars.push(null);
+    }
   }
   // chars[0].t = 0;
   shuffleArray({
@@ -1034,7 +1064,9 @@ export function combatStart(foe: string): void {
     enemies[ii].tiebreak = tiebreaks.pop()!;
   }
   for (let ii = 0; ii < chars.length; ++ii) {
-    chars[ii].tiebreak = tiebreaks.pop()!;
+    if (chars[ii]) {
+      chars[ii]!.tiebreak = tiebreaks.pop()!;
+    }
   }
   combat_state = {
     enemies,

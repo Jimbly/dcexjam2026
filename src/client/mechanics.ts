@@ -1,8 +1,7 @@
 import assert from 'assert';
 import { Optional } from 'glov/common/types';
 import { unreachable } from 'glov/common/verify';
-import { CombatMechanicsState, EnemyStats } from './combat';
-import { CharData } from './entity_game_client';
+import { CombatMechanicsState, EntCombatStats } from './combat';
 import { randInt } from './play';
 
 const { max } = Math;
@@ -58,11 +57,11 @@ const SKILLSpre: Record<SkillID, Optional<Skill, 'id'>> = {
 }
 const SKILLS = SKILLSpre as Record<SkillID, Skill>;
 
-export function skillGetBasic(char: CharData): Skill {
+export function skillGetBasic(char: EntCombatStats): Skill {
   return SKILLS.basic;
 }
 
-export function skillsGet(char: CharData): Skill[] {
+export function skillsGet(char: EntCombatStats): Skill[] {
   return [SKILLS.quickhit, SKILLS.hasteall];
 }
 
@@ -75,7 +74,7 @@ export type SkillResult = {
   value: number;
 };
 
-function isValidTarget(skill: Skill, thing: CharData | EnemyStats): boolean {
+function isValidTarget(skill: Skill, thing: EntCombatStats): boolean {
   if (!thing.hp) {
     return false;
   }
@@ -89,42 +88,30 @@ function isValidTarget(skill: Skill, thing: CharData | EnemyStats): boolean {
 
 export function skillApply(
   state: CombatMechanicsState,
-  char: CharData,
+  char: EntCombatStats,
   char_idx: number,
   skill: Skill,
   target_idx: number
 ): SkillResult[] {
   let results: SkillResult[] = [];
-  let targets: ['enemies'|'chars', number, CharData | EnemyStats][] = [];
-  let { chars, enemies } = state;
+  let targets: ['enemies'|'chars', number, EntCombatStats][] = [];
 
-  if (skill.targets_all) {
-    if (skill.targets === 'enemies') {
-      for (let ii = 0; ii < enemies.length; ++ii) {
-        let enemy = enemies[ii];
-        if (isValidTarget(skill, enemy)) {
-          targets.push(['enemies', ii, enemy]);
-        }
-      }
-    } else {
-      for (let ii = 0; ii < chars.length; ++ii) {
-        let char_info = chars[ii];
-        if (char_info && char_info.char && isValidTarget(skill, char_info.char)) {
-          targets.push(['chars', ii, char_info.char]);
-        }
-      }
-    }
-  } else if (skill.targets === 'self') {
+  if (skill.targets === 'self') {
     targets.push(['chars', char_idx, char]);
   } else {
-    if (skill.targets === 'enemies') {
-      let enemy = enemies[target_idx];
-      assert(isValidTarget(skill, enemy));
-      targets.push(['enemies', target_idx, enemy]);
+    assert(skill.targets === 'enemies' || skill.targets === 'chars');
+    let list = state[skill.targets];
+    if (skill.targets_all) {
+      for (let ii = 0; ii < list.length; ++ii) {
+        let ent = list[ii];
+        if (ent && isValidTarget(skill, ent)) {
+          targets.push([skill.targets, ii, ent]);
+        }
+      }
     } else {
-      let char_info = chars[target_idx];
-      assert(char_info && char_info.char && isValidTarget(skill, char_info.char));
-      targets.push(['chars', target_idx, char_info.char]);
+      let ent = list[target_idx];
+      assert(ent && isValidTarget(skill, ent));
+      targets.push([skill.targets, target_idx, ent]);
     }
   }
 
