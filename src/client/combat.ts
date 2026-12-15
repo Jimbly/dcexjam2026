@@ -27,6 +27,7 @@ import {
   style_black,
   style_black_on_cyan,
   style_buttontext,
+  style_cyan,
   style_cyan_on_black,
   style_dead,
   style_white,
@@ -162,7 +163,7 @@ function choiceListChoice(text: string, hotkey: number, choice_time?: number): b
     drawRect(choice_list.x, choice_list.y - 1,
       choice_list.x + choice_list.w,
       choice_list.y - 1 + choice_list.rect_h, Z.UI - 1, palette[choice_list.bg_color]);
-    text = text.replace('hotkey', 'hotkeyw');
+    text = text.replace('hotkey', 'hotkeyw').replace('clock-cyan', 'clock-black');
   }
   markdownAuto({
     font_style: selected ? choice_list.style_selected : choice_list.style_unselected,
@@ -441,11 +442,11 @@ type TickType = keyof typeof TICK_W;
 
 function drawTurnOrder(): void {
   let { t, active_player, shift_px, time_estimate } = combat_state;
-  font.draw({
+  markdownAuto({
     x: 6,
     y: 6,
-    text: 'Order',
-    color: palette_font[COLOR_CYAN],
+    text: '[img=clock-cyan]\x02Order',
+    font_style: style_cyan,
   });
   let x = 7 + shift_px;
   let y = 16;
@@ -699,13 +700,14 @@ function playerChoice(): void {
       }
     }
   } else {
-    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${attack_time}T)`, KEYS.A, attack_time)) {
+    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${attack_time}[img=clock-cyan])`, KEYS.A, attack_time)) {
       combat_state.choosing_target = true;
       combat_state.choosing_target_time = attack_time;
       combat_state.chose_target = -1;
     }
     choiceListChoice('S[c=hotkey]K[/c]ILL', KEYS.K);
-    choiceListChoice('[c=hotkey]R[/c]UN (10T)', KEYS.R, 10);
+    const RUN_TIME = 10;
+    choiceListChoice(`[c=hotkey]R[/c]UN (${RUN_TIME}[img=clock-cyan])`, KEYS.R, RUN_TIME);
     // choice('[c=hotkey]O[/c]THER', KEYS.O);
   }
 }

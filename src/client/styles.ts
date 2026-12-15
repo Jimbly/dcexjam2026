@@ -57,6 +57,10 @@ export const style_black = fontStyle(null, {
   color: palette_font[COLOR_BLACK],
 });
 
+export const style_cyan = fontStyle(null, {
+  color: palette_font[COLOR_CYAN],
+});
+
 export const style_white_shadow = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
 });

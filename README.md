@@ -5,8 +5,8 @@ Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "TBD"
 
 TODO
 * combat
-  * implement skills - one quick hit skill for everyone
   * running
+  * implement skills - one quick hit skill for everyone
   * danger meter on HUD somewhere (click to trigger immediate combat?)
 
 Elements

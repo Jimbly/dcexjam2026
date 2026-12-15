@@ -339,6 +339,7 @@ export function main(): void {
   });
 
   markdownImageRegisterAutoAtlas('demo');
+  markdownImageRegisterAutoAtlas('ui');
 
   spotSetNavtype(SPOT_NAVTYPE_SIMPLE);
   spotSetAutofocusNonPad(true);
