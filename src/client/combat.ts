@@ -83,6 +83,7 @@ type CombatState = CombatMechanicsState & {
   time_estimate: null | number;
   floaters: CombatFloater[];
   skill_preview: null | Skill;
+  skill_preview_target: number;
 };
 
 let anim: AnimationSequencer | null;
@@ -291,8 +292,17 @@ function drawPartyList(): void {
         });
       }
       if (choosing_target && !ran && char!.hp) {
-        if (choiceListChoice(name, KEYS['1'] + ii, combat_state.choosing_target_skill!.time)) {
+        let skill = combat_state.choosing_target_skill;
+        assert(skill);
+        if (choiceListChoice(name, KEYS['1'] + ii, skill.time)) {
           combat_state.chose_target = ii;
+        }
+        let selected = choice_list.idx === ii;
+        if (selected) {
+          if (skill.effect === 'haste') {
+            combat_state.skill_preview = skill;
+            combat_state.skill_preview_target = ii;
+          }
         }
       } else {
         if (choosing_target) {
@@ -453,8 +463,8 @@ function drawEnemyList(): void {
   }
 }
 
-type OrderPair = [Team, number, number];
-function cmpOrder(a: OrderPair, b: OrderPair): number {
+type OrderTriplet = [Team, number, number]; // team, index, time from order_t0
+function cmpOrder(a: OrderTriplet, b: OrderTriplet): number {
   let elema = combat_state[a[0]][a[1]];
   assert(elema);
   let elemb = combat_state[b[0]][b[1]];
@@ -467,7 +477,7 @@ function cmpOrder(a: OrderPair, b: OrderPair): number {
 }
 
 let order_t0 = 0;
-let order: OrderPair[];
+let order: OrderTriplet[];
 function orderEnts(): 'won' | 'lost' | 'escaped' | null {
   let { enemies, chars, t } = combat_state;
   order_t0 = t;
@@ -513,7 +523,7 @@ const TICK_W = {
 type TickType = keyof typeof TICK_W;
 
 function drawTurnOrder(): void {
-  let { t, active_player, shift_px, time_estimate } = combat_state;
+  let { t, active_player, shift_px, time_estimate, skill_preview, skill_preview_target } = combat_state;
   markdownAuto({
     x: 6,
     y: 6,
@@ -523,25 +533,45 @@ function drawTurnOrder(): void {
   let x = 7 + shift_px;
   let y = 16;
 
-  let eff_order = order;
-  let ghost: OrderPair | undefined;
+  let eff_order = order.slice(0);
+  if (skill_preview && skill_preview.effect === 'haste') {
+    assert(skill_preview.value);
+    let char = combat_state.chars[active_player];
+    assert(char);
+    let targets = skillGetTargets(combat_state, char, active_player, skill_preview, skill_preview_target);
+    for (let ii = 0; ii < targets.length; ++ii) {
+      let target_info = targets[ii];
+      for (let jj = 0; jj < eff_order.length; ++jj) {
+        let elem = eff_order[jj];
+        if (elem[0] === target_info[0] && elem[1] === target_info[1]) {
+          elem[2] = max(0, elem[2] - skill_preview.value);
+        }
+      }
+    }
+  }
+
+  let ghost: OrderTriplet | undefined;
   if (active_player !== -1 && time_estimate !== null) {
-    eff_order = order.slice(0);
     let new_char = combat_state.chars[active_player];
     assert(new_char);
     let new_t = new_char.t + time_estimate;
     ghost = ['chars', active_player, new_t - t];
-    let done = false;
-    for (let ii = 0; ii < eff_order.length; ++ii) {
-      if (cmpOrder(ghost, eff_order[ii]) < 0) {
-        eff_order.splice(ii, 0, ghost);
-        done = true;
-        break;
-      }
+    eff_order.push(ghost);
+  }
+
+  let first_elem = eff_order[0];
+  eff_order.sort(cmpOrder);
+  {
+    // if a skill preview put someone ahead of the first element (due to tiebreak), revert this
+    let idx = 0;
+    let last = first_elem;
+    while (eff_order[idx] !== first_elem) {
+      let thisone = eff_order[idx];
+      eff_order[idx] = last;
+      last = thisone;
+      idx++;
     }
-    if (!done) {
-      eff_order.push(ghost);
-    }
+    eff_order[idx] = last;
   }
 
   spriteClipPush(Z.UI, 7, y, 152, 14);
@@ -890,8 +920,11 @@ function playerChoice(): void {
       }
       let selected = choice_list.idx === ii + 1;
       if (selected) {
-        combat_state.skill_preview = skill;
         showSkillSummary(skill);
+        if (skill.effect === 'haste' && skill.targets_all) {
+          combat_state.skill_preview = skill;
+          combat_state.skill_preview_target = -1;
+        }
       }
     }
   } else {
@@ -1006,6 +1039,7 @@ function stateCombat(dt: number): void {
   if (!anim) {
     combat_state.time_estimate = null;
   }
+  combat_state.skill_preview = null;
 
   let resolution = orderEnts();
 
@@ -1139,6 +1173,7 @@ export function combatStart(foe: string): void {
     time_estimate: null,
     floaters: [],
     skill_preview: null,
+    skill_preview_target: -1,
   };
   anim = null;
   setState(stateCombat);

@@ -6,7 +6,6 @@ Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "TBD"
 TODO
 * combat
   * implement skills
-    * haste all? haste single? get this telegraphing generically
     * show predicted next turns on time bar as well
   * danger meter on HUD somewhere (click to trigger immediate combat?)
 * draft out story and levels
