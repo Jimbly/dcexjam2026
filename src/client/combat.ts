@@ -13,10 +13,13 @@ import { spot, SPOT_DEFAULT_BUTTON, spotFocusSteal, SpotParam } from 'glov/clien
 import { spriteClipPop, spriteClipPush } from 'glov/client/sprites';
 import { buttonText, drawBox, drawRect, uiGetFont } from 'glov/client/ui';
 import { shuffleArray } from 'glov/common/rand_alea';
+import { TSMap } from 'glov/common/types';
+import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
 import { CharData } from './entity_game_client';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { doRepalette, repaletteToggle } from './main';
+import { Skill, skillApply, skillGetBasic, skillsGet } from './mechanics';
 import { palette, palette_font } from './palette';
 import { drawHealthBar, minibar, playSound, randInt, returnToPlay } from './play';
 import {
@@ -27,6 +30,7 @@ import {
   style_black,
   style_black_on_cyan,
   style_buttontext,
+  style_choice_disabled,
   style_cyan,
   style_cyan_on_black,
   style_dead,
@@ -38,7 +42,7 @@ import { deadOpen } from './uiaction_dead';
 
 const { floor, max } = Math;
 
-type EnemyStats = {
+export type EnemyStats = {
   name: string;
   hp: number;
   hp_max: number;
@@ -49,7 +53,7 @@ type EnemyStats = {
   defending: boolean;
 };
 
-type CharState = {
+export type CharState = {
   char: CharData | null;
   t: number;
   tiebreak: number;
@@ -58,26 +62,33 @@ type CharState = {
 };
 
 const FLOATER_H = 15;
+const FLOATER_TIME = 500; // fades past that
+const FLOATER_FADE_TIME = 1000;
 type CombatFloater = {
   x: number;
   y: number;
   t: number;
   text: string;
 };
-type CombatState = {
-  active_player: number;
+export type CombatMechanicsState = {
   enemies: EnemyStats[];
   chars: CharState[];
+};
+type CombatState = CombatMechanicsState & {
+  active_player: number;
   t: number;
   shift_px: number;
   counter: number;
   msgs: string[];
+  alert?: string;
+  alert_counter?: number;
   choosing_target: boolean;
-  choosing_target_time?: number;
+  choosing_target_skill?: Skill;
   chose_target: number;
+  choosing_skill: boolean;
   time_estimate: null | number;
-  floater: null | CombatFloater;
-  last_floater: null | CombatFloater;
+  floaters: CombatFloater[];
+  skill_preview: null | Skill;
 };
 
 let anim: AnimationSequencer | null;
@@ -146,7 +157,10 @@ function choiceListInit(
 function choiceListSkip(): void {
   choice_list.y += choice_list.row_h;
 }
-function choiceListChoice(text: string, hotkey: number, choice_time?: number): boolean {
+function selectedText(text: string): string {
+  return text.replace('hotkey', 'hotkeyw').replace('clock-cyan', 'clock-black');
+}
+function choiceListChoice(text: string, hotkey: number, choice_time?: number, cost?: string): boolean {
   let spot_ret = spot({
     key: `action${choice_list.iter}`,
     def: SPOT_DEFAULT_BUTTON,
@@ -165,7 +179,10 @@ function choiceListChoice(text: string, hotkey: number, choice_time?: number): b
     drawRect(choice_list.x, choice_list.y - 1,
       choice_list.x + choice_list.w,
       choice_list.y - 1 + choice_list.rect_h, Z.UI - 1, palette[choice_list.bg_color]);
-    text = text.replace('hotkey', 'hotkeyw').replace('clock-cyan', 'clock-black');
+    text = selectedText(text);
+    if (cost) {
+      cost = selectedText(cost);
+    }
   }
   markdownAuto({
     font_style: selected ? choice_list.style_selected : choice_list.style_unselected,
@@ -173,6 +190,16 @@ function choiceListChoice(text: string, hotkey: number, choice_time?: number): b
     y: choice_list.y,
     text,
   });
+  if (cost) {
+    markdownAuto({
+      font_style: selected ? choice_list.style_selected : choice_list.style_unselected,
+      x: choice_list.x + choice_list.dx0,
+      y: choice_list.y,
+      w: choice_list.w - 2,
+      align: ALIGN.HRIGHT,
+      text: cost,
+    });
+  }
 
   choice_list.iter++;
   choice_list.y += choice_list.row_h;
@@ -186,6 +213,7 @@ function choiceListChoice(text: string, hotkey: number, choice_time?: number): b
   }
   return false;
 }
+let floater_pos: TSMap<JSVec2> = {};
 
 function drawPartyList(): void {
   let { data } = myEnt();
@@ -245,10 +273,7 @@ function drawPartyList(): void {
       let { name, hp, hp_max, sp, sp_max } = char;
       let { defending } = char_info;
       let ran = !char_info.char;
-      if (defending && combat_state.floater && !combat_state.floater.x) {
-        combat_state.floater.x = cx[4] + cw[4] / 2;
-        combat_state.floater.y = y;
-      }
+      floater_pos[`charshp${ii}`] = [cx[4] + cw[4] / 2, y];
       if (hp && !ran) {
         autoAtlas('ui', active ? 'token-player-active' : 'token-player').draw({
           x: cx[0],
@@ -375,15 +400,10 @@ function drawEnemyList(): void {
         align: ALIGN.HCENTER,
       });
     }
+    floater_pos[`enemieshp${ii}`] = [cx[4] + cw[4]/2, y];
     if (choosing_target && hp) {
-      if (choiceListChoice(name, KEYS['1'] + ii, combat_state.choosing_target_time)) {
+      if (choiceListChoice(name, KEYS['1'] + ii, combat_state.choosing_target_skill!.time)) {
         combat_state.chose_target = ii;
-        combat_state.floater = {
-          t: 0,
-          x: cx[4] + cw[4]/2,
-          y,
-          text: '',
-        };
       }
     } else {
       if (choosing_target) {
@@ -555,22 +575,23 @@ function drawTurnOrder(): void {
   spriteClipPop();
 }
 
+const MESSAGES_X = 5;
+const MESSAGES_Y = 141;
+const MESSAGES_W = game_width - MESSAGES_X * 2;
+const MESSAGES_H = game_height - MESSAGES_Y - 3;
+
 function drawMessages(): void {
-  let x = 5;
-  let y = 141;
-  let w = game_width - x * 2;
-  let h = game_height - 141 - 3;
   let { msgs } = combat_state;
   while (msgs.length > 5) {
     msgs.shift();
   }
-  spriteClipPush(Z.UI, x, y, w, h);
+  spriteClipPush(Z.UI, MESSAGES_X, MESSAGES_Y, MESSAGES_W, MESSAGES_H);
   markdownAuto({
     font_style: style_white_shadow,
-    x,
-    y,
-    h,
-    w,
+    x: MESSAGES_X,
+    y: MESSAGES_Y,
+    h: MESSAGES_H,
+    w: MESSAGES_W,
     text: msgs.join('\n'),
     align: ALIGN.HWRAP | ALIGN.VBOTTOM,
   });
@@ -588,8 +609,6 @@ function finishTurn(turn_time: number): void {
   if (next_dt === 0) {
     combat_state.shift_px += TICK_W['tick-none'];
   }
-  combat_state.last_floater = combat_state.floater;
-  combat_state.floater = null;
 }
 
 function startMonsterAttack(idx: number): void {
@@ -607,11 +626,13 @@ function startMonsterAttack(idx: number): void {
 
   combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1}) for ${damage}`);
 
-  combat_state.floater = {
+  let fpos = floater_pos[`charshp${target_idx}`];
+  assert(fpos);
+  combat_state.floaters.push({
     t: 0,
-    x: 0, y: 0,
+    x: fpos[0], y: fpos[1],
     text: `-${damage}`,
-  };
+  });
 
   anim = animationSequencerCreate();
   let t = 300;
@@ -637,56 +658,95 @@ function startMonsterAttack(idx: number): void {
   });
 }
 
-function startPlayerAttack(target_idx: number, attack_time: number): void {
-  let { active_player, enemies, chars } = combat_state;
+function startPlayerAction(target_idx: number, skill: Skill): void {
+  let { active_player, chars } = combat_state;
   let player_info = chars[active_player];
   assert(player_info && player_info.char);
   let player = player_info.char;
 
-  combat_state.time_estimate = attack_time;
+  combat_state.choosing_skill = false;
+  combat_state.time_estimate = skill.time;
 
-  let target = enemies[target_idx];
-  let damage = 1 + randInt(3);
+  let results = skillApply(combat_state, player, active_player, skill, target_idx);
 
-  combat_state.floater!.text = `-${damage}`;
-
-  combat_state.msgs.push(`${player.name} (${active_player + 1}) hits` +
-    ` ${target.name} (${target_idx+1}) for ${damage}`);
-
+  let maxt = 0;
   anim = animationSequencerCreate();
-  let t = 0;
-  t = anim.add(t, 0, () => {
-    target.hp = max(0, target.hp - damage);
-  });
-  for (let ii = 0; ii < 2; ++ii) {
-    t = anim.add(t, 200, () => {
-      target.defending = true;
-    });
-    t = anim.add(t, 50, () => {
-      target.defending = false;
-    });
-  }
-  t = anim.add(t, 0, () => {
-    if (!target.hp) {
-      combat_state.msgs.push(`${target.name} (${target_idx + 1}) DIES!`);
+  results.forEach(function (result) {
+    const { who, type, team, msg_start, msg_end, value } = result;
+    assert(anim);
+    let target_info: CharState | EnemyStats | null = null;
+    if (who !== -1) {
+      if (team === 'chars') {
+        target_info = combat_state.chars[who];
+      } else {
+        target_info = combat_state.enemies[who];
+      }
+    }
+    if (type === 'damage') {
+      assert(target_info);
+      let fpos = floater_pos[`${team}hp${who}`];
+      assert(fpos);
+      combat_state.floaters.push({
+        t: 0,
+        x: fpos[0],
+        y: fpos[1],
+        text: `-${value}`,
+      });
+      let t = 0;
+      for (let jj = 0; jj < 2; ++jj) {
+        t = anim.add(t, 200, () => {
+          target_info.defending = true;
+        });
+        t = anim.add(t, 50, () => {
+          target_info.defending = false;
+        });
+      }
+      if (msg_end) {
+        t = anim.add(t, 0, () => {
+          combat_state.msgs.push(msg_end);
+        });
+      }
+      maxt = max(maxt, t);
+    }
+    if (msg_start) {
+      combat_state.msgs.push(msg_start);
     }
   });
-  anim.add(t, 0, () => {
-    finishTurn(attack_time);
+  anim.add(maxt, 0, () => {
+    finishTurn(skill.time);
+  });
+}
+
+function combatAlert(msg: string): void {
+  combat_state.alert = msg;
+  combat_state.alert_counter = 1000;
+}
+
+function showSkillSummary(skill: Skill): void {
+  let lines = [
+    `[c=magenta][c=cyansh]${skill.name.toUpperCase()}[/c] - COST: [c=cyansh]${skill.sp}SP[/c]` +
+    ` - [c=cyansh]${skill.time}[/c][img=clock-cyan][/c]`,
+    skill.desc,
+  ];
+  drawRect(MESSAGES_X, MESSAGES_Y, MESSAGES_X + MESSAGES_W, MESSAGES_Y + MESSAGES_H,
+    Z.UI + 3, palette[COLOR_BLACK]);
+  markdownAuto({
+    font_style: style_white_shadow,
+    x: MESSAGES_X,
+    y: MESSAGES_Y,
+    h: MESSAGES_H,
+    w: MESSAGES_W,
+    z: Z.UI + 4,
+    text: lines.join('\n'),
+    align: ALIGN.HWRAP,
   });
 }
 
 function playerChoice(): void {
-  let { active_player, chars, choosing_target, chose_target } = combat_state;
+  let { active_player, chars, choosing_target, chose_target, choosing_skill } = combat_state;
   let x = 165;
   let y = 92;
   let w = game_width - 4 - x;
-  if (choosing_target) {
-    // elsewhere
-  } else {
-    choiceListInit('playerchoice', x, y, w, 3, 11, 12, 1, COLOR_WHITE,
-      style_black_on_cyan, style_buttontext);
-  }
   let char_info = chars[active_player];
   let { char } = char_info;
   assert(char);
@@ -698,12 +758,11 @@ function playerChoice(): void {
     return;
   }
 
-  let attack_time = 5;
-
   if (choosing_target) {
+    assert(combat_state.choosing_target_skill);
     if (chose_target !== -1) {
       combat_state.choosing_target = false;
-      startPlayerAttack(combat_state.chose_target, attack_time);
+      startPlayerAction(combat_state.chose_target, combat_state.choosing_target_skill);
     } else {
       // generally handled by enemy list
       y += 9;
@@ -722,19 +781,69 @@ function playerChoice(): void {
         pad_focusable: false,
         markdown: true,
       })) {
-        combat_state.time_estimate = combat_state.choosing_target_time || null; // keep it so as not to flicker
+        combat_state.time_estimate = combat_state.choosing_target_skill.time || null; // keep it so as not to flicker
         combat_state.choosing_target = false;
+      }
+
+      if (combat_state.choosing_target_skill?.desc) {
+        showSkillSummary(combat_state.choosing_target_skill);
+      }
+    }
+  } else if (choosing_skill) {
+    combat_state.skill_preview = null;
+    let skills = skillsGet(char);
+    choiceListInit('skillchoice', x, y, w, skills.length + 1, 11, 12, 1, COLOR_WHITE,
+      style_black_on_cyan, style_buttontext);
+    if (choiceListChoice('[c=hotkey]Esc[/c]) BACK', KEYS.ESC)) {
+      combat_state.choosing_skill = false;
+    }
+    for (let ii = 0; ii < skills.length; ++ii) {
+      let skill = skills[ii];
+      let cost = `${skill.sp}SP ${skill.time}[img=clock-cyan]`;
+      if (choiceListChoice(`[c=hotkey]${ii+1}[/c]) ${skill.name.toUpperCase()}`, KEYS['1'] + ii, skill.time, cost)) {
+        if (skill.sp > char.sp) {
+          combatAlert('NOT ENOUGH SP');
+        } else {
+          if (skill.targets_all || skill.targets === 'self') {
+            startPlayerAction(-1, skill);
+          } else {
+            combat_state.choosing_target = true;
+            combat_state.choosing_target_skill = skill;
+            combat_state.chose_target = -1;
+          }
+        }
+      }
+      let selected = choice_list.idx === ii + 1;
+      if (selected) {
+        combat_state.skill_preview = skill;
+        showSkillSummary(skill);
       }
     }
   } else {
-    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${attack_time}[img=clock-cyan])`, KEYS.A, attack_time)) {
+    choiceListInit('playerchoice', x, y, w, 3, 11, 12, 1, COLOR_WHITE,
+      style_black_on_cyan, style_buttontext);
+    let skill_basic = skillGetBasic(char);
+    if (choiceListChoice('[c=hotkey]A[/c]TTACK', KEYS.A, skill_basic.time, `${skill_basic.time}[img=clock-cyan]`)) {
       combat_state.choosing_target = true;
-      combat_state.choosing_target_time = attack_time;
+      combat_state.choosing_target_skill = skill_basic;
       combat_state.chose_target = -1;
     }
-    choiceListChoice('S[c=hotkey]K[/c]ILL', KEYS.K);
+    let skills = skillsGet(char);
+    if (skills.length) {
+      if (choiceListChoice('S[c=hotkey]K[/c]ILL...', KEYS.K)) {
+        combat_state.choosing_skill = true;
+      }
+    } else {
+      font.draw({
+        text: 'SKILL...',
+        style: style_choice_disabled,
+        x,
+        y: choice_list.y,
+      });
+      choiceListSkip();
+    }
     const RUN_TIME = 10;
-    if (choiceListChoice(`[c=hotkey]R[/c]UN (${RUN_TIME}[img=clock-cyan])`, KEYS.R, RUN_TIME)) {
+    if (choiceListChoice('[c=hotkey]R[/c]UN', KEYS.R, RUN_TIME, `${RUN_TIME}[img=clock-cyan]`)) {
       combat_state.time_estimate = null;
       char_info.running = true;
       finishTurn(RUN_TIME);
@@ -742,6 +851,67 @@ function playerChoice(): void {
     }
     // choice('[c=hotkey]O[/c]THER', KEYS.O);
   }
+}
+
+function drawFloaters(dt: number): void {
+  function drawFloater(floater: CombatFloater): void {
+    let x = floater.x - 1;
+    let y = floater.y;
+    let p = max(0, (floater.t - FLOATER_TIME) / FLOATER_FADE_TIME);
+    y -= floor(p * 12);
+    let text_w = font.draw({
+      color: palette_font[COLOR_BLACK],
+      x,
+      y,
+      z: Z.FLOATERS,
+      w: 0,
+      align: ALIGN.HCENTER,
+      text: floater.text,
+    });
+    drawBox({
+      x: floor(x - text_w/2 - 2 - 2 + 0.5),
+      y: y - 3,
+      w: text_w + 10,
+      h: FLOATER_H,
+      z: Z.FLOATERS - 1,
+    }, autoAtlas('ui', 'damage-floater'), 1, [1 - p * 0.5, 1 - p * 0.5, 1 - p * 0.5, 1]);
+  }
+  let { floaters } = combat_state;
+  for (let ii = floaters.length - 1; ii >= 0; --ii) {
+    let floater = floaters[ii];
+    floater.t += dt;
+    if (floater.t > FLOATER_TIME + FLOATER_FADE_TIME) {
+      floaters.splice(ii, 1);
+    } else {
+      drawFloater(floater);
+    }
+  }
+}
+
+function drawAlert(dt: number): void {
+  if (!combat_state.alert) {
+    return;
+  }
+  assert(combat_state.alert_counter);
+  combat_state.alert_counter -= dt;
+  if (combat_state.alert_counter <= 0) {
+    combat_state.alert_counter = 0;
+    combat_state.alert = undefined;
+    return;
+  }
+
+  drawRect(MESSAGES_X - 2, MESSAGES_Y, MESSAGES_X + MESSAGES_W + 2, MESSAGES_Y + MESSAGES_H,
+    Z.UI + 5, palette[(combat_state.alert_counter % 200) > 150 ? COLOR_BLACK : COLOR_MAGENTA]);
+  markdownAuto({
+    font_style: style_white_shadow,
+    x: MESSAGES_X,
+    y: MESSAGES_Y,
+    h: MESSAGES_H,
+    w: MESSAGES_W,
+    z: Z.UI + 6,
+    text: combat_state.alert,
+    align: ALIGN.HWRAP | ALIGN.HVCENTER,
+  });
 }
 
 function stateCombat(dt: number): void {
@@ -808,47 +978,9 @@ function stateCombat(dt: number): void {
   drawEnemyList();
   drawMessages();
   drawTurnOrder();
-  const FLOAT_TIME = 1000;
+  drawFloaters(dt);
+  drawAlert(dt);
 
-  function drawFloater(floater: CombatFloater): void {
-    let x = floater.x - 1;
-    let y = floater.y;
-    let p = floater.t / FLOAT_TIME;
-    y -= floor(p * 12);
-    let text_w = font.draw({
-      color: palette_font[COLOR_BLACK],
-      x,
-      y,
-      z: Z.FLOATERS,
-      w: 0,
-      align: ALIGN.HCENTER,
-      text: floater.text,
-    });
-    drawBox({
-      x: floor(x - text_w/2 - 2 - 2 + 0.5),
-      y: y - 3,
-      w: text_w + 10,
-      h: FLOATER_H,
-      z: Z.FLOATERS - 1,
-    }, autoAtlas('ui', 'damage-floater'), 1, [1 - p * 0.5, 1 - p * 0.5, 1 - p * 0.5, 1]);
-  }
-  let { floater, last_floater } = combat_state;
-  // floater = {
-  //   x: 20, y: 20,
-  //   text: '-3',
-  //   t: 0,
-  // };
-  if (floater && floater.text && floater.x) {
-    drawFloater(floater);
-  }
-  if (last_floater) {
-    last_floater.t += dt;
-    if (last_floater.t > FLOAT_TIME) {
-      combat_state.last_floater = null;
-    } else {
-      drawFloater(last_floater);
-    }
-  }
 
   if (resolution && !anim) {
     if (resolution === 'won') {
@@ -913,10 +1045,11 @@ export function combatStart(foe: string): void {
     counter: COMBAT_TICK_TIME,
     msgs: [],
     choosing_target: false,
+    choosing_skill: false,
     chose_target: -1,
     time_estimate: null,
-    floater: null,
-    last_floater: null,
+    floaters: [],
+    skill_preview: null,
   };
   anim = null;
   setState(stateCombat);

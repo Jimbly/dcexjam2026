@@ -67,6 +67,10 @@ export const style_cyan = fontStyle(null, {
   color: palette_font[COLOR_CYAN],
 });
 
+export const style_magenta = fontStyle(null, {
+  color: palette_font[COLOR_MAGENTA],
+});
+
 export const style_white_shadow = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
 });
@@ -79,4 +83,9 @@ export const style_black_on_cyan = fontStyle(style_buttontext, {
 export const style_cyan_on_black = fontStyle(style_buttontext, {
   color: palette_font[COLOR_CYAN],
   glow_color: palette_font[COLOR_BLACK],
+});
+
+export const style_choice_disabled = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_BLACK],
+  glow_color: palette_font[COLOR_MAGENTA],
 });

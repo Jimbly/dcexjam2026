@@ -190,11 +190,13 @@ import {
 import {
   COLOR_CYAN,
   COLOR_MAGENTA,
+  style_buttontext,
   style_dead,
   style_hotkey,
   style_hotkey_on_white,
   style_incoming_damage,
   style_incoming_miss,
+  style_magenta,
   style_text,
   style_white,
 } from './styles';
@@ -1695,6 +1697,8 @@ export function playStartup(): void {
 
   markdownSetColorStyle('hotkey', style_hotkey);
   markdownSetColorStyle('hotkeyw', style_hotkey_on_white);
+  markdownSetColorStyle('cyansh', style_buttontext);
+  markdownSetColorStyle('magenta', style_magenta);
 
   applyAtlasSwaps();
 
