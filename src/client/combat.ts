@@ -10,7 +10,7 @@ import { keyDownEdge, KEYS } from 'glov/client/input';
 import { markdownAuto } from 'glov/client/markdown';
 import { musicSet } from 'glov/client/music';
 import { spot, SPOT_DEFAULT_BUTTON, spotFocusSteal, SpotParam } from 'glov/client/spot';
-import { buttonText, drawRect, uiGetFont } from 'glov/client/ui';
+import { buttonText, drawBox, drawRect, uiGetFont } from 'glov/client/ui';
 import { shuffleArray } from 'glov/common/rand_alea';
 import { myEnt } from './client_entities';
 import { CharData } from './entity_game_client';
@@ -53,7 +53,13 @@ type CharState = {
   defending: boolean;
 };
 
-const FLOATER_H = 12;
+const FLOATER_H = 15;
+type CombatFloater = {
+  x: number;
+  y: number;
+  t: number;
+  text: string;
+};
 type CombatState = {
   active_player: number;
   enemies: EnemyStats[];
@@ -64,11 +70,8 @@ type CombatState = {
   msgs: string[];
   choosing_target: boolean;
   chose_target: number;
-  floater: null | {
-    x: number;
-    y: number;
-    text: string;
-  };
+  floater: null | CombatFloater;
+  last_floater: null | CombatFloater;
 };
 
 let anim: AnimationSequencer | null;
@@ -236,7 +239,7 @@ function drawPartyList(): void {
       let { defending } = char_info;
       if (defending && combat_state.floater && !combat_state.floater.x) {
         combat_state.floater.x = cx[4] + cw[4] / 2;
-        combat_state.floater.y = y - FLOATER_H;
+        combat_state.floater.y = y;
       }
       if (hp) {
         autoAtlas('ui', active ? 'token-player-active' : 'token-player').draw({
@@ -359,8 +362,9 @@ function drawEnemyList(): void {
       if (choiceListChoice(name, KEYS['1'] + ii)) {
         combat_state.chose_target = ii;
         combat_state.floater = {
+          t: 0,
           x: cx[4] + cw[4]/2,
-          y: y - FLOATER_H,
+          y,
           text: '',
         };
       }
@@ -514,6 +518,7 @@ function finishTurn(): void {
   if (next_dt === 0) {
     combat_state.shift_px += TICK_W['tick-none'];
   }
+  combat_state.last_floater = combat_state.floater;
   combat_state.floater = null;
 }
 
@@ -533,6 +538,7 @@ function startMonsterAttack(idx: number): void {
   combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1}) for ${damage}`);
 
   combat_state.floater = {
+    t: 0,
     x: 0, y: 0,
     text: `-${damage}`,
   };
@@ -712,21 +718,46 @@ function stateCombat(dt: number): void {
   drawPartyList();
   drawEnemyList();
   drawMessages();
+  const FLOAT_TIME = 1000;
 
-  let { floater } = combat_state;
-  if (floater && floater.text && floater.x) {
+  function drawFloater(floater: CombatFloater): void {
+    let x = floater.x - 1;
+    let y = floater.y;
+    let p = floater.t / FLOAT_TIME;
+    y -= floor(p * 12);
     let text_w = font.draw({
       color: palette_font[COLOR_BLACK],
-      x: floater.x,
-      y: floater.y,
+      x,
+      y,
       z: Z.FLOATERS,
       w: 0,
       align: ALIGN.HCENTER,
       text: floater.text,
     });
-    drawRect(floor(floater.x - text_w/2 - 2), floater.y - 2,
-      floor(floater.x + text_w/2 + 2), floater.y + FLOATER_H, Z.FLOATERS - 1,
-      palette[COLOR_MAGENTA]);
+    drawBox({
+      x: floor(x - text_w/2 - 2 - 2 + 0.5),
+      y: y - 3,
+      w: text_w + 10,
+      h: FLOATER_H,
+      z: Z.FLOATERS - 1,
+    }, autoAtlas('ui', 'damage-floater'), 1, [1 - p * 0.5, 1 - p * 0.5, 1 - p * 0.5, 1]);
+  }
+  let { floater, last_floater } = combat_state;
+  // floater = {
+  //   x: 20, y: 20,
+  //   text: '-3',
+  //   t: 0,
+  // };
+  if (floater && floater.text && floater.x) {
+    drawFloater(floater);
+  }
+  if (last_floater) {
+    last_floater.t += dt;
+    if (last_floater.t > FLOAT_TIME) {
+      combat_state.last_floater = null;
+    } else {
+      drawFloater(last_floater);
+    }
   }
 
   if (resolution && !anim) {
@@ -791,6 +822,7 @@ export function combatStart(foe: string): void {
     choosing_target: false,
     chose_target: -1,
     floater: null,
+    last_floater: null,
   };
   anim = null;
   setState(stateCombat);
