@@ -262,8 +262,8 @@ function drawPartyList(): void {
       max_char_idx = ii;
     }
   }
-  assert(max_char_idx !== -1);
   if (choosing_target) {
+    assert(max_char_idx !== -1);
     choiceListInit('choosetargetchars', x0 - 1, y, x1 - x0 - 1, max_char_idx + 1, 12, 11, 14, COLOR_WHITE,
       style_cyan_on_black, style_white);
   }
@@ -490,20 +490,24 @@ function orderEnts(): 'won' | 'lost' | 'escaped' | null {
       order.push(['enemies', ii, enemy.t - t]);
     }
   }
-  let active_players = false;
-  for (let ii = 0; ii < chars.length; ++ii) {
-    let info = chars[ii];
-    if (info && info.hp) {
-      active_players = true;
-      order.push(['chars', ii, info.t - t]);
-    }
-  }
   let { party } = myEnt().data;
-  let living_players = false;
+  let escaped_players = false;
+  let active_players = false;
   for (let ii = 0; ii < party.length; ++ii) {
     let char = party[ii];
-    if (char && char.hp) {
-      living_players = true;
+    if (char) {
+      let info = chars[ii];
+      if (info) {
+        if (info.hp) {
+          active_players = true;
+          order.push(['chars', ii, info.t - t]);
+        } else {
+          // dead
+        }
+      } else {
+        // ran
+        escaped_players = true;
+      }
     }
   }
   order.sort(cmpOrder);
@@ -512,7 +516,7 @@ function orderEnts(): 'won' | 'lost' | 'escaped' | null {
   } else {
     combat_state.active_player = -1;
   }
-  return !living_enemies ? 'won' : !active_players ? living_players ? 'escaped' : 'lost' : null;
+  return !living_enemies ? 'won' : !active_players ? escaped_players ? 'escaped' : 'lost' : null;
 }
 
 const TICK_W = {
@@ -534,6 +538,8 @@ function drawTurnOrder(): void {
   let y = 16;
 
   let eff_order = order.slice(0);
+
+  // adjust predicted order if previewing a haste/slow
   if (skill_preview && skill_preview.effect === 'haste') {
     assert(skill_preview.value);
     let char = combat_state.chars[active_player];
@@ -550,14 +556,24 @@ function drawTurnOrder(): void {
     }
   }
 
+  // Add predicted next turns
   let ghost: OrderTriplet | undefined;
-  if (active_player !== -1 && time_estimate !== null) {
-    let new_char = combat_state.chars[active_player];
-    assert(new_char);
-    let new_t = new_char.t + time_estimate;
-    ghost = ['chars', active_player, new_t - t];
-    eff_order.push(ghost);
+  {
+    let len = eff_order.length;
+    for (let ii = 0; ii < len; ++ii) {
+      let elem = eff_order[ii];
+      let ent = combat_state[elem[0]][elem[1]];
+      assert(ent);
+      let dt = skillGetBasic(ent).time;
+      let preview_elem: OrderTriplet = [elem[0], elem[1], elem[2] + dt];
+      eff_order.push(preview_elem);
+      if (elem[0] === 'chars' && elem[1] === active_player && time_estimate !== null) {
+        preview_elem[2] = elem[2] + time_estimate;
+        ghost = preview_elem;
+      }
+    }
   }
+
 
   let first_elem = eff_order[0];
   eff_order.sort(cmpOrder);

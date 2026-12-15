@@ -5,8 +5,6 @@ Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "TBD"
 
 TODO
 * combat
-  * implement skills
-    * show predicted next turns on time bar as well
   * danger meter on HUD somewhere (click to trigger immediate combat?)
 * draft out story and levels
   * start making hub or first dungeon
