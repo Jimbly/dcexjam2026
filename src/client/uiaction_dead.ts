@@ -12,10 +12,8 @@ import {
 } from './client_entities';
 import { crawlerController } from './crawler_play';
 import {
-  render_height,
-  render_width,
-  VIEWPORT_X0,
-  VIEWPORT_Y0,
+  game_height,
+  game_width,
 } from './globals';
 import {
   uiAction,
@@ -32,11 +30,11 @@ class DeadAction extends UIAction {
     crawlerController().setFadeOverride(0.75);
 
     const BORDER_PAD = 32;
-    let y = VIEWPORT_Y0 + BORDER_PAD;
+    let y = 0 + BORDER_PAD;
     let y0 = y;
-    let w = render_width - BORDER_PAD * 2;
-    let x = VIEWPORT_X0 + BORDER_PAD;
-    let h = render_height - BORDER_PAD * 2;
+    let w = game_width - BORDER_PAD * 2;
+    let x = 0 + BORDER_PAD;
+    let h = game_height - BORDER_PAD * 2;
     let z = Z.MODAL + 20;
 
     uiGetFont().drawSizedAligned(fontStyleColored(null, 0x000000ff),
@@ -47,8 +45,15 @@ class DeadAction extends UIAction {
     if (buttonText({
       x: x + floor(w/2 - uiButtonWidth()/2), y: y + floor(h/2), z,
       text: 'Respawn',
+      auto_focus: true,
     })) {
-      myEnt().data.stats.hp = myEnt().data.stats.hp_max;
+      let { party } = myEnt().data;
+      for (let ii = 0; ii < party.length; ++ii) {
+        let char = party[ii];
+        if (char) {
+          char.hp = char.hp_max;
+        }
+      }
       crawlerController().goToFloor(0, 'stairs_in', 'respawn');
       uiActionClear();
     }

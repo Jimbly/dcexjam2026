@@ -1266,6 +1266,10 @@ export function play(dt: number): void {
   profilerStopFunc();
 }
 
+export function returnToPlay(): void {
+  engine.setState(play);
+}
+
 function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
   if (buildModeActive()) {
     return;

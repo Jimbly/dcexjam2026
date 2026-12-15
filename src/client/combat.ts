@@ -17,7 +17,7 @@ import { CharData } from './entity_game_client';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { doRepalette, repaletteToggle } from './main';
 import { palette, palette_font } from './palette';
-import { drawHealthBar, minibar, playSound, randInt } from './play';
+import { drawHealthBar, minibar, playSound, randInt, returnToPlay } from './play';
 import {
   COLOR_BLACK,
   COLOR_CYAN,
@@ -31,6 +31,7 @@ import {
   style_white,
   style_white_shadow,
 } from './styles';
+import { deadOpen } from './uiaction_dead';
 
 const { floor, max } = Math;
 
@@ -76,7 +77,6 @@ const COMBAT_TICK_TIME = 15;
 
 let font: Font;
 let combat_state: CombatState;
-
 
 let choice_list = {
   x: 0,
@@ -383,18 +383,22 @@ function drawEnemyList(): void {
 }
 
 let order: ['enemies' | 'chars', number][];
-function orderEnts(): void {
+function orderEnts(): 'won' | 'lost' | null {
   let { enemies, chars, t } = combat_state;
   order = [];
+  let living_enemies = false;
   for (let ii = 0; ii < enemies.length; ++ii) {
     let enemy = enemies[ii];
     if (enemy.hp) {
+      living_enemies = true;
       order.push(['enemies', ii]);
     }
   }
+  let living_players = false;
   for (let ii = 0; ii < chars.length; ++ii) {
     let info = chars[ii];
     if (info.char && info.char.hp) {
+      living_players = true;
       order.push(['chars', ii]);
     }
   }
@@ -412,6 +416,7 @@ function orderEnts(): void {
   } else {
     combat_state.active_player = -1;
   }
+  return !living_enemies ? 'won' : !living_players ? 'lost' : null;
 }
 
 const TICK_W = {
@@ -505,13 +510,9 @@ function finishTurn(): void {
   let next_dt = combat_state[next[0]][next[1]].t - ent.t;
   ent.t += 10;
   combat_state.counter = COMBAT_TICK_TIME;
-  combat_state.shift_px = 12;
+  combat_state.shift_px = 11;
   if (next_dt === 0) {
     combat_state.shift_px += TICK_W['tick-none'];
-  } else if (next_dt === 1) {
-    combat_state.shift_px += TICK_W['tick-one'];
-  } else {
-    combat_state.shift_px += TICK_W['tick-plusone'];
   }
   combat_state.floater = null;
 }
@@ -523,7 +524,7 @@ function startMonsterAttack(idx: number): void {
   let target_idx;
   do {
     target_idx = randInt(chars.length);
-  } while (!chars[target_idx].char);
+  } while (!chars[target_idx].char || !chars[target_idx].char!.hp);
   let target_info = chars[target_idx];
   assert(target_info.char);
   let target = target_info.char;
@@ -664,9 +665,9 @@ function stateCombat(dt: number): void {
     }
   }
 
-  orderEnts();
+  let resolution = orderEnts();
 
-  if (combat_state.counter) {
+  if (combat_state.counter && !resolution) {
     combat_state.counter -= dt;
     if (combat_state.counter <= 0) {
       combat_state.counter = max(1, combat_state.counter + COMBAT_TICK_TIME);
@@ -703,7 +704,7 @@ function stateCombat(dt: number): void {
     x: 0, y: 0, w: 320, h: 200,
   });
 
-  if (combat_state.active_player !== -1 && !anim) {
+  if (combat_state.active_player !== -1 && !anim && !resolution) {
     playerChoice();
   }
 
@@ -726,6 +727,16 @@ function stateCombat(dt: number): void {
     drawRect(floor(floater.x - text_w/2 - 2), floater.y - 2,
       floor(floater.x + text_w/2 + 2), floater.y + FLOATER_H, Z.FLOATERS - 1,
       palette[COLOR_MAGENTA]);
+  }
+
+  if (resolution && !anim) {
+    if (resolution === 'won') {
+      returnToPlay();
+      // TODO: loot, etc
+    } else {
+      returnToPlay();
+      deadOpen();
+    }
   }
 }
 
