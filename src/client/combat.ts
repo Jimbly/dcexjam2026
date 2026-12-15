@@ -30,6 +30,7 @@ import {
   style_cyan,
   style_cyan_on_black,
   style_dead,
+  style_escaped,
   style_white,
   style_white_shadow,
 } from './styles';
@@ -53,6 +54,7 @@ type CharState = {
   t: number;
   tiebreak: number;
   defending: boolean;
+  running: boolean;
 };
 
 const FLOATER_H = 15;
@@ -242,11 +244,12 @@ function drawPartyList(): void {
       let active = ii === active_player;
       let { name, hp, hp_max, sp, sp_max } = char;
       let { defending } = char_info;
+      let ran = !char_info.char;
       if (defending && combat_state.floater && !combat_state.floater.x) {
         combat_state.floater.x = cx[4] + cw[4] / 2;
         combat_state.floater.y = y;
       }
-      if (hp) {
+      if (hp && !ran) {
         autoAtlas('ui', active ? 'token-player-active' : 'token-player').draw({
           x: cx[0],
           y: y - 1,
@@ -255,7 +258,7 @@ function drawPartyList(): void {
       }
       font.draw({
         text: name,
-        style: active ? style_black : hp ? style_white : style_dead,
+        style: ran ? style_escaped : active ? style_black : hp ? style_white : style_dead,
         x: cx[2],
         y,
       });
@@ -265,7 +268,16 @@ function drawPartyList(): void {
         drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
       }
       hp = floor(blend(`php${ii}`, hp));
-      if (hp) {
+      if (ran) {
+        font.draw({
+          text: 'ESCAPED',
+          style: style_escaped,
+          x: cx[4],
+          w: cw[4] + cw[5] + cw[6],
+          y,
+          align: ALIGN.HCENTER,
+        });
+      } else if (hp) {
         font.draw({
           text: `${hp}`,
           color: palette_font[hp === hp_max ? COLOR_CYAN : defending ? COLOR_BLACK : COLOR_MAGENTA],
@@ -404,7 +416,7 @@ function cmpOrder(a: OrderPair, b: OrderPair): number {
 
 let order_t0 = 0;
 let order: OrderPair[];
-function orderEnts(): 'won' | 'lost' | null {
+function orderEnts(): 'won' | 'lost' | 'escaped' | null {
   let { enemies, chars, t } = combat_state;
   order_t0 = t;
   order = [];
@@ -416,12 +428,20 @@ function orderEnts(): 'won' | 'lost' | null {
       order.push(['enemies', ii, enemy.t - t]);
     }
   }
-  let living_players = false;
+  let active_players = false;
   for (let ii = 0; ii < chars.length; ++ii) {
     let info = chars[ii];
     if (info.char && info.char.hp) {
-      living_players = true;
+      active_players = true;
       order.push(['chars', ii, info.t - t]);
+    }
+  }
+  let { party } = myEnt().data;
+  let living_players = false;
+  for (let ii = 0; ii < party.length; ++ii) {
+    let char = party[ii];
+    if (char && char.hp) {
+      living_players = true;
     }
   }
   order.sort(cmpOrder);
@@ -430,7 +450,7 @@ function orderEnts(): 'won' | 'lost' | null {
   } else {
     combat_state.active_player = -1;
   }
-  return !living_enemies ? 'won' : !living_players ? 'lost' : null;
+  return !living_enemies ? 'won' : !active_players ? living_players ? 'escaped' : 'lost' : null;
 }
 
 const TICK_W = {
@@ -564,7 +584,7 @@ function finishTurn(turn_time: number): void {
   let next_dt = combat_state[next[0]][next[1]].t - ent.t;
   ent.t += turn_time;
   combat_state.counter = COMBAT_TICK_TIME;
-  combat_state.shift_px = 11;
+  combat_state.shift_px += 11;
   if (next_dt === 0) {
     combat_state.shift_px += TICK_W['tick-none'];
   }
@@ -671,6 +691,13 @@ function playerChoice(): void {
   let { char } = char_info;
   assert(char);
 
+  if (char_info.running) {
+    chars[active_player].char = null;
+    finishTurn(0);
+    orderEnts();
+    return;
+  }
+
   let attack_time = 5;
 
   if (choosing_target) {
@@ -707,7 +734,12 @@ function playerChoice(): void {
     }
     choiceListChoice('S[c=hotkey]K[/c]ILL', KEYS.K);
     const RUN_TIME = 10;
-    choiceListChoice(`[c=hotkey]R[/c]UN (${RUN_TIME}[img=clock-cyan])`, KEYS.R, RUN_TIME);
+    if (choiceListChoice(`[c=hotkey]R[/c]UN (${RUN_TIME}[img=clock-cyan])`, KEYS.R, RUN_TIME)) {
+      combat_state.time_estimate = null;
+      char_info.running = true;
+      finishTurn(RUN_TIME);
+      orderEnts();
+    }
     // choice('[c=hotkey]O[/c]THER', KEYS.O);
   }
 }
@@ -824,7 +856,9 @@ function stateCombat(dt: number): void {
       // TODO: loot, etc
     } else {
       returnToPlay();
-      deadOpen();
+      if (resolution === 'lost') {
+        deadOpen();
+      }
     }
   }
 }
@@ -856,6 +890,7 @@ export function combatStart(foe: string): void {
       t: 3 + ii, // randInt(10),
       tiebreak: -1,
       defending: false,
+      running: false,
     });
     tiebreaks.push(tiebreaks.length);
   }

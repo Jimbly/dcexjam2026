@@ -49,6 +49,12 @@ export const style_dead = fontStyle(null, {
   outline_color: palette_font[COLOR_MAGENTA],
 });
 
+export const style_escaped = fontStyle(null, {
+  color: palette_font[COLOR_CYAN],
+  // outline_width: 4,
+  // outline_color: palette_font[COLOR_CYAN],
+});
+
 export const style_white = fontStyle(null, {
   color: palette_font[COLOR_WHITE],
 });
