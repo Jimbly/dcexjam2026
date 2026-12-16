@@ -259,13 +259,14 @@ export function applyCharStats(char: CharData): void {
 }
 
 const XP_TABLE = [
+  0,
   15, // to get to level 2
   30,
   45,
   60,
 ];
 export function xpToLevel(level: number): number | undefined {
-  return XP_TABLE[level - 2];
+  return XP_TABLE[level - 1];
 }
 export function readyToLevel(char: CharData): boolean {
   let needed_xp = xpToLevel(char.level + 1);

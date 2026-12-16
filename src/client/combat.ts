@@ -328,7 +328,7 @@ function drawPartyList(): void {
       y,
       align: ALIGN.HCENTER,
     });
-    if (party_char) {
+    if (party_char && !party_char.unhatched) {
       let active = ii === active_player;
       let { name } = party_char;
       let ran = !char;
@@ -420,8 +420,8 @@ function drawPartyList(): void {
         choiceListSkip();
       }
       font.draw({
-        text: '<EMPTY SLOT>',
-        color: palette_font[COLOR_MAGENTA],
+        text: party_char?.unhatched ? 'Unhatched Egg' : '<EMPTY SLOT>',
+        color: palette_font[party_char?.unhatched ? COLOR_CYAN : COLOR_MAGENTA],
         x: cx[2],
         y,
         w: x1 - cx[2],
@@ -554,7 +554,7 @@ function orderEnts(): 'won' | 'lost' | 'escaped' | null {
         } else {
           // dead
         }
-      } else {
+      } else if (!char.unhatched) {
         // ran
         escaped_players = true;
       }
@@ -1201,7 +1201,7 @@ export function combatStart(foe: string): void {
   }
   for (let ii = 0; ii < party.length; ++ii) {
     let char = party[ii];
-    if (char) {
+    if (char && !char.unhatched) {
       let cs = battleStatsFromCharacter(char);
       chars.push({
         ...cs,

@@ -72,6 +72,7 @@ import { clamp, easeIn, easeOut, empty, ridx, spiralPos } from 'glov/common/util
 import {
   JSVec2,
   JSVec3,
+  JSVec4,
   v3iAddScale,
   v3iNormalize,
   v3iScale,
@@ -166,6 +167,7 @@ import {
   dialogStartup,
 } from './dialog_system';
 import {
+  CharData,
   entitiesAt,
   EntityClient,
   EntityDataClient,
@@ -222,7 +224,7 @@ import { pauseMenuActive, pauseMenuOpen } from './uiaction_pause_menu';
 import { viewCharacter } from './uiaction_view_character';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { atan2, exp, floor, max, min, random, round, sin, PI } = Math;
+const { atan2, ceil, exp, floor, max, min, random, round, sin, PI } = Math;
 
 declare module 'glov/client/settings' {
   export let ai_pause: 0 | 1; // TODO: move to ai.ts
@@ -816,7 +818,11 @@ function drawPartyList(): void {
       y,
     });
     if (char) {
-      let { name, hp, hp_max, sp, sp_max } = char;
+      let { name, hp, hp_max, sp, sp_max, unhatched } = char;
+      if (unhatched) {
+        let bs = battleStatsFromCharacter(char);
+        name = `L${char.level} ${ELEMENT_NAMES[bs.elem]} Egg`;
+      }
       if (choose_character_cb) {
         if (choiceListChoice(name, KEYS['1'] + ii)) {
           modal_message = null;
@@ -825,15 +831,15 @@ function drawPartyList(): void {
           cb(ii);
         }
       } else {
-        font.draw({
+        markdownAuto({
           text: name,
-          style: hp ? style_white : style_dead,
+          font_style: hp ? style_white : style_dead,
           x: cx[2],
           y,
         });
       }
 
-      if (hp) {
+      if (hp && !unhatched) {
         let idx = 4;
         // eslint-disable-next-line no-loop-func
         function line(text: string | number, style: FontStyle): void {
@@ -862,7 +868,7 @@ function drawPartyList(): void {
             line(char.elems[elem], elem === bs.elem ? header_style[elem + 7] : style_cyan);
           }
         }
-      } else {
+      } else if (!hp) {
         font.draw({
           text: 'DEAD',
           style: style_dead,
@@ -897,7 +903,9 @@ function drawPartyList(): void {
     y += 12;
   }
 
+  let h = 66;
   if (choose_character_cb && awarding_loot) {
+    h += 12;
     let ii = party.length;
     font.draw({
       text: `${ii+1}`,
@@ -928,7 +936,7 @@ function drawPartyList(): void {
     y: y0 - 3,
     z: Z.UI - 2,
     w: game_width - x0 + 5,
-    h: 66 + (awarding_loot ? 12 : 0),
+    h,
   }, autoAtlas('ui', 'panel-party'));
 }
 
@@ -1003,13 +1011,66 @@ function dangerBar(): void {
   });
 }
 
+function elemsForLoot(loot: LootInfo): JSVec4 {
+  let ret: JSVec4 = [0, 0, 0, 0];
+  let base = loot.level*10 - 5; // 5, 15, etc
+  let elem = loot.elem;
+  ret[elem] = base;
+  elem ^= 1;
+  ret[elem] = 0;
+  elem += 2;
+  if (randInt(2)) {
+    elem ^= 1;
+  }
+  ret[elem] = ceil(base / 2);
+  elem ^= 1;
+  ret[elem] = floor(base / 4);
+  return ret;
+}
+
 function awardLoot(loot: LootInfo): void {
   awarding_loot = loot;
   let has_empty = false;
   let { party } = myEnt().data;
 
-  function doReplace(char_idx: number): void {
-    // TODO (re-)place as egg
+  function doReplaceFinish(char_idx: number): void {
+    let char: CharData = {
+      name: 'Eggnew',
+      char_type: loot.monid,
+      hp: 0,
+      hp_max: 0,
+      sp: 0,
+      sp_max: 0,
+      xp: xpToLevel(loot.level) || 0,
+      level: loot.level,
+      elems: elemsForLoot(loot),
+      unhatched: true,
+    };
+    applyCharStats(char);
+    party[char_idx] = char;
+  }
+
+  function doReplacePrompt(char_idx: number): void {
+    awarding_loot = loot; // keep display up
+    let char = party[char_idx]!;
+    let bs = battleStatsFromCharacter(char);
+    dialogPush({
+      instant: true,
+      text: `Replace your unhatched [c=cyansh]LEVEL ${char.level}[/c] ${ELEMENT_NAMES[bs.elem]} [c=cyansh]EGG[/c]` +
+        ` with a [c=cyansh]LEVEL ${loot.level}[/c] ${ELEMENT_NAMES[loot.elem]} [c=cyansh]EGG[/c]?`,
+      buttons: [{
+        label: 'YES',
+        cb: function () {
+          awarding_loot = null;
+          doReplaceFinish(char_idx);
+        }
+      }, {
+        label: 'NO',
+        cb: function () {
+          awardLoot(loot);
+        }
+      }],
+    });
   }
 
   function doEatFinsh(char_idx: number): void {
@@ -1131,7 +1192,9 @@ function awardLoot(loot: LootInfo): void {
       if (char_idx === party.length) {
         // discard
       } else if (!char || !char.hp) {
-        doReplace(char_idx);
+        doReplaceFinish(char_idx);
+      } else if (char.unhatched) {
+        doReplacePrompt(char_idx);
       } else {
         doEat(char_idx);
       }
@@ -1617,7 +1680,7 @@ export function play(dt: number): void {
     if (engine.debugDefineIsSet('LOOT')) {
       awardLoot({
         level: 1,
-        elem: 0,
+        elem: 1,
         monid: 'normal1',
       });
     }

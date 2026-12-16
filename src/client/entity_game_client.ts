@@ -69,6 +69,7 @@ export type CharData = {
   xp: number;
   level: number;
   elems: JSVec4;
+  unhatched?: boolean;
   // all implicit?
   // level: xp / 10 or something
   // atk: number;

@@ -101,7 +101,7 @@ class ViewCharacterAction extends UIAction {
       pad_focusable: false,
       markdown: true,
     })) {
-      this.select(-1);
+      this.select(1);
     }
 
     if (buttonText({
@@ -134,38 +134,35 @@ class ViewCharacterAction extends UIAction {
       y += FONT_HEIGHT + 1;
     }
 
-    pair('NAME:', `${char.name} (${this.char_idx + 1})`);
-    let to_level = xpToLevel(char.level + 1);
-    pair('XP:', `${char.xp}${to_level ? `/${to_level}` : ' (Max Level)'}` +
-      `${readyToLevel(char) ? ' (Ready to level)' : ''}`);
-    pair('LEVEL:', char.level);
-
     let stats = battleStatsFromCharacter(char);
-    pair('Health Points:', `${char.hp}/${char.hp_max}`);
-    pair('Skill Points:', `${char.sp}/${char.sp_max}`);
-    pair('Attack:', stats.atk);
-    pair('Defense:', stats.def);
-    pair('Speed Bonus:', stats.spd);
-    let max_elem = char.level * 10;
-    for (let ii = 0; ii < 4; ++ii) {
-      pair(`${ELEMENT_NAMES[ii]} Affinity`, `${char.elems[ii]}/${max_elem}${ii === stats.elem ? ' (PRIMARY)' : ''}`);
-    }
+    if (char.unhatched) {
+      markdownAuto({
+        x: x + 20, y, z,
+        font_style: style_white_shadow,
+        w: w - 20*2,
+        h: h - 40,
+        align: ALIGN.HVCENTER | ALIGN.HWRAP,
+        text: `This is an unhatched [c=cyansh]LEVEL ${char.level}[/c] ${ELEMENT_NAMES[stats.elem]} EGG.` +
+          '\n\nVisit the [c=cyansh]HATCHERY[/c] in town to hatch it into a new friend.',
+      });
+    } else {
 
-    // if (buttonText({
-    //   x: x + floor(w/2 - uiButtonWidth()/2), y: y + floor(h/2), z,
-    //   text: 'Respawn',
-    //   auto_focus: true,
-    // })) {
-    //   let { party } = myEnt().data;
-    //   for (let ii = 0; ii < party.length; ++ii) {
-    //     let char = party[ii];
-    //     if (char) {
-    //       char.hp = char.hp_max;
-    //     }
-    //   }
-    //   crawlerController().goToFloor(0, 'stairs_in', 'respawn');
-    //   uiActionClear();
-    // }
+      pair('NAME:', `${char.name} (${this.char_idx + 1})`);
+      let to_level = xpToLevel(char.level + 1);
+      pair('XP:', `${char.xp}${to_level ? `/${to_level}` : ' (Max Level)'}` +
+        `${readyToLevel(char) ? ' (Ready to level)' : ''}`);
+      pair('LEVEL:', char.level);
+
+      pair('Health Points:', `${char.hp}/${char.hp_max}`);
+      pair('Skill Points:', `${char.sp}/${char.sp_max}`);
+      pair('Attack:', stats.atk);
+      pair('Defense:', stats.def);
+      pair('Speed Bonus:', stats.spd);
+      let max_elem = char.level * 10;
+      for (let ii = 0; ii < 4; ++ii) {
+        pair(`${ELEMENT_NAMES[ii]} Affinity`, `${char.elems[ii]}/${max_elem}${ii === stats.elem ? ' (PRIMARY)' : ''}`);
+      }
+    }
 
     panel({
       x: x,
