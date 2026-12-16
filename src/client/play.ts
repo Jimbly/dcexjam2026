@@ -17,6 +17,7 @@ import { ClientEntityManagerInterface } from 'glov/client/entity_manager_client'
 import {
   ALIGN,
   Font,
+  FontStyle,
   fontStyleAlpha,
 } from 'glov/client/font';
 import {
@@ -43,6 +44,8 @@ import {
 } from 'glov/client/spot';
 import {
   Sprite,
+  spriteClipPop,
+  spriteClipPush,
   spriteCreate,
 } from 'glov/client/sprites';
 import { textureLoadCount, texturesDelayStreamingPostLoad } from 'glov/client/textures';
@@ -182,7 +185,7 @@ import {
 } from './globals';
 import { levelGenTest } from './level_gen_test';
 import { chatUI, doRepalette, repaletteToggle } from './main';
-import { applyCharStats } from './mechanics';
+import { applyCharStats, battleStatsFromCharacter } from './mechanics';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -388,6 +391,10 @@ function drawFrames(): void {
   autoAtlas('ui', 'frame').draw({
     x: 0, y: 0, w: 320, h: 200,
     z: Z.FRAMES,
+  });
+  autoAtlas('ui', 'frame-highz').draw({
+    x: 0, y: 0, w: 320, h: 200,
+    z: Z.FRAMES_HIGH,
   });
 }
 
@@ -704,41 +711,74 @@ function drawPartyList(): void {
   let { data } = myEnt();
   let { party } = data;
 
-  let x0 = 190;
-  let y = 3;
+  let x0 = floor(blend('partyx', choose_character_cb ? 5 : 190));
+  let do_extra = x0 < 190;
+  let y0 = 3;
+  let y = y0;
   let cw = [
     6, 2,
     76, 2,
     20, 5,
     15,
+    ...(do_extra ? [
+      5,
+      15, 2,
+      15, 2,
+      28, 2,
+      28, 2,
+      20, 2,
+      20, 2,
+      20, 2,
+      20
+    ] : []),
   ];
   let cx = [x0];
   for (let ii = 1; ii < cw.length; ++ii) {
     cx[ii] = cx[ii-1] + cw[ii-1];
   }
-  let x1 = cx[cx.length - 1] + cw[cw.length - 1];
+  let x1 = game_width - 4;
+
+  spriteClipPush(Z.UI, x0 - 1, y, x1 - x0 + 1, 200);
+
   let header = {
-    color: palette_font[COLOR_CYAN],
     y,
     align: ALIGN.HCENTER,
   };
-  font.draw({
-    ...header,
-    x: cx[2],
-    w: cw[2],
-    text: 'PARTY',
-  });
-  font.draw({
-    ...header,
-    x: cx[4],
-    w: cw[4],
-    text: 'HP',
-  });
-  font.draw({
-    ...header,
-    x: cx[6],
-    w: cw[6],
-    text: 'SP',
+  let header_style = [
+    style_cyan,
+    style_cyan,
+    style_cyan,
+    style_cyan,
+    style_cyan,
+    style_cyan,
+    style_cyan,
+    style_fire,
+    style_ice,
+    style_light,
+    style_dark,
+  ];
+  [
+    'PARTY',
+    'HP',
+    'SP',
+    ...(do_extra ? [
+      'Lv',
+      'XP',
+      'ATK',
+      'DEF',
+      'Fr',
+      'Ic',
+      'Lt',
+      'Dk',
+    ] : []),
+  ].forEach((text, idx) => {
+    font.draw({
+      ...header,
+      style: header_style[idx],
+      x: cx[2*idx + 2],
+      w: cw[2*idx + 2],
+      text,
+    });
   });
   y += FONT_HEIGHT;
   if (choose_character_cb) {
@@ -779,24 +819,34 @@ function drawPartyList(): void {
       }
 
       if (hp) {
-        font.draw({
-          text: `${hp}`,
-          color: palette_font[hp === hp_max ? COLOR_CYAN : COLOR_MAGENTA],
-          x: cx[4],
-          w: cw[4],
-          y,
-          align: ALIGN.HCENTER,
-        });
-        minibar(cx[4], y + 9, cw[4], hp, hp_max);
-        font.draw({
-          text: `${sp}`,
-          color: palette_font[sp === sp_max ? COLOR_CYAN : COLOR_MAGENTA],
-          x: cx[6],
-          w: cw[6],
-          y,
-          align: ALIGN.HCENTER,
-        });
-        minibar(cx[6], y + 9, cw[6], sp, sp_max);
+        let idx = 4;
+        // eslint-disable-next-line no-loop-func
+        function line(text: string | number, style: FontStyle): void {
+          font.draw({
+            text: `${text}`,
+            style,
+            x: cx[idx],
+            w: cw[idx],
+            y,
+            align: ALIGN.HCENTER,
+          });
+          idx += 2;
+        }
+        minibar(cx[idx], y + 9, cw[idx], hp, hp_max);
+        line(hp, hp === hp_max ? style_cyan : style_magenta);
+        minibar(cx[idx], y + 9, cw[idx], sp, sp_max);
+        line(sp, sp === sp_max ? style_cyan : style_magenta);
+
+        if (do_extra) {
+          let bs = battleStatsFromCharacter(char);
+          line(char.level, style_cyan);
+          line(char.xp, style_cyan);
+          line(bs.atk, style_cyan);
+          line(bs.def, style_cyan);
+          for (let elem = 0; elem < 4; ++elem) {
+            line(char.elems[elem], elem === bs.elem ? header_style[elem + 7] : style_cyan);
+          }
+        }
       } else {
         font.draw({
           text: 'DEAD',
@@ -813,12 +863,22 @@ function drawPartyList(): void {
         color: palette_font[COLOR_MAGENTA],
         x: cx[2],
         y,
-        w: x1 - cx[2],
+        w: cw[2] + cw[3] + cw[4] + cw[5] + cw[6],
         align: ALIGN.HCENTER,
       });
     }
     y += 12;
   }
+
+  spriteClipPop();
+
+  drawBox({
+    x: x0 - 5,
+    y: y0 - 3,
+    z: Z.UI - 2,
+    w: game_width - x0 + 5,
+    h: 66,
+  }, autoAtlas('ui', 'panel-party'));
 }
 
 const MOVE_BUTTONS_X0 = game_width - (MOVE_BUTTON_W + MOVE_BUTTON_XPAD) * 3;

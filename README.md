@@ -23,34 +23,27 @@ Cur plan:
   can add an "order" option to hudmenu now that there's more room
 
 Stats
-  xp - can't gain xp from eggs of monsters of lower level
-  level (xp/10?)
-  hp - base 40 + 20/level
-  atk - base 10 + 4/level
-  def - base 10 + 4/level
-  sp - base 10 + 4/level
-  4 elems (max 10 per level)
-  primary element
-Other bonuses
-  speed of basic attack +1
 Elemental milestone bonuses
-  FIR
-    + 1 SP/level
-  ICE
-    + 1 DEF/level
-  LIT
-    + 1 HP/level
+  FIR +1 SP/level
+  ICE +1 DEF/level
+  LIT +1 HP/level
     L7: basic attack spd + 1
-  DRK
-    + 1 ATK/level
+  DRK +1 ATK/level
 
 
-TODO
+NEXT
 * egg rewards - increase XP or add to party
-* show milestones for elemental bonuses somewhere?
+  * xp - can't gain xp from eggs of monsters of lower level
+* show primary element of character and monsters and deal extra/less damage appropriately
+* hatchery
+* training hall
+* items and item shop
 
 TODO
+* change party order
 * summary when leaving combat: "You successfully escape / You win; Foo has died; ready to level?"
+* only 3 characters participate in combat?
+* show milestones for elemental bonuses somewhere?
 
 Elements
   Dark/Black/ATK - Light/White/HP
