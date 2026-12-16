@@ -231,6 +231,24 @@ dialogRegister({
       }]
     });
   },
+  train: function () {
+    dialogPush({
+      name: 'training',
+      text: 'PLACEHOLDER',
+      buttons: [{
+        label: 'OKAY',
+      }]
+    });
+  },
+  items: function () {
+    dialogPush({
+      name: 'items',
+      text: 'PLACEHOLDER',
+      buttons: [{
+        label: 'OKAY',
+      }]
+    });
+  },
   hatcheryinfo: function () {
     dialogPush({
       name: 'hatchery',
