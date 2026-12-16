@@ -135,7 +135,7 @@ class ViewCharacterAction extends UIAction {
     }
 
     pair('NAME:', `${char.name} (${this.char_idx + 1})`);
-    let to_level = xpToLevel(char);
+    let to_level = xpToLevel(char.level);
     pair('XP:', `${char.xp}${to_level ? `/${to_level}` : ' (Max Level)'}` +
       `${readyToLevel(char) ? ' (Ready to level)' : ''}`);
     pair('LEVEL:', char.level);

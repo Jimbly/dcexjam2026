@@ -134,12 +134,15 @@ let choice_list = {
   w: 0,
   num_choices: 0,
   idx: 0,
+  idx_including_skipped: 0,
   iter: 0,
+  iter_including_skipped: 0,
   did_something: false,
   row_h: 0,
   rect_h: 0,
   dx0: 0,
   bg_color: 0,
+  was_selected: false,
   style_selected: style_black_on_cyan,
   style_unselected: style_buttontext,
 };
@@ -161,15 +164,18 @@ export function choiceListInit(
   choice_list.w = w;
   choice_list.num_choices = num_choices;
   choice_list.iter = 0;
+  choice_list.iter_including_skipped = 0;
   choice_list.row_h = row_h;
   choice_list.rect_h = rect_h;
   choice_list.dx0 = dx0;
   choice_list.bg_color = bg_color;
   choice_list.style_selected = style_selected;
   choice_list.style_unselected = style_unselected;
+  choice_list.was_selected = false;
   choice_list.did_something = false;
   if (autoResetSkippedFrames(`choicelist-${key}`)) {
     choice_list.idx = 0;
+    choice_list.idx_including_skipped = 0;
     spotFocusSteal({ key: `action${choice_list.idx}` } as SpotParam);
   }
   if (actionEdge('down')) {
@@ -184,11 +190,15 @@ export function choiceListInit(
   }
 }
 
-function choiceListSkip(): void {
+export function choiceListSkip(): void {
   choice_list.y += choice_list.row_h;
+  choice_list.iter_including_skipped++;
 }
 function selectedText(text: string): string {
   return text.replace('hotkey', 'hotkeyw').replace('clock-cyan', 'clock-black');
+}
+function choiceListWasSelected(): boolean {
+  return choice_list.was_selected;
 }
 export function choiceListChoice(text: string, hotkey: number, choice_time?: number, cost?: string): boolean {
   let spot_ret = spot({
@@ -202,8 +212,10 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
   });
   if (spot_ret.focused) {
     choice_list.idx = choice_list.iter;
+    choice_list.idx_including_skipped = choice_list.iter_including_skipped;
   }
   let selected = choice_list.idx === choice_list.iter;
+  choice_list.was_selected = selected;
   if (selected) {
     if (combat_state) {
       combat_state.time_estimate = typeof choice_time === 'number' ? choice_time : null;
@@ -234,6 +246,7 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
   }
 
   choice_list.iter++;
+  choice_list.iter_including_skipped++;
   choice_list.y += choice_list.row_h;
   if (selected && actionEdge('accept')) {
     spot_ret.ret = 1;
@@ -334,7 +347,7 @@ function drawPartyList(): void {
         if (choiceListChoice(name, KEYS['1'] + ii, skill.time)) {
           combat_state.chose_target = ii;
         }
-        let selected = choice_list.idx === ii;
+        let selected = choiceListWasSelected();
         if (selected) {
           if (skill.effect === 'haste') {
             combat_state.skill_preview = skill;
@@ -641,9 +654,9 @@ function drawTurnOrder(): void {
   let selected_player = -1;
   if (combat_state.choosing_target) {
     if (combat_state.choosing_target_team === 'enemies') {
-      selected_enemy = choice_list.idx;
+      selected_enemy = choice_list.idx_including_skipped;
     } else {
-      selected_player = choice_list.idx;
+      selected_player = choice_list.idx_including_skipped;
     }
   }
 
@@ -972,7 +985,7 @@ function playerChoice(): void {
           }
         }
       }
-      let selected = choice_list.idx === ii + 1;
+      let selected = choiceListWasSelected();
       if (selected) {
         showSkillSummary(skill);
         if (skill.effect === 'haste' && skill.targets_all) {

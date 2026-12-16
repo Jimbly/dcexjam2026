@@ -100,7 +100,7 @@ import {
   clientEntitiesStartup,
   myEnt,
 } from './client_entities';
-import { choiceListChoice, choiceListInit, combatStart, combatStartup } from './combat';
+import { choiceListChoice, choiceListInit, choiceListSkip, combatStart, combatStartup } from './combat';
 import {
   buildModeActive,
   crawlerBuildModeUI,
@@ -185,7 +185,7 @@ import {
 } from './globals';
 import { levelGenTest } from './level_gen_test';
 import { chatUI, doRepalette, repaletteToggle } from './main';
-import { applyCharStats, battleStatsFromCharacter } from './mechanics';
+import { applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_LEVEL, xpToLevel } from './mechanics';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -701,10 +701,14 @@ export function minibar(x: number, y: number, w: number, v: number, v_max: numbe
 // specifically for chooseCharacter
 let modal_message: string | null = null;
 let choose_character_cb: null | ((char_idx: number) => void) = null;
+let choose_character_include_empty = false;
+let choose_character_can_cancel = true;
 
 function chooseCharacter(msg: string, cb: (char_idx: number) => void): void {
   modal_message = msg;
   choose_character_cb = cb;
+  choose_character_can_cancel = true;
+  choose_character_include_empty = false;
 }
 
 function drawPartyList(): void {
@@ -785,7 +789,7 @@ function drawPartyList(): void {
     let max_char_idx = 0;
     for (let ii = 0; ii < party.length; ++ii) {
       let char = party[ii];
-      if (char) {
+      if (char || choose_character_include_empty) {
         max_char_idx = ii;
       }
     }
@@ -858,6 +862,18 @@ function drawPartyList(): void {
         });
       }
     } else {
+      if (choose_character_cb) {
+        if (choose_character_include_empty) {
+          if (choiceListChoice('', KEYS['1'] + ii)) {
+            modal_message = null;
+            let cb = choose_character_cb;
+            choose_character_cb = null;
+            cb(ii);
+          }
+        } else {
+          choiceListSkip();
+        }
+      }
       font.draw({
         text: '<EMPTY SLOT>',
         color: palette_font[COLOR_MAGENTA],
@@ -952,7 +968,109 @@ function dangerBar(): void {
   });
 }
 
+type LootInfo = {
+  level: number;
+  elem: number;
+  monid: string;
+};
+let awarding_loot: LootInfo | null = null;
+function awardLoot(loot: LootInfo): void {
+  awarding_loot = loot;
+  let has_empty = false;
+  let { party } = myEnt().data;
+
+  function doReplace(char_idx: number): void {
+    // TODO (re-)place as egg
+  }
+
+  function doEatFinsh(char_idx: number): void {
+    let char = party[char_idx];
+    assert(char);
+    let check_xp = xpToLevel(loot.level + 1);
+    if (check_xp === undefined) {
+      assert(loot.level >= MAX_LEVEL);
+      check_xp = xpToLevel(MAX_LEVEL)!;
+    }
+    let delta_xp = 0;
+    if (char.xp < check_xp) {
+      delta_xp = 1;
+      char.xp += delta_xp;
+    }
+
+    let delta_elems = [0, 0, 0, 0];
+    let room_to_grow = loot.level * 10 - char.elems[loot.elem];
+    if (room_to_grow > 0) {
+      room_to_grow = min(room_to_grow, 3);
+      delta_elems[loot.elem] = room_to_grow;
+      --room_to_grow;
+      if (room_to_grow) {
+        if (char.elems[loot.elem ^ 1]) {
+          delta_elems[loot.elem ^ 1] = -1;
+        }
+        --room_to_grow;
+      }
+      if (room_to_grow) {
+        let target = loot.elem + 2;
+        if (randInt(2)) {
+          target ^= 1;
+        }
+        if (char.elems[target]) {
+          delta_elems[target] = -1;
+        }
+      }
+    }
+    for (let ii = 0; ii < 4; ++ii) {
+      char.elems[ii] += delta_elems[ii];
+    }
+  }
+
+  function doEat(char_idx: number): void {
+    let char = party[char_idx];
+    assert(char);
+    let check_xp = xpToLevel(loot.level + 1);
+    if (check_xp === undefined) {
+      assert(loot.level >= MAX_LEVEL);
+      check_xp = xpToLevel(MAX_LEVEL)!;
+    }
+    let can_get_xp = char.xp < check_xp;
+    let can_get_elem = char.elems[loot.elem] + 3 <= loot.level * 10;
+    if (can_get_xp && can_get_elem) {
+      doEatFinsh(char_idx);
+    } else {
+      // TODO prompt
+    }
+  }
+
+  for (let ii = 0; ii < party.length; ++ii) {
+    if (!party[ii]) {
+      has_empty = true;
+    }
+  }
+  chooseCharacter(
+    'CHOOSE SOMEONE TO EAT THE EGG OR\n' +
+    `${has_empty ? '[c=magenta]EMPTY SLOT[/c] TO KEEP.' : '[c=dead]DEAD CHAR[/c] TO REPLACE.'}`,
+    function (char_idx) {
+      awarding_loot = null;
+      let char = party[char_idx];
+      if (!char || !char.hp) {
+        doReplace(char_idx);
+      } else {
+        doEat(char_idx);
+      }
+    }
+  );
+  choose_character_can_cancel = false;
+  choose_character_include_empty = true;
+}
+
 let did_danger_warning = MODE_DEVELOPMENT;
+
+const MESSAGE_LOG_RECT = {
+  x: 5,
+  y: 144,
+  w: 214,
+  h: 53,
+};
 
 function playCrawl(): void {
   profilerStartFunc();
@@ -1212,21 +1330,35 @@ function playCrawl(): void {
     }, autoAtlas('pixely', 'panel2'));
     z++;
     markdownAuto({
-      x, y, z, w, h,
+      x: x, y, z, w, h,
       font_style: style_cyan,
-      text: frame_modal_message + '\n\n&nbsp;',
+      text: frame_modal_message + (choose_character_can_cancel ? '\n\n&nbsp;' : ''),
       align: ALIGN.HVCENTER | ALIGN.HWRAP,
     });
-    if (buttonText({
-      x: x + 22, y: y + floor(h * 3/5), z, w: w - 22*2,
-      text: '[c=hotkey]Esc[/c] CANCEL',
-      hotactions: ['cancel', 'party', 'order'],
-      pad_focusable: false,
-      markdown: true,
-    })) {
-      choose_character_cb = null;
-      modal_message = null;
+    if (choose_character_can_cancel) {
+      if (buttonText({
+        x: x + 22, y: y + floor(h * 3/5), z, w: w - 22*2,
+        text: '[c=hotkey]Esc[/c] CANCEL',
+        hotactions: ['cancel', 'party', 'order'],
+        pad_focusable: false,
+        markdown: true,
+      })) {
+        choose_character_cb = null;
+        modal_message = null;
+      }
     }
+  }
+  if (awarding_loot) {
+    markdownAuto({
+      ...MESSAGE_LOG_RECT,
+      font_style: style_white_shadow,
+      text: `The defeated foe left behind a [c=cyansh]LEVEL ${awarding_loot.level}[/c]` +
+        ` ${ELEMENT_NAMES[awarding_loot.elem]} egg.\nEating it would grant +1 XP,` +
+        `\n+3 ${ELEMENT_NAMES[awarding_loot.elem]},` +
+        ` -1 ${ELEMENT_NAMES[awarding_loot.elem ^ 1]}` +
+        ' and -1 to another element.',
+      align: ALIGN.HVCENTER | ALIGN.HWRAP,
+    });
   }
 
   let hudbutton_x = 256;
@@ -1394,6 +1526,13 @@ export function play(dt: number): void {
     }
     if (engine.debugDefineIsSet('PARTY')) {
       viewCharacter(0);
+    }
+    if (engine.debugDefineIsSet('LOOT')) {
+      awardLoot({
+        level: 1,
+        elem: 0,
+        monid: 'normal1',
+      });
     }
   }
 
@@ -1961,6 +2100,7 @@ export function playStartup(): void {
   markdownSetColorStyle('hotkeyw', style_hotkey_on_white);
   markdownSetColorStyle('cyansh', style_buttontext);
   markdownSetColorStyle('magenta', style_magenta);
+  markdownSetColorStyle('dead', style_dead);
 
   markdownSetColorStyle('fire', style_fire);
   markdownSetColorStyle('ice', style_ice);

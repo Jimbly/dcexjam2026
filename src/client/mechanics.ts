@@ -11,6 +11,8 @@ export const ELEMENT_NAMES = [
   '[c=dark]DARK[/c]',
 ];
 
+export const MAX_LEVEL = 5;
+
 import assert from 'assert';
 import { Optional, TSMap } from 'glov/common/types';
 import { lerp } from 'glov/common/util';
@@ -262,11 +264,11 @@ const XP_TABLE = [
   45,
   60,
 ];
-export function xpToLevel(char: CharData): number | undefined {
-  return XP_TABLE[char.level - 1];
+export function xpToLevel(level: number): number | undefined {
+  return XP_TABLE[level - 1];
 }
 export function readyToLevel(char: CharData): boolean {
-  let needed_xp = xpToLevel(char);
+  let needed_xp = xpToLevel(char.level);
   if (needed_xp === undefined) {
     // at max level
     return false;

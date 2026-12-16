@@ -32,15 +32,18 @@ Elemental milestone bonuses
 
 
 NEXT
-* egg rewards - increase XP or add to party
-  * xp - can't gain xp from eggs of monsters of lower level
+* egg rewards
+  * add to party
+    * list as "UNHATCHED L1 FIRE", no stats
+    * allow choosing an existing egg to feed it? or replace it?
+* change party order - also drop party members from here
+* hero always comes back after battle at 1 HP if party survives
 * show primary element of character and monsters and deal extra/less damage appropriately
 * hatchery
 * training hall
 * items and item shop
 
 TODO
-* change party order
 * summary when leaving combat: "You successfully escape / You win; Foo has died; ready to level?"
 * only 3 characters participate in combat?
 * show milestones for elemental bonuses somewhere?
