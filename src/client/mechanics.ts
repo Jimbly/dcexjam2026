@@ -1,10 +1,18 @@
+export const ELEMENT = {
+  FIRE: 0,
+  ICE: 1,
+  LIGHT: 2,
+  DARK: 3,
+};
+
 import assert from 'assert';
 import { Optional, TSMap } from 'glov/common/types';
+import { lerp } from 'glov/common/util';
 import { unreachable } from 'glov/common/verify';
-import { CombatMechanicsState, EntCombatStats } from './combat';
-import { randInt } from './play';
+import { BaseBattleStats, CombatMechanicsState, EntCombatStats } from './combat';
+import { CharData } from './entity_game_client';
 
-const { max, round } = Math;
+const { abs, floor, max, min, pow, random } = Math;
 
 export type SkillEffect = 'damage' | 'haste';
 
@@ -25,7 +33,7 @@ export type Skill = {
 const SKILLSpre = {
   basic: {
     name: 'Basic Attack',
-    time: 5,
+    time: 6,
     sp: 0,
     targets: 'enemies',
     effect: 'damage',
@@ -34,7 +42,7 @@ const SKILLSpre = {
   },
   quickhit: {
     name: 'Quick Hit',
-    time: 3,
+    time: 4,
     sp: 1,
     targets: 'enemies',
     effect: 'damage',
@@ -43,7 +51,7 @@ const SKILLSpre = {
   },
   hasteall: {
     name: 'Haste All',
-    time: 5,
+    time: 6,
     sp: 1,
     targets: 'chars',
     targets_all: true,
@@ -53,12 +61,12 @@ const SKILLSpre = {
   },
   hasteone: {
     name: 'Haste',
-    time: 5,
+    time: 6,
     sp: 1,
     targets: 'chars',
     effect: 'haste',
-    value: 5,
-    desc: 'Speed up one ally\'s next action by 5[img=clock-cyan].',
+    value: 6,
+    desc: 'Speed up one ally\'s next action by 6[img=clock-cyan].',
   },
 } satisfies TSMap<Optional<Skill, 'id'>>;
 export type SkillID = keyof typeof SKILLSpre;
@@ -77,6 +85,36 @@ export function skillGetBasic(char: EntCombatStats): Skill {
 export function skillsGet(char: EntCombatStats): Skill[] {
   return [SKILLS.quickhit, SKILLS.hasteall, SKILLS.hasteone];
 }
+
+// return 0...1 weighted around 0.5
+function bellish(xin: number, exp: number): number {
+  // also reasonable: return easeInOut(xin, 1/exp);
+  xin = xin * 2 - 1; // -> -1..1
+  let y = 1 - abs(pow(xin, exp)); // 0..1 weighted to 1
+  // Earlier was missing the `1 - ` above and it weights heavily to the min/max,
+  //   which is maybe interesting to try?  Will feel more like a "hit" and a
+  //   "miss", with the same average, but more swingy.  Probably want to use
+  //   another stat to influence, this, though, so it's not just 50% chance of a
+  //   poor hit!
+  if (xin < 0) {
+    return y * 0.5;
+  } else {
+    return 1 - y * 0.5;
+  }
+}
+
+function roundRand(v: number): number {
+  return floor(v + random());
+}
+
+export function damageRaw(attacker_atk: number, defender_def: number, scalar: number): number {
+  let dam = attacker_atk * attacker_atk / (attacker_atk + defender_def) * scalar;
+  dam *= lerp(bellish(random(), 3), 0.8, 1.2);
+  dam = roundRand(dam);
+  dam = max(1, dam);
+  return dam;
+}
+
 
 export type SkillResult = {
   type: 'damage' | 'message' | 'buff';
@@ -152,7 +190,7 @@ export function skillApply(
     let target_info = targets[ii];
     let target = target_info[2];
     if (skill.effect === 'damage') {
-      let damage = round((1 + randInt(3)) * (skill.value || 1));
+      let damage = damageRaw(char.atk, target.def, skill.value || 1);
       target.hp = max(0, target.hp - damage);
       let msg_end: undefined | string;
       if (!target.hp) {
@@ -176,4 +214,43 @@ export function skillApply(
   }
 
   return results;
+}
+
+export function battleStatsFromCharacter(char: CharData): BaseBattleStats {
+  let elem = 0;
+  for (let ii = 0; ii < 4; ++ii) {
+    if (char.elems[ii] > char.elems[elem]) {
+      elem = ii;
+    }
+  }
+  return {
+    name: char.name,
+    level: char.level,
+    hp: 20 + char.level * 20 + char.elems[ELEMENT.LIGHT],
+    sp: 6 + char.level * 4 + char.elems[ELEMENT.FIRE],
+    atk: 6 + char.level * 4 + char.elems[ELEMENT.DARK],
+    def: 6 + char.level * 4 + char.elems[ELEMENT.ICE],
+    spd: 0,
+    elem,
+  };
+}
+
+export function applyCharStats(char: CharData): void {
+  let cs = battleStatsFromCharacter(char);
+  if (cs.hp !== char.hp_max) {
+    if (cs.hp > char.hp_max) {
+      char.hp += cs.hp - char.hp_max;
+    } else {
+      char.hp = min(char.hp, cs.hp);
+    }
+    char.hp_max = cs.hp;
+  }
+  if (cs.sp !== char.sp_max) {
+    if (cs.sp > char.sp_max) {
+      char.sp += cs.sp - char.sp_max;
+    } else {
+      char.sp = min(char.sp, cs.sp);
+    }
+    char.sp_max = cs.sp;
+  }
 }

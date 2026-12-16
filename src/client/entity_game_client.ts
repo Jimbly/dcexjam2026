@@ -67,6 +67,7 @@ export type CharData = {
   sp: number;
   sp_max: number;
   xp: number;
+  level: number;
   elems: JSVec4;
   // all implicit?
   // level: xp / 10 or something
@@ -124,6 +125,12 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
       // fixups for development
       if (!data.danger) {
         data.danger = 0;
+      }
+      for (let ii = 0; ii < data.party.length; ++ii) {
+        let char = data.party[ii];
+        if (char && !char.level) {
+          char.level = 1;
+        }
       }
     }
     while (data.pos.length < 3) {

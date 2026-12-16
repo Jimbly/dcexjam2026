@@ -10,6 +10,7 @@ import { autoResetSkippedFrames } from 'glov/client/auto_reset';
 import { autoAtlas, autoAtlasSwap } from 'glov/client/autoatlas';
 import { bindKB, bindLayerRegister } from 'glov/client/binds';
 import { blend } from 'glov/client/blend';
+import { MODE_DEVELOPMENT } from 'glov/client/client_config';
 import { cmd_parse } from 'glov/client/cmds';
 import * as engine from 'glov/client/engine';
 import { ClientEntityManagerInterface } from 'glov/client/entity_manager_client';
@@ -180,6 +181,7 @@ import {
 } from './globals';
 import { levelGenTest } from './level_gen_test';
 import { chatUI, doRepalette, repaletteToggle } from './main';
+import { applyCharStats } from './mechanics';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -841,7 +843,7 @@ function dangerBar(): void {
   }
 }
 
-let did_danger_warning = false;
+let did_danger_warning = MODE_DEVELOPMENT;
 
 function playCrawl(): void {
   profilerStartFunc();
@@ -1361,6 +1363,7 @@ function onEnterCell(pos: Vec2): void {
     if (danger > 1) {
       if (random() > 0.5) {
         combatStart('default');
+        crawlerController().cancelQueuedMoves(false);
       }
     }
   }
@@ -1522,6 +1525,15 @@ function initLevel(cem: ClientEntityManagerInterface<Entity>, floor_id: number, 
   let me = myEnt();
   assert.equal(me.data.floor, floor_id);
 
+  // fixup on load
+  let { party } = me.data;
+  for (let ii = 0; ii < party.length; ++ii) {
+    let char = party[ii];
+    if (char) {
+      applyCharStats(char);
+    }
+  }
+
   if (!level.getCell(me.data.pos[0], me.data.pos[1])?.desc.open_move) {
     // presumably loaded an old save game and there's now a solid cell here
     let oldx = me.data.pos[0];
@@ -1618,7 +1630,7 @@ export function playStartup(): void {
   let new_player_data: EntityDataClient = {
     type: 'player',
     pos: [0, 0, 0],
-    floor: 0,
+    floor: 10,
     danger: 0,
     stats: { hp: 10, hp_max: 10 },
     party: [{
@@ -1629,6 +1641,7 @@ export function playStartup(): void {
       sp: 10,
       sp_max: 10,
       xp: 0,
+      level: 1,
       elems: [1, 0, 0, 0],
     }, {
       name: 'Eggwene',
@@ -1638,6 +1651,7 @@ export function playStartup(): void {
       sp: 10,
       sp_max: 10,
       xp: 0,
+      level: 1,
       elems: [0, 1, 0, 0],
     }, {
       name: 'Eggmond',
@@ -1647,6 +1661,7 @@ export function playStartup(): void {
       sp: 10,
       sp_max: 10,
       xp: 0,
+      level: 1,
       elems: [0, 0, 1, 0],
     }, null, null, null],
   };

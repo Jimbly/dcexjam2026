@@ -9,18 +9,44 @@ import { ALIGN, Font, FontStyle } from 'glov/client/font';
 import { keyDownEdge, KEYS } from 'glov/client/input';
 import { markdownAuto } from 'glov/client/markdown';
 import { musicSet } from 'glov/client/music';
-import { spot, SPOT_DEFAULT_BUTTON, spotFocusSteal, SpotParam } from 'glov/client/spot';
+import {
+  spot,
+  SPOT_DEFAULT_BUTTON,
+  spotFocusSteal,
+  SpotParam,
+} from 'glov/client/spot';
 import { spriteClipPop, spriteClipPush } from 'glov/client/sprites';
-import { buttonText, drawBox, drawRect, uiGetFont } from 'glov/client/ui';
+import {
+  buttonText,
+  drawBox,
+  drawRect,
+  uiGetFont
+} from 'glov/client/ui';
 import { shuffleArray } from 'glov/common/rand_alea';
 import { TSMap } from 'glov/common/types';
 import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { doRepalette, repaletteToggle } from './main';
-import { Skill, skillApply, skillGetBasic, skillGetTargets, skillsGet, Team } from './mechanics';
+import {
+  battleStatsFromCharacter,
+  damageRaw,
+  Skill,
+  skillApply,
+  skillGetBasic,
+  skillGetTargets,
+  skillsGet,
+  Team,
+} from './mechanics';
+import { MONSTERS } from './monsters';
 import { palette, palette_font } from './palette';
-import { drawHealthBar, minibar, playSound, randInt, returnToPlay } from './play';
+import {
+  drawHealthBar,
+  minibar,
+  playSound,
+  randInt,
+  returnToPlay,
+} from './play';
 import {
   COLOR_BLACK,
   COLOR_CYAN,
@@ -41,9 +67,18 @@ import { deadOpen } from './uiaction_dead';
 
 const { floor, max } = Math;
 
-export type EntCombatStats = {
+export type BaseBattleStats = {
   name: string;
-  hp: number;
+  level: number;
+  hp: number; // (max)
+  sp: number; // (max)
+  atk: number;
+  def: number;
+  spd: number;
+  elem: number;
+};
+
+export type EntCombatStats = BaseBattleStats & {
   hp_max: number;
   sp: number;
   sp_max: number;
@@ -714,7 +749,7 @@ function startMonsterAttack(idx: number): void {
   } while (!chars[target_idx] || !chars[target_idx]!.hp);
   let target = chars[target_idx];
   assert(target);
-  let damage = 1 + randInt(3);
+  let damage = damageRaw(enemy.atk, target.def, 1);
 
   combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1}) for ${damage}`);
 
@@ -1128,17 +1163,19 @@ export function combatStart(foe: string): void {
   let { data } = myEnt();
   let { party } = data;
 
+  data.danger = 0;
+
   let enemies: EntCombatStats[] = [];
   let chars: (EntCombatStats | null)[] = [];
   let tiebreaks: number[] = [];
   for (let ii = 0; ii < 3; ++ii) {
+    let mon_def = MONSTERS[ii];
     enemies.push({
-      name: 'Mineggtaur',
-      hp: 10,
-      hp_max: 10,
+      ...mon_def,
+      hp_max: mon_def.hp,
       sp: 0,
       sp_max: 0,
-      t: 4 + ii, // randInt(10),
+      t: max(0, 2 + randInt(6) - mon_def.spd),
       tiebreak: -1,
       attacking: false,
       defending: false,
@@ -1149,9 +1186,14 @@ export function combatStart(foe: string): void {
   for (let ii = 0; ii < party.length; ++ii) {
     let char = party[ii];
     if (char) {
+      let cs = battleStatsFromCharacter(char);
       chars.push({
-        ...char,
-        t: 3 + ii, // randInt(10),
+        ...cs,
+        hp: char.hp,
+        hp_max: cs.hp,
+        sp: char.sp,
+        sp_max: cs.sp,
+        t: max(0, 2 + randInt(6) - cs.spd),
         tiebreak: -1,
         attacking: false,
         defending: false,
