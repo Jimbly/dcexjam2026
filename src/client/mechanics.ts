@@ -4,6 +4,12 @@ export const ELEMENT = {
   LIGHT: 2,
   DARK: 3,
 };
+export const ELEMENT_NAMES = [
+  '[c=fire]FIRE[/c]',
+  '[c=ice]ICE[/c]',
+  '[c=light]LIGHT[/c]',
+  '[c=dark]DARK[/c]',
+];
 
 import assert from 'assert';
 import { Optional, TSMap } from 'glov/common/types';
@@ -91,11 +97,6 @@ function bellish(xin: number, exp: number): number {
   // also reasonable: return easeInOut(xin, 1/exp);
   xin = xin * 2 - 1; // -> -1..1
   let y = 1 - abs(pow(xin, exp)); // 0..1 weighted to 1
-  // Earlier was missing the `1 - ` above and it weights heavily to the min/max,
-  //   which is maybe interesting to try?  Will feel more like a "hit" and a
-  //   "miss", with the same average, but more swingy.  Probably want to use
-  //   another stat to influence, this, though, so it's not just 50% chance of a
-  //   poor hit!
   if (xin < 0) {
     return y * 0.5;
   } else {
@@ -253,4 +254,22 @@ export function applyCharStats(char: CharData): void {
     }
     char.sp_max = cs.sp;
   }
+}
+
+const XP_TABLE = [
+  15, // to get to level 2
+  30,
+  45,
+  60,
+];
+export function xpToLevel(char: CharData): number | undefined {
+  return XP_TABLE[char.level - 1];
+}
+export function readyToLevel(char: CharData): boolean {
+  let needed_xp = xpToLevel(char);
+  if (needed_xp === undefined) {
+    // at max level
+    return false;
+  }
+  return char.xp >= needed_xp;
 }

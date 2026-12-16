@@ -20,6 +20,7 @@ Cur plan:
   3 active party members, 1 backup slot
   1-3 enemies at a time - room to show all stats
   turn order bar goes across the whole screen
+  can add an "order" option to hudmenu now that there's more room
 
 Stats
   xp - can't gain xp from eggs of monsters of lower level
@@ -45,10 +46,8 @@ Elemental milestone bonuses
 
 
 TODO
-* back to combat
-  * define some foes with levels and stats
-  * simulated combat against them?
-  * egg rewards - increase XP or add to party
+* egg rewards - increase XP or add to party
+* show milestones for elemental bonuses somewhere?
 
 TODO
 * summary when leaving combat: "You successfully escape / You win; Foo has died; ready to level?"

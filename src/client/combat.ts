@@ -143,7 +143,7 @@ let choice_list = {
   style_selected: style_black_on_cyan,
   style_unselected: style_buttontext,
 };
-function choiceListInit(
+export function choiceListInit(
   key: string,
   x: number,
   y: number,
@@ -190,7 +190,7 @@ function choiceListSkip(): void {
 function selectedText(text: string): string {
   return text.replace('hotkey', 'hotkeyw').replace('clock-cyan', 'clock-black');
 }
-function choiceListChoice(text: string, hotkey: number, choice_time?: number, cost?: string): boolean {
+export function choiceListChoice(text: string, hotkey: number, choice_time?: number, cost?: string): boolean {
   let spot_ret = spot({
     key: `action${choice_list.iter}`,
     def: SPOT_DEFAULT_BUTTON,
@@ -205,7 +205,9 @@ function choiceListChoice(text: string, hotkey: number, choice_time?: number, co
   }
   let selected = choice_list.idx === choice_list.iter;
   if (selected) {
-    combat_state.time_estimate = typeof choice_time === 'number' ? choice_time : null;
+    if (combat_state) {
+      combat_state.time_estimate = typeof choice_time === 'number' ? choice_time : null;
+    }
     drawRect(choice_list.x, choice_list.y - 1,
       choice_list.x + choice_list.w,
       choice_list.y - 1 + choice_list.rect_h, Z.UI - 1, palette[choice_list.bg_color]);
@@ -884,6 +886,7 @@ function resolveCombat(): void {
   for (let ii = 0; ii < party.length; ++ii) {
     resolveCharacter(ii);
   }
+  combat_state = null!;
 }
 
 function playerChoice(): void {

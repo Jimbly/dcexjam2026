@@ -89,3 +89,24 @@ export const style_choice_disabled = fontStyle(style_buttontext, {
   color: palette_font[COLOR_BLACK],
   glow_color: palette_font[COLOR_MAGENTA],
 });
+
+export const style_fire = fontStyle(null, {
+  color: palette_font[COLOR_MAGENTA],
+  outline_width: 4,
+  outline_color: palette_font[COLOR_CYAN],
+});
+
+export const style_ice = fontStyle(style_fire, {
+  color: palette_font[COLOR_WHITE],
+  outline_color: palette_font[COLOR_CYAN],
+});
+
+export const style_light = fontStyle(style_fire, {
+  color: palette_font[COLOR_WHITE],
+  outline_color: palette_font[COLOR_MAGENTA],
+});
+
+export const style_dark = fontStyle(style_fire, {
+  color: palette_font[COLOR_BLACK],
+  outline_color: palette_font[COLOR_MAGENTA],
+});

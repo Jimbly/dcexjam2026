@@ -39,8 +39,9 @@ const BIND_CMDS: Rec<BindValue, string> = {
   map: 'Map',
 
   items: 'Items',
-  party: 'Party',
+  party: 'View Party',
   danger: 'Start Combat',
+  order: 'Change Order',
 };
 
 class BindUIAction extends UIAction {

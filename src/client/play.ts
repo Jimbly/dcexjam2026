@@ -27,6 +27,7 @@ import {
   KEYS,
   mousePos,
 } from 'glov/client/input';
+import { markdownAuto } from 'glov/client/markdown';
 import { markdownSetColorStyle } from 'glov/client/markdown_renderables';
 import { musicSet, musicStartup } from 'glov/client/music';
 import { ClientChannelWorker, netSubs } from 'glov/client/net';
@@ -96,7 +97,7 @@ import {
   clientEntitiesStartup,
   myEnt,
 } from './client_entities';
-import { combatStart, combatStartup } from './combat';
+import { choiceListChoice, choiceListInit, combatStart, combatStartup } from './combat';
 import {
   buildModeActive,
   crawlerBuildModeUI,
@@ -195,11 +196,17 @@ import {
   COLOR_MAGENTA,
   COLOR_WHITE,
   style_buttontext,
+  style_cyan,
+  style_cyan_on_black,
+  style_dark,
   style_dead,
+  style_fire,
   style_hotkey,
   style_hotkey_on_white,
+  style_ice,
   style_incoming_damage,
   style_incoming_miss,
+  style_light,
   style_magenta,
   style_text,
   style_white,
@@ -208,6 +215,7 @@ import {
 import { uiActionClear, uiActionCurrent, uiActionTick } from './uiaction';
 import { deadOpen } from './uiaction_dead';
 import { pauseMenuActive, pauseMenuOpen } from './uiaction_pause_menu';
+import { viewCharacter } from './uiaction_view_character';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { atan2, exp, floor, max, min, random, round, sin, PI } = Math;
@@ -227,14 +235,15 @@ declare module 'glov/client/actions' {
     items: 0;
     party: 0;
     danger: 0;
+    order: 0;
   }
 }
 
 // const ATTACK_WINDUP_TIME = 1000;
 const MINIMAP_X = 188;
-const MINIMAP_Y = 88;
+const MINIMAP_Y = 66;
 const MINIMAP_W = 65;
-const MINIMAP_H = 52;
+const MINIMAP_H = 74;
 const MINIMAP_STEP_SIZE = 6;
 const MINIMAP_TILE_SIZE = MINIMAP_STEP_SIZE * 7/6;
 const FULLMAP_STEP_SIZE = MINIMAP_STEP_SIZE;
@@ -682,6 +691,15 @@ export function minibar(x: number, y: number, w: number, v: number, v_max: numbe
   }
 }
 
+// specifically for chooseCharacter
+let modal_message: string | null = null;
+let choose_character_cb: null | ((char_idx: number) => void) = null;
+
+function chooseCharacter(msg: string, cb: (char_idx: number) => void): void {
+  modal_message = msg;
+  choose_character_cb = cb;
+}
+
 function drawPartyList(): void {
   let { data } = myEnt();
   let { party } = data;
@@ -723,6 +741,17 @@ function drawPartyList(): void {
     text: 'SP',
   });
   y += FONT_HEIGHT;
+  if (choose_character_cb) {
+    let max_char_idx = 0;
+    for (let ii = 0; ii < party.length; ++ii) {
+      let char = party[ii];
+      if (char) {
+        max_char_idx = ii;
+      }
+    }
+    choiceListInit('mainparty', x0 - 1, y, x1 - x0 + 1, max_char_idx + 1, 12, 12, 9,
+      COLOR_WHITE, style_cyan_on_black, style_white);
+  }
   for (let ii = 0; ii < party.length; ++ii) {
     let char = party[ii];
     font.draw({
@@ -733,12 +762,22 @@ function drawPartyList(): void {
     });
     if (char) {
       let { name, hp, hp_max, sp, sp_max } = char;
-      font.draw({
-        text: name,
-        style: hp ? style_white : style_dead,
-        x: cx[2],
-        y,
-      });
+      if (choose_character_cb) {
+        if (choiceListChoice(name, KEYS['1'] + ii)) {
+          modal_message = null;
+          let cb = choose_character_cb;
+          choose_character_cb = null;
+          cb(ii);
+        }
+      } else {
+        font.draw({
+          text: name,
+          style: hp ? style_white : style_dead,
+          x: cx[2],
+          y,
+        });
+      }
+
       if (hp) {
         font.draw({
           text: `${hp}`,
@@ -841,6 +880,16 @@ function dangerBar(): void {
       drawRect(x + 1, y - 1, x + 2, y, z, palette[COLOR_CYAN]);
     }
   }
+
+  font.draw({
+    x: 222,
+    y: 187,
+    z: Z.UI - 1,
+    w: 10,
+    text: 'G',
+    style: style_white_shadow,
+    align: ALIGN.HCENTER,
+  });
 }
 
 let did_danger_warning = MODE_DEVELOPMENT;
@@ -876,6 +925,7 @@ function playCrawl(): void {
     mapViewSetActive(false);
   }
   const frame_map_view = mapViewActive();
+  const frame_modal_message = modal_message;
 
   spotSetNavtype(uiActionCurrent()?.spot_simple_nav ?
     SPOT_NAVTYPE_SIMPLE : SPOT_NAVTYPE_EXTENDED);
@@ -900,7 +950,7 @@ function playCrawl(): void {
 
   const build_mode = buildModeActive();
   let locked_dialog = dialogMoveLocked();
-  const overlay_menu_up = uiActionCurrent()?.is_overlay_menu || false;
+  const overlay_menu_up = uiActionCurrent()?.is_overlay_menu || Boolean(choose_character_cb) || false;
   let minimap_display_h = build_mode ? MOVE_BUTTON_W : MINIMAP_H;
   let show_compass = !build_mode && DO_COMPASS;
   let compass_h = show_compass ? 11 : 0;
@@ -1090,8 +1140,36 @@ function playCrawl(): void {
     }
   }
 
+  let hudbutton_y = 77;
+  if (frame_modal_message) {
+    let x = 188;
+    let y = hudbutton_y - 2;
+    let w = 130;
+    let h = 60;
+    let z = Z.MODALMSG;
+    drawBox({
+      x, y, z, w, h,
+    }, autoAtlas('pixely', 'panel2'));
+    z++;
+    markdownAuto({
+      x, y, z, w, h,
+      font_style: style_cyan,
+      text: frame_modal_message + '\n\n&nbsp;',
+      align: ALIGN.HVCENTER | ALIGN.HWRAP,
+    });
+    if (buttonText({
+      x: x + 22, y: y + floor(h * 3/5), z, w: w - 22*2,
+      text: '[c=hotkey]Esc[/c] CANCEL',
+      hotactions: ['cancel', 'party', 'order'],
+      pad_focusable: false,
+      markdown: true,
+    })) {
+      choose_character_cb = null;
+      modal_message = null;
+    }
+  }
+
   let hudbutton_x = 256;
-  let hudbutton_y = 92;
   let hudbutton_w = 59;
   function hudButton(label: string, action: ActionKey): boolean {
     let ret = false;
@@ -1108,9 +1186,19 @@ function playCrawl(): void {
     hudbutton_y += FONT_HEIGHT;
     return ret;
   }
+  if (!build_mode && !frame_map_view) {
+    dangerBar();
+  }
   if (!overlay_menu_up && !build_mode && !frame_map_view) {
     if (hudButton('[c=hotkey]P[/c]ARTY', 'party')) {
-      // TODO
+      chooseCharacter('SELECT A CHARACTER', function (char_idx) {
+        viewCharacter(char_idx);
+      });
+    }
+    if (hudButton('[c=hotkey]O[/c]RDER', 'order')) {
+      chooseCharacter('SELECT A CHARACTER', function (char_idx) {
+        // TODO
+      });
     }
     if (hudButton('[c=hotkey]I[/c]TEMS', 'items')) {
       // TODO
@@ -1125,17 +1213,6 @@ function playCrawl(): void {
     hudbutton_x = 222;
     hudbutton_w = 10;
     hudbutton_y = 186;
-    dangerBar();
-    // if (floorIsTown()) {
-    //   font.draw({
-    //     x: hudbutton_x,
-    //     y: hudbutton_y + 1,
-    //     w: hudbutton_w,
-    //     text: 'G',
-    //     style: style_magenta,
-    //     align: ALIGN.HCENTER,
-    //   });
-    // } else {
     if (hudButton('[c=hotkey]G[/c]', 'danger')) {
       if (floorIsTown()) {
         statusPush('There are no monsters to fight here.');
@@ -1148,7 +1225,6 @@ function playCrawl(): void {
         }
       }
     }
-    // }
   }
 
   if (up_edge.menu) {
@@ -1255,6 +1331,9 @@ export function play(dt: number): void {
     }
     if (engine.debugDefineIsSet('DIALOG')) {
       dialog('danger');
+    }
+    if (engine.debugDefineIsSet('PARTY')) {
+      viewCharacter(0);
     }
   }
 
@@ -1611,6 +1690,10 @@ function playActionsInit(): void {
   actionBindKB('P', 'party');
   actionBindPad('X', 'party');
 
+  actionRegister('order');
+  actionBindKB('O', 'order');
+  actionBindPad('BACK', 'order');
+
   actionRegister('danger');
   actionBindKB('G', 'danger');
   actionBindPad('RIGHT_STICK', 'danger');
@@ -1663,7 +1746,7 @@ export function playStartup(): void {
       xp: 0,
       level: 1,
       elems: [0, 0, 1, 0],
-    }, null, null, null],
+    }, null],
   };
   crawlerPlayStartup({
     // on_broadcast: onBroadcast,
@@ -1818,6 +1901,11 @@ export function playStartup(): void {
   markdownSetColorStyle('hotkeyw', style_hotkey_on_white);
   markdownSetColorStyle('cyansh', style_buttontext);
   markdownSetColorStyle('magenta', style_magenta);
+
+  markdownSetColorStyle('fire', style_fire);
+  markdownSetColorStyle('ice', style_ice);
+  markdownSetColorStyle('light', style_light);
+  markdownSetColorStyle('dark', style_dark);
 
   applyAtlasSwaps();
 

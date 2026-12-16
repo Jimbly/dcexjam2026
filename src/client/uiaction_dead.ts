@@ -1,4 +1,4 @@
-import { ALIGN, fontStyleColored } from 'glov/client/font';
+import { ALIGN } from 'glov/client/font';
 import {
   buttonText,
   menuUp,
@@ -15,6 +15,7 @@ import {
   game_height,
   game_width,
 } from './globals';
+import { style_white_shadow } from './styles';
 import {
   uiAction,
   UIAction,
@@ -37,7 +38,7 @@ class DeadAction extends UIAction {
     let h = game_height - BORDER_PAD * 2;
     let z = Z.MODAL + 20;
 
-    uiGetFont().drawSizedAligned(fontStyleColored(null, 0x000000ff),
+    uiGetFont().drawSizedAligned(style_white_shadow,
       x + floor(w/2), y + floor(h/2) - 16, z,
       uiTextHeight(), ALIGN.HCENTER|ALIGN.VBOTTOM,
       0, 0, 'You have died.');

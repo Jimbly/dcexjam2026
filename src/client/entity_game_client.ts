@@ -126,6 +126,9 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
       if (!data.danger) {
         data.danger = 0;
       }
+      while (data.party.length > 4) {
+        data.party.pop();
+      }
       for (let ii = 0; ii < data.party.length; ++ii) {
         let char = data.party[ii];
         if (char && !char.level) {

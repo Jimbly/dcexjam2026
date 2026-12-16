@@ -51,6 +51,7 @@ Z.CHAT = 60;
 Z.UI = 100;
 Z.MAP = Z.UI + 5; // also minimap
 Z.FRAMES = Z.MAP + 5;
+Z.MODALMSG = Z.MAP + 10;
 Z.FLOATERS = 125;
 Z.DIALOG = 140;
 Z.STATUS = 160;
