@@ -32,7 +32,6 @@ Elemental milestone bonuses
 
 
 NEXT
-* change party order - also drop party members from here
 * hero always comes back after battle at 1 HP if party survives
 * show primary element of character and monsters and deal extra/less damage appropriately
 * hatchery

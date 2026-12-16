@@ -706,12 +706,14 @@ let modal_message: string | null = null;
 let choose_character_cb: null | ((char_idx: number) => void) = null;
 let choose_character_include_empty = false;
 let choose_character_can_cancel = true;
+let choose_character_skip_first = false;
 
 function chooseCharacter(msg: string, cb: (char_idx: number) => void): void {
   modal_message = msg;
   choose_character_cb = cb;
   choose_character_can_cancel = true;
   choose_character_include_empty = false;
+  choose_character_skip_first = false;
 }
 
 type LootInfo = {
@@ -720,12 +722,13 @@ type LootInfo = {
   monid: string;
 };
 let awarding_loot: LootInfo | null = null;
+let moving_character: null | { idx: number } = null;
 
 function drawPartyList(): void {
   let { data } = myEnt();
   let { party } = data;
 
-  let x0 = floor(blend('partyx', choose_character_cb || awarding_loot ? 5 : 190));
+  let x0 = floor(blend('partyx', choose_character_cb || awarding_loot || moving_character ? 5 : 190));
   let do_extra = x0 < 190;
   let y0 = 3;
   let y = y0;
@@ -796,17 +799,20 @@ function drawPartyList(): void {
   });
   y += FONT_HEIGHT;
   if (choose_character_cb) {
-    let max_char_idx = 0;
+    let num_choices = 0;
     for (let ii = 0; ii < party.length; ++ii) {
       let char = party[ii];
       if (char || choose_character_include_empty) {
-        max_char_idx = ii;
+        num_choices++;
       }
     }
-    if (awarding_loot) {
-      ++max_char_idx;
+    if (awarding_loot || moving_character) {
+      ++num_choices; // remove/discard
     }
-    choiceListInit('mainparty', x0 - 1, y, x1 - x0 + 1, max_char_idx + 1, 12, 12, 9,
+    if (choose_character_skip_first) {
+      --num_choices; // skip first
+    }
+    choiceListInit('mainparty', x0 - 1, y, x1 - x0 + 1, num_choices, 12, 12, 9,
       COLOR_WHITE, style_cyan_on_black, style_white);
   }
   for (let ii = 0; ii < party.length; ++ii) {
@@ -823,7 +829,8 @@ function drawPartyList(): void {
         let bs = battleStatsFromCharacter(char);
         name = `L${char.level} ${ELEMENT_NAMES[bs.elem]} Egg`;
       }
-      if (choose_character_cb) {
+      let skip = choose_character_skip_first && ii === 0;
+      if (choose_character_cb && !skip) {
         if (choiceListChoice(name, KEYS['1'] + ii)) {
           modal_message = null;
           let cb = choose_character_cb;
@@ -831,6 +838,9 @@ function drawPartyList(): void {
           cb(ii);
         }
       } else {
+        if (choose_character_cb && skip) {
+          choiceListSkip();
+        }
         markdownAuto({
           text: name,
           font_style: hp ? style_white : style_dead,
@@ -904,7 +914,7 @@ function drawPartyList(): void {
   }
 
   let h = 66;
-  if (choose_character_cb && awarding_loot) {
+  if (choose_character_cb && (awarding_loot || moving_character)) {
     h += 12;
     let ii = party.length;
     font.draw({
@@ -914,11 +924,11 @@ function drawPartyList(): void {
       y,
     });
     font.draw({
-      text: 'DISCARD EGG',
+      text: moving_character ? 'REMOVE FROM PARTY' : 'DISCARD EGG',
       color: palette_font[COLOR_MAGENTA],
       x: cx[2],
       y,
-      w: cw[2] + cw[3] + cw[4] + cw[5] + cw[6],
+      w: cw[2] + cw[3] + cw[4] + cw[5] + cw[6] + (moving_character ? 20 : 0),
       align: ALIGN.HCENTER,
     });
     if (choiceListChoice('', KEYS['1'] + ii)) {
@@ -1204,6 +1214,67 @@ function awardLoot(loot: LootInfo): void {
   choose_character_include_empty = true;
 }
 
+let move_orig_chars: (CharData | null)[];
+function moveCharacterCancel(): void {
+  moving_character = null;
+  myEnt().data.party = move_orig_chars;
+}
+
+function moveCharacter(char_idx: number): void {
+  if (char_idx === 0) {
+    statusPush('The HERO must stay at the head of the party');
+    return;
+  }
+  let { party } = myEnt().data;
+  move_orig_chars = party.slice(0);
+  moving_character = { idx: char_idx };
+  let char = party[char_idx];
+  if (!char) {
+    statusPush('Please select a character');
+    return;
+  }
+  chooseCharacter('PLACE CHARACTER', function (new_char_idx) {
+    moving_character = null;
+    if (new_char_idx === 0) {
+      statusPush('The HERO must stay at the head of the party');
+    } else if (new_char_idx === party.length) {
+      if (!char.hp) {
+        party[party.indexOf(char)] = null;
+      } else {
+        moving_character = { idx: char_idx }; // keep party view open
+        let name = `${char.name} ` +
+            `(#${char_idx + 1}, level ${char.level})`;
+        if (char.unhatched) {
+          let bs = battleStatsFromCharacter(char);
+          name = `Unhatched L${char.level} ${ELEMENT_NAMES[bs.elem]} Egg`;
+        }
+        dialogPush({
+          instant: true,
+          text: `Are you sure you wish to remove [c=cyansh]${name}[/c] from the party?`,
+          buttons: [{
+            label: 'YES, REMOVE FROM PARTY',
+            cb: function () {
+              party[party.indexOf(char)] = null;
+              moving_character = null;
+            },
+          }, {
+            label: 'NO, KEEP IN PARTY',
+            cb: function () {
+              moving_character = null;
+            }
+          }],
+        });
+      }
+    } else if (party[new_char_idx] !== char) {
+      let old_idx = party.indexOf(char);
+      party.splice(old_idx, 1);
+      party.splice(new_char_idx, 0, char);
+    }
+  });
+  choose_character_include_empty = true;
+  choose_character_skip_first = true;
+}
+
 let did_danger_warning = MODE_DEVELOPMENT;
 
 const MESSAGE_LOG_RECT = {
@@ -1486,6 +1557,9 @@ function playCrawl(): void {
       })) {
         choose_character_cb = null;
         modal_message = null;
+        if (moving_character) {
+          moveCharacterCancel();
+        }
       }
     }
   }
@@ -1539,8 +1613,9 @@ function playCrawl(): void {
     }
     if (hudButton('[c=hotkey]O[/c]RDER', 'order')) {
       chooseCharacter('SELECT A CHARACTER', function (char_idx) {
-        // TODO
+        moveCharacter(char_idx);
       });
+      choose_character_skip_first = true;
     }
     if (hudButton('[c=hotkey]I[/c]TEMS', 'items')) {
       // TODO
@@ -1620,7 +1695,7 @@ function playCrawl(): void {
       script_api,
       button_disabled: overlay_menu_up,
     });
-  } else {
+  } else if (!moving_character && !awarding_loot) {
     crawlerMapViewDraw({
       game_state,
       x: MINIMAP_X,
@@ -1643,6 +1718,8 @@ function playCrawl(): void {
 
   statusTick({
     ...dialog_viewport,
+    x: dialog_viewport.x + 6,
+    w: dialog_viewport.w - 6*2,
     z: overlay_menu_up ? Z.MODAL + 100 : Z.STATUS,
     pad_bottom: 8,
   });
