@@ -189,6 +189,7 @@ import {
 import { levelGenTest } from './level_gen_test';
 import { chatUI, doRepalette, repaletteToggle } from './main';
 import { applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_LEVEL, xpToLevel } from './mechanics';
+import { msgClear, msgPush, msgRender } from './message_log';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -1038,7 +1039,7 @@ function elemsForLoot(loot: LootInfo): JSVec4 {
   return ret;
 }
 
-function awardLoot(loot: LootInfo): void {
+export function awardLoot(loot: LootInfo): void {
   awarding_loot = loot;
   let has_empty = false;
   let { party } = myEnt().data;
@@ -1086,6 +1087,7 @@ function awardLoot(loot: LootInfo): void {
   function doEatFinsh(char_idx: number): void {
     let char = party[char_idx];
     assert(char);
+    let gained = [];
     let check_xp = xpToLevel(loot.level + 1);
     if (check_xp === undefined) {
       assert(loot.level >= MAX_LEVEL);
@@ -1095,33 +1097,51 @@ function awardLoot(loot: LootInfo): void {
     if (char.xp < check_xp) {
       delta_xp = 1;
       char.xp += delta_xp;
+      gained.push(`+${delta_xp} [c=cyanish]XP[/c]`);
     }
 
     let delta_elems = [0, 0, 0, 0];
     let room_to_grow = loot.level * 10 - char.elems[loot.elem];
+    let elems_order = [];
     if (room_to_grow > 0) {
       room_to_grow = min(room_to_grow, 3);
       delta_elems[loot.elem] = room_to_grow;
+      elems_order.push(loot.elem);
       --room_to_grow;
       if (room_to_grow) {
         if (char.elems[loot.elem ^ 1]) {
           delta_elems[loot.elem ^ 1] = -1;
+          elems_order.push(loot.elem ^ 1);
         }
         --room_to_grow;
       }
       if (room_to_grow) {
-        let target = loot.elem + 2;
+        let target = (loot.elem + 2) % 4;
         if (randInt(2)) {
           target ^= 1;
         }
         if (char.elems[target]) {
           delta_elems[target] = -1;
+          elems_order.push(target);
         }
       }
     }
-    for (let ii = 0; ii < 4; ++ii) {
-      char.elems[ii] += delta_elems[ii];
+    for (let ii = 0; ii < elems_order.length; ++ii) {
+      let elem = elems_order[ii];
+      char.elems[elem] += delta_elems[elem];
+      if (delta_elems[elem] > 0) {
+        gained.push(`+${delta_elems[elem]}&nbsp;${ELEMENT_NAMES[elem]}`);
+      } else if (delta_elems[elem] < 0) {
+        gained.push(`[c=magenta]${delta_elems[elem]}[/c]&nbsp;${ELEMENT_NAMES[elem]}`);
+      }
     }
+
+    if (char.level < MAX_LEVEL) {
+      if (char.xp >= xpToLevel(char.level + 1)!) {
+        gained.push(`\n${char.name} can [c=cyansh]gain a level[/c] by visiting the [c=cyansh]Training Hall[/c]!`);
+      }
+    }
+    msgPush('loot', `[c=cyansh]${char.name}[/c]: ${gained.join(', ')}`);
   }
 
   function doEat(char_idx: number): void {
@@ -1606,6 +1626,12 @@ function playCrawl(): void {
     dangerBar();
   }
   if (!overlay_menu_up && !build_mode && !frame_map_view) {
+    msgRender({
+      x: 5,
+      y: 141,
+      w: 216,
+      h: game_height - 141 - 3,
+    });
     if (hudButton('[c=hotkey]P[/c]ARTY', 'party')) {
       chooseCharacter('SELECT A CHARACTER', function (char_idx) {
         viewCharacter(char_idx);
@@ -1757,7 +1783,7 @@ export function play(dt: number): void {
     if (engine.debugDefineIsSet('LOOT')) {
       awardLoot({
         level: 1,
-        elem: 1,
+        elem: randInt(4),
         monid: 'normal1',
       });
     }
@@ -1890,6 +1916,8 @@ function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
   if (source_is_autoevict) {
     // no AI ticking, etc
   } else {
+    msgClear('combat');
+    msgClear('loot');
     let danger_delta = floorIsTown() ? -0.1 : 0.1 * (0.5 + random() * 0.5);
     let { data } = myEnt();
     data.danger = clamp(data.danger + danger_delta, 0, 1.1);
@@ -1910,6 +1938,7 @@ function playInitShared(online: boolean): void {
   controller.setOnInitPos(onInitPos);
 
   uiActionClear();
+  msgClear();
 }
 
 

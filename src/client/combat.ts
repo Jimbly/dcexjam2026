@@ -41,9 +41,12 @@ import {
   skillsGet,
   Team,
 } from './mechanics';
+import { msgClear, msgPush as msgPushOrig, msgRender } from './message_log';
+const msgPush = msgPushOrig.bind(null, 'combat');
 import { MONSTERS } from './monsters';
 import { palette, palette_font } from './palette';
 import {
+  awardLoot,
   drawHealthBar,
   minibar,
   playSound,
@@ -90,6 +93,7 @@ export type EntCombatStats = BaseBattleStats & {
   attacking: boolean;
   defending: boolean;
   running: boolean;
+  monid?: string;
 };
 
 const FLOATER_H = 15;
@@ -110,7 +114,6 @@ type CombatState = CombatMechanicsState & {
   active_player: number;
   shift_px: number;
   counter: number;
-  msgs: string[];
   alert?: string;
   alert_counter?: number;
   choosing_target: boolean;
@@ -743,21 +746,12 @@ const MESSAGES_W = game_width - MESSAGES_X * 2;
 const MESSAGES_H = game_height - MESSAGES_Y - 3;
 
 function drawMessages(): void {
-  let { msgs } = combat_state;
-  while (msgs.length > 5) {
-    msgs.shift();
-  }
-  spriteClipPush(Z.UI, MESSAGES_X, MESSAGES_Y, MESSAGES_W, MESSAGES_H);
-  markdownAuto({
-    font_style: style_white_shadow,
+  msgRender({
     x: MESSAGES_X,
     y: MESSAGES_Y,
-    h: MESSAGES_H,
     w: MESSAGES_W,
-    text: msgs.join('\n'),
-    align: ALIGN.HWRAP | ALIGN.VBOTTOM,
+    h: MESSAGES_H,
   });
-  spriteClipPop();
 }
 
 function finishTurn(turn_time: number): void {
@@ -767,6 +761,10 @@ function finishTurn(turn_time: number): void {
     ent.t += turn_time;
   }
   let next = order[1];
+  if (!next) {
+    // combat must be over, leave it alone
+    return;
+  }
   let next_ent = combat_state[next[0]][next[1]];
   assert(next_ent);
   let next_dt = next_ent.t - combat_state.t;
@@ -790,7 +788,7 @@ function startMonsterAttack(idx: number): void {
   let bonus = elemBonus(enemy.elem, target.elem);
   let damage = damageRaw(enemy.atk, target.def, bonus);
 
-  combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1})` +
+  msgPush(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1})` +
     ` for [c=damage]${damage}[/c]` +
     (bonus !== 1 ? ` (x${bonus})` : ''));
 
@@ -817,7 +815,7 @@ function startMonsterAttack(idx: number): void {
   }
   t = anim.add(t, 0, () => {
     if (!target.hp) {
-      combat_state.msgs.push(`${target.name} (${target_idx + 1}) DIES!`);
+      msgPush(`${target.name} (${target_idx + 1}) DIES!`);
     }
   });
   anim.add(t, 0, () => {
@@ -870,13 +868,13 @@ function startPlayerAction(target_idx: number, skill: Skill): void {
       }
       if (msg_end) {
         t = anim.add(t, 0, () => {
-          combat_state.msgs.push(msg_end);
+          msgPush(msg_end);
         });
       }
       maxt = max(maxt, t);
     }
     if (msg_start) {
-      combat_state.msgs.push(msg_start);
+      msgPush(msg_start);
     }
   });
   anim.add(maxt, 0, () => {
@@ -940,7 +938,7 @@ function playerChoice(): void {
   assert(char);
 
   if (char.running) {
-    combat_state.msgs.push(`${char.name} escaped.`);
+    msgPush(`${char.name} escaped.`);
     resolveCharacter(active_player);
     chars[active_player] = null;
     finishTurn(0);
@@ -1194,14 +1192,22 @@ function stateCombat(dt: number): void {
 
 
   if (resolution && !anim) {
+    let eggguy = combat_state.enemies[randInt(combat_state.enemies.length)];
     resolveCombat();
     if (resolution === 'won') {
+      msgPush('The party has triumphed!');
       returnToPlay();
-      // TODO: loot, etc
+      awardLoot({
+        level: eggguy.level,
+        elem: eggguy.elem,
+        monid: eggguy.monid!,
+      });
     } else {
       returnToPlay();
       if (resolution === 'lost') {
         deadOpen();
+      } else {
+        msgPush('The party has escaped.');
       }
     }
   }
@@ -1216,8 +1222,8 @@ export function combatStart(foe: string): void {
   let enemies: EntCombatStats[] = [];
   let chars: (EntCombatStats | null)[] = [];
   let tiebreaks: number[] = [];
-  for (let ii = 0; ii < 3; ++ii) {
-    let mon_def = MONSTERS[ii];
+  for (let ii = 0; ii < 1; ++ii) {
+    let mon_def = MONSTERS[ii + 1];
     enemies.push({
       ...mon_def,
       hp_max: mon_def.hp,
@@ -1228,6 +1234,7 @@ export function combatStart(foe: string): void {
       attacking: false,
       defending: false,
       running: false,
+      monid: mon_def.id,
     });
     tiebreaks.push(tiebreaks.length);
   }
@@ -1264,6 +1271,7 @@ export function combatStart(foe: string): void {
       chars[ii]!.tiebreak = tiebreaks.pop()!;
     }
   }
+  msgClear();
   combat_state = {
     enemies,
     active_player: -1,
@@ -1271,7 +1279,6 @@ export function combatStart(foe: string): void {
     t: 0,
     shift_px: 0,
     counter: COMBAT_TICK_TIME,
-    msgs: [],
     choosing_target: false,
     choosing_target_team: 'enemies',
     choosing_skill: false,

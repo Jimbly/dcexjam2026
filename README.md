@@ -32,8 +32,6 @@ Elemental milestone bonuses
 
 
 NEXT
-* move combat message log into general gameplay log, clear it at appropriate times (taking a step after combat?)
-* summary when leaving combat: "You successfully escape / You win; Foo has died; ready to level?"
 * hatchery
 * training hall
 * items and item shop
