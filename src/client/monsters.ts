@@ -1,10 +1,11 @@
+export const MONSTERS: MonsterDef[] = [];
+
 import { BaseBattleStats } from './combat';
+import { randInt } from './play';
 
 export type MonsterDef = BaseBattleStats & {
   id: string;
 };
-
-export const MONSTERS: MonsterDef[] = [];
 
 let elem = 0;
 for (let level = 1; level < 4; ++level) {
@@ -38,4 +39,15 @@ for (let level = 1; level < 4; ++level) {
     hp: 8 * level,
     spd: 2,
   });
+}
+
+export function randomMonster(level: number): number {
+  let opts = [];
+  for (let ii = 0; ii < MONSTERS.length; ++ii) {
+    let mon = MONSTERS[ii];
+    if (mon.level === level) {
+      opts.push(ii);
+    }
+  }
+  return opts[randInt(opts.length)];
 }

@@ -32,7 +32,6 @@ Elemental milestone bonuses
 
 
 NEXT
-* hatchery
 * training hall
 * items and item shop
 * events for dungeon building:
@@ -46,6 +45,7 @@ TODO
 * reduce danger growth rate dramatically after 10 battles
 * only 3 characters participate in combat?
 * show milestones for elemental bonuses somewhere?
+* elemsForLoot should look at monster def's atk/def and choose element values based on that?
 
 STRETCH
 * floppy read sounds

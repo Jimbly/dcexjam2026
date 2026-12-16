@@ -43,7 +43,7 @@ import {
 } from './mechanics';
 import { msgClear, msgPush as msgPushOrig, msgRender } from './message_log';
 const msgPush = msgPushOrig.bind(null, 'combat');
-import { MONSTERS } from './monsters';
+import { MONSTERS, randomMonster } from './monsters';
 import { palette, palette_font } from './palette';
 import {
   awardLoot,
@@ -1222,8 +1222,8 @@ export function combatStart(foe: string): void {
   let enemies: EntCombatStats[] = [];
   let chars: (EntCombatStats | null)[] = [];
   let tiebreaks: number[] = [];
-  for (let ii = 0; ii < 1; ++ii) {
-    let mon_def = MONSTERS[ii + 1];
+  for (let ii = 0; ii < 3; ++ii) {
+    let mon_def = MONSTERS[randomMonster(1)];
     enemies.push({
       ...mon_def,
       hp_max: mon_def.hp,

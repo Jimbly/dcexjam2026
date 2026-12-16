@@ -1043,26 +1043,31 @@ function elemsForLoot(loot: LootInfo): JSVec4 {
   return ret;
 }
 
+export function takeMonsterEgg(char_idx: number, loot: LootInfo): void {
+  let { party } = myEnt().data;
+  let char: CharData = {
+    name: 'Eggnew',
+    char_type: loot.monid,
+    hp: 0,
+    hp_max: 0,
+    sp: 0,
+    sp_max: 0,
+    xp: xpToLevel(loot.level) || 0,
+    level: loot.level,
+    elems: elemsForLoot(loot),
+    unhatched: true,
+  };
+  applyCharStats(char);
+  party[char_idx] = char;
+}
+
 export function awardLoot(loot: LootInfo): void {
   awarding_loot = loot;
   let has_empty = false;
   let { party } = myEnt().data;
 
   function doReplaceFinish(char_idx: number): void {
-    let char: CharData = {
-      name: 'Eggnew',
-      char_type: loot.monid,
-      hp: 0,
-      hp_max: 0,
-      sp: 0,
-      sp_max: 0,
-      xp: xpToLevel(loot.level) || 0,
-      level: loot.level,
-      elems: elemsForLoot(loot),
-      unhatched: true,
-    };
-    applyCharStats(char);
-    party[char_idx] = char;
+    takeMonsterEgg(char_idx, loot);
   }
 
   function doReplacePrompt(char_idx: number): void {

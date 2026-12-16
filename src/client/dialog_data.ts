@@ -1,4 +1,5 @@
 /* eslint prefer-template:off, @stylistic/max-len:off, @typescript-eslint/no-unused-vars:off */
+import assert from 'assert';
 import { CrawlerCell } from 'common/crawler_state';
 import { autoAtlas } from 'glov/client/autoatlas';
 import { cmd_parse } from 'glov/client/cmds';
@@ -19,11 +20,12 @@ import {
   crawlerScriptRegisterEvent,
   CrawlerScriptWhen,
 } from '../common/crawler_script';
-import { myEntOptional } from './client_entities';
+import { myEnt, myEntOptional } from './client_entities';
 import { combatStart } from './combat';
 import { INDEX_FLOOR } from './crawler_entity_client';
 import { crawlerController, crawlerScriptAPI } from './crawler_play';
 import {
+  dialog,
   DialogParam,
   dialogPush,
   dialogRegister,
@@ -33,6 +35,9 @@ import {
   entityManager,
 } from './entity_game_client';
 import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals';
+import { ELEMENT_NAMES } from './mechanics';
+import { MONSTERS, randomMonster } from './monsters';
+import { randInt, takeMonsterEgg } from './play';
 import { statusPush } from './status';
 
 const { floor, round } = Math;
@@ -226,17 +231,106 @@ dialogRegister({
       }]
     });
   },
-  hatchery: function () {
+  hatcheryinfo: function () {
     dialogPush({
       name: 'hatchery',
-      text: 'Welcome to the hatchery!',
+      text: 'As everyone knows, eggs are delicious, and can be consumed to enhance you or your teammates, but they can also be hatched into new teammates to fight alongside you!' +
+        '\n\nAfter every combat you\'ll receive an egg and can immediately eat it, or choose to keep it and bring it back here to hatch.',
       buttons: [{
         label: 'OKAY',
+        cb: 'hatchery',
+      }]
+    });
+  },
+  hatchery: function () {
+    if (onetimeEvent()) {
+      return dialogPush({
+        name: 'hatchery',
+        text: 'Welcome to The Hatchery!',
+        buttons: [{
+          label: 'HI!',
+          cb: 'hatchery',
+        }]
+      });
+    }
+    let { party } = myEnt().data;
+    let num_chars = 0;
+    let empty_slot = -1;
+    let dead_slot = -1;
+    let hatchable_slot = -1;
+    for (let ii = party.length - 1; ii >= 0; --ii) {
+      let char = party[ii];
+      if (char && char.hp) {
+        ++num_chars;
+      }
+      if (!char) {
+        empty_slot = ii;
+      }
+      if (char && !char.hp) {
+        dead_slot = ii;
+      }
+      if (char && char.unhatched) {
+        hatchable_slot = ii;
+      }
+    }
+    if (empty_slot === -1) {
+      empty_slot = dead_slot;
+    }
+    if (num_chars < 2) {
+      assert(empty_slot !== -1);
+      let mon_def = MONSTERS[randomMonster(1)];
+      return dialogPush({
+        name: 'hatchery',
+        text: `Your party is looking a little bleak, please take this [c=cyansh]Unhatched L1 ${ELEMENT_NAMES[mon_def.elem]} Egg[/c].`,
+        buttons: [{
+          label: 'THANKS!',
+          cb: function () {
+            takeMonsterEgg(empty_slot, {
+              level: 1,
+              monid: mon_def.id,
+              elem: mon_def.elem,
+            });
+            dialog('hatchery');
+          }
+        }]
+      });
+    }
+    dialogPush({
+      name: 'hatchery',
+      text: 'How may I help you?',
+      buttons: [{
+        label: 'HATCH EGGS',
+        cb: function () {
+          if (hatchable_slot === -1) {
+            return dialogPush({
+              name: 'hatchery',
+              text: 'Sorry, it doesn\'t look like you have any unhatched eggs.',
+              buttons: [{
+                label: 'OKAY',
+                cb: 'hatchery',
+              }]
+            });
+          }
+          let char = party[hatchable_slot];
+          assert(char);
+          char.unhatched = false;
+          dialogPush({
+            name: 'hatchery',
+            text: `Your egg hatches into a L${char.level} ${char.name}!`,
+            buttons: [{
+              label: 'YAY',
+              cb: 'hatchery',
+            }]
+          });
+        },
+      }, {
+        label: 'TELL ME ABOUT EGGS',
+        cb: 'hatcheryinfo',
+      }, {
+        label: 'LEAVE',
         cb: function () {
           crawlerController().forceMoveBackwards();
         }
-      }, {
-        label: 'NOT OKAY.',
       }]
     });
   },
