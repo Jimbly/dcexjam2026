@@ -1395,7 +1395,7 @@
       "id": "open",
       "walls": [
         "open",
-        "open",
+        "town_door-inn",
         "open",
         "open"
       ]
@@ -1554,12 +1554,18 @@
       ]
     },
     {
-      "id": "open",
+      "id": "town_shop",
       "walls": [
-        "open",
-        "open",
         "solid",
-        "open"
+        "solid",
+        "solid",
+        "town_door-inn"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "inn"
+        }
       ]
     },
     {
@@ -1567,7 +1573,7 @@
       "walls": [
         "solid",
         "open",
-        "open",
+        "solid",
         "open"
       ]
     },
@@ -1703,7 +1709,7 @@
         "open",
         "open",
         "solid",
-        "open"
+        "solid"
       ]
     },
     {

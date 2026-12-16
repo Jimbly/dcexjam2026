@@ -11,7 +11,7 @@ import {
   uiGetFont,
   uiTextHeight,
 } from 'glov/client/ui';
-import { WithRequired } from 'glov/common/types';
+import { TSMap, WithRequired } from 'glov/common/types';
 import { dialogIconsRegister } from '../common/crawler_events';
 import {
   CrawlerScriptAPI,
@@ -26,6 +26,7 @@ import { INDEX_FLOOR } from './crawler_entity_client';
 import { crawlerController, crawlerScriptAPI } from './crawler_play';
 import {
   dialog,
+  DialogButton,
   DialogParam,
   dialogPush,
   dialogRegister,
@@ -35,7 +36,8 @@ import {
   entityManager,
 } from './entity_game_client';
 import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals';
-import { ELEMENT_NAMES } from './mechanics';
+import { addItem, applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_POTS, xpToLevel } from './mechanics';
+import { msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
 import { randInt, takeMonsterEgg } from './play';
 import { statusPush } from './status';
@@ -232,20 +234,128 @@ dialogRegister({
     });
   },
   train: function () {
+    let buttons: DialogButton[] = [];
+    let { party } = myEnt().data;
+    for (let ii = 0; ii < party.length; ++ii) {
+      let char = party[ii];
+      if (char && char.hp && !char.unhatched) {
+        let xp_next = xpToLevel(char.level + 1);
+        if (xp_next !== undefined) {
+          if (char.xp >= xp_next) {
+            buttons.push({
+              label: `${char.name} (${ii+1}) L${char.level} -> L${char.level + 1}`,
+              cb: function () {
+                let old_stats = {
+                  ...char,
+                  ...battleStatsFromCharacter(char),
+                };
+                char.level++;
+                applyCharStats(char);
+                let new_stats = {
+                  ...char,
+                  ...battleStatsFromCharacter(char),
+                };
+                let changed = [];
+                let key: keyof typeof new_stats;
+                for (key in new_stats) {
+                  let new_val = new_stats[key] as number;
+                  let old_val = old_stats[key] as number;
+                  if (new_val !== old_val && key !== 'elems' && key !== 'level' && !key.endsWith('_max')) {
+                    changed.push(`+${new_val-old_val} ${key.toUpperCase()}`);
+                  }
+                }
+                let new_xp_next = xpToLevel(char.level + 1);
+                dialogPush({
+                  name: 'training',
+                  instant: true,
+                  text: `[c=cyansh]${char.name}[/c] gains ${changed.join(', ')}` +
+                    `\n\nNew maximum elemental affinity: [c=cyansh]${char.level * 10}[/c]` +
+                    `\n\n${new_xp_next ? `XP to next level: [c=cyansh]${char.xp}/${new_xp_next}[/c]` : 'Now at [c=cyansh]MAX LEVEL[/c]!'}`,
+                  buttons: [{
+                    label: 'OKAY',
+                    cb: 'train',
+                  }],
+                });
+              }
+            });
+          }
+        }
+      }
+    }
+    buttons.push({
+      label: 'NO ONE RIGHT NOW.'
+    });
     dialogPush({
       name: 'training',
-      text: 'PLACEHOLDER',
-      buttons: [{
-        label: 'OKAY',
-      }]
+      text: 'Welcome to the Training Hall!\n\nIf any of your party is ready to gain a level, we\'ll show them the way!' +
+      '\n\nWho\'s ready for training?',
+      buttons,
     });
   },
   items: function () {
+    let buttons: DialogButton[] = [];
+    let counts: TSMap<number> = {};
+    let { items } = myEnt().data;
+    for (let ii = 0; ii < items.length; ++ii) {
+      let item = items[ii];
+      counts[item.id] = (counts[item.id] || 0) + item.count;
+    }
+
+    if ((counts.healpot || 0) < MAX_POTS) {
+      buttons.push({
+        label: '1 POTION OF HEALING',
+        cb: function () {
+          addItem('healpot', 1);
+          dialog('items');
+        }
+      });
+    }
+    if ((counts.skillpot || 0) < MAX_POTS) {
+      buttons.push({
+        label: '1 SKILL POTION',
+        cb: function () {
+          addItem('skillpot', 1);
+          dialog('items');
+        }
+      });
+    }
+
+    buttons.push({
+      label: 'NOTHING FOR NOW',
+    });
     dialogPush({
+      instant: !onetimeEvent(),
       name: 'items',
-      text: 'PLACEHOLDER',
+      text: 'Welcome to Celeste\'s Emporium!\n\nYou have:' +
+        `\n\xA0\xA0${counts.healpot || 0}/${MAX_POTS} Potions of Healing` +
+        `\n\xA0\xA0${counts.skillpot || 0}/${MAX_POTS} Skill Potions` +
+        '\n\nWhat\'ll it be?',
+      buttons,
+    });
+  },
+  inn: function () {
+    dialogPush({
+      name: 'inn',
+      text: 'Welcome to the Moon and Chalice Inn!\n\nRest here a while and you\'ll once again be ready for adventure.',
       buttons: [{
-        label: 'OKAY',
+        label: 'THANKS, DON\'T MIND IF I DO!',
+        cb: function () {
+          let { party } = myEnt().data;
+          let dead = '';
+          for (let ii = 0; ii < party.length; ++ii) {
+            let char = party[ii];
+            if (char && char.hp) {
+              char.hp = char.hp_max;
+            }
+            if (char && !char.hp) {
+              dead = char.name;
+            }
+          }
+          msgPush('loot', 'The party has been fully healed.');
+          if (dead) {
+            msgPush('loot', `Except for [c=cyansh]${dead}[/c].  There's no fixing dead.`);
+          }
+        }
       }]
     });
   },

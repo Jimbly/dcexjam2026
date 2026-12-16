@@ -80,6 +80,11 @@ export const style_black_on_cyan = fontStyle(style_buttontext, {
   glow_color: palette_font[COLOR_CYAN],
 });
 
+export const style_black_on_magenta = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_BLACK],
+  glow_color: palette_font[COLOR_MAGENTA],
+});
+
 export const style_cyan_on_black = fontStyle(style_buttontext, {
   color: palette_font[COLOR_CYAN],
   glow_color: palette_font[COLOR_BLACK],

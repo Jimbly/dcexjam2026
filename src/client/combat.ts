@@ -137,6 +137,7 @@ let combat_state: CombatState;
 let choice_list = {
   x: 0,
   y: 0,
+  z: 0,
   w: 0,
   num_choices: 0,
   idx: 0,
@@ -156,6 +157,7 @@ export function choiceListInit(
   key: string,
   x: number,
   y: number,
+  z: number,
   w: number,
   num_choices: number,
   row_h: number,
@@ -167,6 +169,7 @@ export function choiceListInit(
 ): void {
   choice_list.x = x;
   choice_list.y = y;
+  choice_list.z = z;
   choice_list.w = w;
   choice_list.num_choices = num_choices;
   choice_list.iter = 0;
@@ -200,10 +203,10 @@ export function choiceListSkip(): void {
   choice_list.y += choice_list.row_h;
   choice_list.iter_including_skipped++;
 }
-function selectedText(text: string): string {
+export function selectedText(text: string): string {
   return text.replace('hotkey', 'hotkeyw').replace('clock-cyan', 'clock-black');
 }
-function choiceListWasSelected(): boolean {
+export function choiceListWasSelected(): boolean {
   return choice_list.was_selected;
 }
 export function choiceListChoice(text: string, hotkey: number, choice_time?: number, cost?: string): boolean {
@@ -228,7 +231,7 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
     }
     drawRect(choice_list.x, choice_list.y - 1,
       choice_list.x + choice_list.w,
-      choice_list.y - 1 + choice_list.rect_h, Z.UI - 1, palette[choice_list.bg_color]);
+      choice_list.y - 1 + choice_list.rect_h, choice_list.z - 1, palette[choice_list.bg_color]);
     text = selectedText(text);
     if (cost) {
       cost = selectedText(cost);
@@ -238,6 +241,7 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
     font_style: selected ? choice_list.style_selected : choice_list.style_unselected,
     x: choice_list.x + choice_list.dx0,
     y: choice_list.y,
+    z: choice_list.z,
     text,
   });
   if (cost) {
@@ -245,6 +249,7 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
       font_style: selected ? choice_list.style_selected : choice_list.style_unselected,
       x: choice_list.x + choice_list.dx0,
       y: choice_list.y,
+      z: choice_list.z,
       w: choice_list.w - 2,
       align: ALIGN.HRIGHT,
       text: cost,
@@ -326,7 +331,7 @@ function drawPartyList(): void {
   }
   if (choosing_target) {
     assert(max_char_idx !== -1);
-    choiceListInit('choosetargetchars', x0 - 1, y, x1 - x0 - 1, max_char_idx + 1, 12, 11, 14, COLOR_WHITE,
+    choiceListInit('choosetargetchars', x0 - 1, y, Z.UI, x1 - x0 - 1, max_char_idx + 1, 12, 11, 14, COLOR_WHITE,
       style_cyan_on_black, style_white);
   }
   for (let ii = 0; ii < party.length; ++ii) {
@@ -485,7 +490,7 @@ function drawEnemyList(): void {
   });
   y += 12;
   if (choosing_target) {
-    choiceListInit('choosetarget', x0 - 1, y, x1 - x0 - 1, living_enemies, 12, 11, 14, COLOR_MAGENTA,
+    choiceListInit('choosetarget', x0 - 1, y, Z.UI, x1 - x0 - 1, living_enemies, 12, 11, 14, COLOR_MAGENTA,
       style_cyan_on_black, style_white_shadow);
   }
   for (let ii = 0; ii < enemies.length; ++ii) {
@@ -986,7 +991,7 @@ function playerChoice(): void {
   } else if (choosing_skill) {
     combat_state.skill_preview = null;
     let skills = skillsGet(char);
-    choiceListInit('skillchoice', x, y, w, skills.length + 1, 11, 12, 1, COLOR_WHITE,
+    choiceListInit('skillchoice', x, y, Z.UI, w, skills.length + 1, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
     if (choiceListChoice('[c=hotkey]Esc[/c]) BACK', KEYS.ESC)) {
       combat_state.choosing_skill = false;
@@ -1023,7 +1028,7 @@ function playerChoice(): void {
       }
     }
   } else {
-    choiceListInit('playerchoice', x, y, w, 3, 11, 12, 1, COLOR_WHITE,
+    choiceListInit('playerchoice', x, y, Z.UI, w, 3, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
     let skill_basic = skillGetBasic(char);
     if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${ELEMENT_NAMES[char.elem]})`,

@@ -78,6 +78,11 @@ export type CharData = {
   // spdbonus: number;
 };
 
+export type Item = {
+  id: string;
+  count: number;
+};
+
 export type EntityDataClient = {
   type: string;
   pos: JSVec3;
@@ -87,6 +92,7 @@ export type EntityDataClient = {
   // Player:
   events_done?: Partial<Record<string, boolean>>;
   party: (CharData | null)[];
+  items: Item[];
   danger: number;
 
 } & EntityCrawlerDataCommon;
@@ -126,6 +132,15 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
       // fixups for development
       if (!data.danger) {
         data.danger = 0;
+      }
+      if (!data.items) {
+        data.items = [{
+          id: 'healpot',
+          count: 3,
+        }, {
+          id: 'skillpot',
+          count: 1,
+        }];
       }
       while (data.party.length > 4) {
         data.party.pop();

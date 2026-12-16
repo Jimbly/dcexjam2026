@@ -172,6 +172,7 @@ import {
   EntityClient,
   EntityDataClient,
   entityManager,
+  Item,
 } from './entity_game_client';
 import {
   FONT_HEIGHT,
@@ -188,7 +189,14 @@ import {
 } from './globals';
 import { levelGenTest } from './level_gen_test';
 import { chatUI, doRepalette, repaletteToggle } from './main';
-import { applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_LEVEL, xpToLevel } from './mechanics';
+import {
+  applyCharStats,
+  battleStatsFromCharacter,
+  ELEMENT_NAMES,
+  MAX_LEVEL,
+  POTION_SIZE,
+  xpToLevel,
+} from './mechanics';
 import { msgClear, msgPush, msgRender } from './message_log';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
@@ -221,6 +229,7 @@ import {
 } from './styles';
 import { uiActionClear, uiActionCurrent, uiActionTick } from './uiaction';
 import { deadOpen } from './uiaction_dead';
+import { inventoryOpen, ITEM_NAMES } from './uiaction_inventory';
 import { pauseMenuActive, pauseMenuOpen } from './uiaction_pause_menu';
 import { viewCharacter } from './uiaction_view_character';
 
@@ -817,7 +826,7 @@ function drawPartyList(): void {
     if (choose_character_skip_first) {
       --num_choices; // skip first
     }
-    choiceListInit('mainparty', x0 - 1, y, x1 - x0 + 1, num_choices, 12, 12, 9,
+    choiceListInit('mainparty', x0 - 1, y, Z.UI, x1 - x0 + 1, num_choices, 12, 12, 9,
       COLOR_WHITE, style_cyan_on_black, style_white);
   }
   for (let ii = 0; ii < party.length; ++ii) {
@@ -868,10 +877,12 @@ function drawPartyList(): void {
           });
           idx += 2;
         }
-        minibar(cx[idx], y + 9, cw[idx], hp, hp_max);
-        line(hp, hp === hp_max ? style_cyan : style_magenta);
-        minibar(cx[idx], y + 9, cw[idx], sp, sp_max);
-        line(sp, sp === sp_max ? style_cyan : style_magenta);
+        let eff_hp = blend(`charhp${ii}`, hp);
+        minibar(cx[idx], y + 9, cw[idx], eff_hp, hp_max);
+        line(round(eff_hp), hp === hp_max ? style_cyan : style_magenta);
+        let eff_sp = blend(`charsp${ii}`, sp);
+        minibar(cx[idx], y + 9, cw[idx], eff_sp, sp_max);
+        line(round(eff_sp), sp === sp_max ? style_cyan : style_magenta);
 
         if (do_extra) {
           let bs = battleStatsFromCharacter(char);
@@ -953,6 +964,62 @@ function drawPartyList(): void {
     w: game_width - x0 + 5,
     h,
   }, autoAtlas('ui', 'panel-party'));
+}
+
+export function startPotion(id: string): void {
+  let { items, party } = myEnt().data;
+  let pot: Item | null = null;
+  for (let ii = 0; ii < items.length; ++ii) {
+    let item = items[ii];
+    if (item.id === id) {
+      pot = item;
+      break;
+    }
+  }
+  if (!pot) {
+    statusPush(`You do not have any ${ITEM_NAMES[id]}`);
+    return;
+  }
+  chooseCharacter(`${pot.count} ${ITEM_NAMES[id]} +${POTION_SIZE[id]}`, function (char_idx) {
+    let char = party[char_idx];
+    if (!char) {
+      return;
+    }
+    if (!char.hp) {
+      statusPush('They politely decline your potion');
+      startPotion(id);
+    } else {
+      if (id === 'healpot') {
+        if (char.hp >= char.hp_max) {
+          statusPush(`${char.name} is already at maximum Health Points`);
+          return startPotion(id);
+        }
+        let newhp = min(char.hp + (POTION_SIZE[id] || 0), char.hp_max);
+        let gained = newhp - char.hp;
+        char.hp = newhp;
+        statusPush(`${char.name} [c=cyansh]${newhp === char.hp_max ? 'fully healed' : `+${gained} HP`}[/c]`);
+      } else if (id === 'skillpot') {
+        if (char.sp >= char.sp_max) {
+          statusPush(`${char.name} is already at maximum Skill Points`);
+          return startPotion(id);
+        }
+        let newsp = min(char.sp + (POTION_SIZE[id] || 0), char.sp_max);
+        let gained = newsp - char.sp;
+        char.sp = newsp;
+        statusPush(`${char.name} [c=cyansh]${newsp === char.sp_max ? 'fully healed' : `+${gained} SP`}[/c]`);
+      } else {
+        assert(false);
+      }
+      pot.count--;
+      if (pot.count) {
+        startPotion(id);
+      } else {
+        items.splice(items.indexOf(pot), 1);
+        statusPush(`You're now out of ${ITEM_NAMES[id]}.`);
+      }
+    }
+  });
+  choose_character_no_expand = true;
 }
 
 const MOVE_BUTTONS_X0 = game_width - (MOVE_BUTTON_W + MOVE_BUTTON_XPAD) * 3;
@@ -1562,9 +1629,9 @@ function playCrawl(): void {
 
   let hudbutton_y = 77;
   if (frame_modal_message) {
-    let x = 188;
+    let x = 190;
     let y = hudbutton_y - 2;
-    let w = 130;
+    let w = 126;
     let h = 60;
     let z = Z.MODALMSG;
     drawBox({
@@ -1639,7 +1706,7 @@ function playCrawl(): void {
     msgRender({
       x: 5,
       y: 141,
-      w: 216,
+      w: 214,
       h: game_height - 141 - 3,
     });
     if (hudButton('[c=hotkey]P[/c]ARTY', 'party')) {
@@ -1655,7 +1722,7 @@ function playCrawl(): void {
       choose_character_no_expand = true;
     }
     if (hudButton('[c=hotkey]I[/c]TEMS', 'items')) {
-      // TODO
+      inventoryOpen();
     }
     if (hudButton('[c=hotkey]M[/c]AP', 'map')) {
       mapViewToggle();
@@ -1790,6 +1857,9 @@ export function play(dt: number): void {
     }
     if (engine.debugDefineIsSet('PARTY')) {
       viewCharacter(0);
+    }
+    if (engine.debugDefineIsSet('INV')) {
+      inventoryOpen();
     }
     if (engine.debugDefineIsSet('LOOT')) {
       awardLoot({
@@ -1927,8 +1997,9 @@ function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
   if (source_is_autoevict) {
     // no AI ticking, etc
   } else {
-    msgClear('combat');
-    msgClear('loot');
+    msgPush('step', '&nbsp;');
+    // msgClear('combat');
+    // msgClear('loot');
     let danger_delta = floorIsTown() ? -0.1 : 0.1 * (0.5 + random() * 0.5);
     let { data } = myEnt();
     data.danger = clamp(data.danger + danger_delta, 0, 1.1);
@@ -2181,6 +2252,13 @@ export function playStartup(): void {
     pos: [0, 0, 0],
     floor: 10,
     danger: 0,
+    items: [{
+      id: 'healpot',
+      count: 3,
+    }, {
+      id: 'skillpot',
+      count: 1,
+    }],
     stats: { hp: 10, hp_max: 10 },
     party: [{
       name: 'Eggward',
@@ -2382,6 +2460,7 @@ export function playStartup(): void {
   autoAtlas('ui', 'frame');
   autoAtlas('town', 'ceiling');
   autoAtlas('dun1', 'ceiling');
+  autoAtlas('portrait', 'items');
 
   playActionsInit();
   combatStartup();

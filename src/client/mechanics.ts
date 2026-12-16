@@ -20,10 +20,17 @@ export const ELEMENT_NAMES_SHORT = [
 
 export const MAX_LEVEL = 5;
 
+export const MAX_POTS = 10;
+export const POTION_SIZE: TSMap<number> = {
+  healpot: 20,
+  skillpot: 10,
+};
+
 import assert from 'assert';
 import { Optional, TSMap } from 'glov/common/types';
 import { lerp } from 'glov/common/util';
 import { unreachable } from 'glov/common/verify';
+import { myEnt } from './client_entities';
 import { BaseBattleStats, CombatMechanicsState, EntCombatStats } from './combat';
 import { CharData } from './entity_game_client';
 
@@ -302,4 +309,19 @@ export function readyToLevel(char: CharData): boolean {
     return false;
   }
   return char.xp >= needed_xp;
+}
+
+export function addItem(id: string, count: number): void {
+  let { items } = myEnt().data;
+  for (let ii = 0; ii < items.length; ++ii) {
+    let item = items[ii];
+    if (item.id === id) {
+      item.count += count;
+      return;
+    }
+  }
+  items.push({
+    id,
+    count,
+  });
 }

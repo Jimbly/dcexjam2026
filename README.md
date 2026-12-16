@@ -10,6 +10,7 @@ Zones
     Hatchery - hatch eggs; also get L1 eggs to fill in party up to 3 slots
     Training Hall - level up
     Item shop - SP and HP potions (with low carry max)
+    Inn - heal
   N danger zones
     find named keys which open doors in other zones
     M floors each, with higher level monster on the way down
@@ -32,16 +33,17 @@ Elemental milestone bonuses
 
 
 NEXT
-* training hall
-* items and item shop
 * events for dungeon building:
   * dialog with portrait
     * -> leading to encounter
+* set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
+* events for dungeon building:
   * add key to inventory
   * consume key to open door
   * chest -> potion to inventory
 
 TODO
+* give and spend gold on potions? training? inn?
 * reduce danger growth rate dramatically after 10 battles
 * only 3 characters participate in combat?
 * show milestones for elemental bonuses somewhere?
@@ -59,4 +61,4 @@ Credits
 =======
 * https://free-images.com/display/st_peter_newenden.html
 * https://free-images.com/display/st_paulinus_church_3.html
-
+* Character set from: https://craftpix.net/product/halfling-characters-pixel-art/
