@@ -708,6 +708,7 @@ let choose_character_cb: null | ((char_idx: number) => void) = null;
 let choose_character_include_empty = false;
 let choose_character_can_cancel = true;
 let choose_character_skip_first = false;
+let choose_character_no_expand = false;
 
 function chooseCharacter(msg: string, cb: (char_idx: number) => void): void {
   modal_message = msg;
@@ -715,6 +716,7 @@ function chooseCharacter(msg: string, cb: (char_idx: number) => void): void {
   choose_character_can_cancel = true;
   choose_character_include_empty = false;
   choose_character_skip_first = false;
+  choose_character_no_expand = false;
 }
 
 type LootInfo = {
@@ -729,7 +731,9 @@ function drawPartyList(): void {
   let { data } = myEnt();
   let { party } = data;
 
-  let x0 = floor(blend('partyx', choose_character_cb || awarding_loot || moving_character ? 5 : 190));
+  let x0 = floor(blend('partyx',
+    (choose_character_cb || moving_character) && !choose_character_no_expand || awarding_loot ?
+    5 : 190));
   let do_extra = x0 < 190;
   let y0 = 3;
   let y = y0;
@@ -925,11 +929,11 @@ function drawPartyList(): void {
       y,
     });
     font.draw({
-      text: moving_character ? 'REMOVE FROM PARTY' : 'DISCARD EGG',
+      text: moving_character ? 'DROP FROM PARTY' : 'DISCARD EGG',
       color: palette_font[COLOR_MAGENTA],
       x: cx[2],
       y,
-      w: cw[2] + cw[3] + cw[4] + cw[5] + cw[6] + (moving_character ? 20 : 0),
+      w: cw[2] + cw[3] + cw[4] + cw[5] + cw[6],
       align: ALIGN.HCENTER,
     });
     if (choiceListChoice('', KEYS['1'] + ii)) {
@@ -1253,7 +1257,7 @@ function moveCharacter(char_idx: number): void {
     statusPush('Please select a character');
     return;
   }
-  chooseCharacter('PLACE CHARACTER', function (new_char_idx) {
+  chooseCharacter('SWAP WHERE?', function (new_char_idx) {
     moving_character = null;
     if (new_char_idx === 0) {
       statusPush('The HERO must stay at the head of the party');
@@ -1263,14 +1267,14 @@ function moveCharacter(char_idx: number): void {
       } else {
         moving_character = { idx: char_idx }; // keep party view open
         let name = `${char.name} ` +
-            `(#${char_idx + 1}, level ${char.level})`;
+            `(#${char_idx + 1}, ${char.xp} XP, level ${char.level})`;
         if (char.unhatched) {
           let bs = battleStatsFromCharacter(char);
           name = `Unhatched L${char.level} ${ELEMENT_NAMES[bs.elem]} Egg`;
         }
         dialogPush({
           instant: true,
-          text: `Are you sure you wish to remove [c=cyansh]${name}[/c] from the party?`,
+          text: `Are you sure you wish to remove [c=cyansh]${name}[/c] from the party?\n\nThis cannot be undone.`,
           buttons: [{
             label: 'YES, REMOVE FROM PARTY',
             cb: function () {
@@ -1287,12 +1291,13 @@ function moveCharacter(char_idx: number): void {
       }
     } else if (party[new_char_idx] !== char) {
       let old_idx = party.indexOf(char);
-      party.splice(old_idx, 1);
-      party.splice(new_char_idx, 0, char);
+      party[old_idx] = party[new_char_idx];
+      party[new_char_idx] = char;
     }
   });
   choose_character_include_empty = true;
   choose_character_skip_first = true;
+  choose_character_no_expand = true;
 }
 
 let did_danger_warning = MODE_DEVELOPMENT;
@@ -1642,6 +1647,7 @@ function playCrawl(): void {
         moveCharacter(char_idx);
       });
       choose_character_skip_first = true;
+      choose_character_no_expand = true;
     }
     if (hudButton('[c=hotkey]I[/c]TEMS', 'items')) {
       // TODO
