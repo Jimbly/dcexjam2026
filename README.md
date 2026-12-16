@@ -32,8 +32,8 @@ Elemental milestone bonuses
 
 
 NEXT
-* hero always comes back after battle at 1 HP if party survives
-* show primary element of character and monsters and deal extra/less damage appropriately
+* move combat message log into general gameplay log, clear it at appropriate times (taking a step after combat?)
+* summary when leaving combat: "You successfully escape / You win; Foo has died; ready to level?"
 * hatchery
 * training hall
 * items and item shop
@@ -46,7 +46,6 @@ NEXT
 
 TODO
 * reduce danger growth rate dramatically after 10 battles
-* summary when leaving combat: "You successfully escape / You win; Foo has died; ready to level?"
 * only 3 characters participate in combat?
 * show milestones for elemental bonuses somewhere?
 

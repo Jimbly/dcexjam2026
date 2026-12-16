@@ -2144,7 +2144,7 @@ export function playStartup(): void {
     stats: { hp: 10, hp_max: 10 },
     party: [{
       name: 'Eggward',
-      char_type: 'fighter',
+      char_type: 'hero',
       hp: 10,
       hp_max: 10,
       sp: 10,
@@ -2326,6 +2326,7 @@ export function playStartup(): void {
   markdownSetColorStyle('hotkey', style_hotkey);
   markdownSetColorStyle('hotkeyw', style_hotkey_on_white);
   markdownSetColorStyle('cyansh', style_buttontext);
+  markdownSetColorStyle('damage', style_buttontext);
   markdownSetColorStyle('magenta', style_magenta);
   markdownSetColorStyle('dead', style_dead);
 

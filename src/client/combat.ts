@@ -31,6 +31,9 @@ import { doRepalette, repaletteToggle } from './main';
 import {
   battleStatsFromCharacter,
   damageRaw,
+  elemBonus,
+  ELEMENT_NAMES,
+  ELEMENT_NAMES_SHORT,
   Skill,
   skillApply,
   skillGetBasic,
@@ -274,7 +277,7 @@ function drawPartyList(): void {
     76, 2,
     20, 5,
     15, 2,
-    19, 2
+    20, 1
   ];
   let cx = [x0];
   for (let ii = 1; ii < cw.length; ++ii) {
@@ -303,6 +306,12 @@ function drawPartyList(): void {
     x: cx[6],
     w: cw[6],
     text: 'SP',
+  });
+  font.draw({
+    ...header,
+    x: cx[8] + 1,
+    w: cw[8],
+    text: 'El',
   });
   y += FONT_HEIGHT;
   let max_char_idx = -1;
@@ -383,7 +392,7 @@ function drawPartyList(): void {
         });
       } else {
         assert(char);
-        let { hp, hp_max, sp, sp_max } = char;
+        let { hp, hp_max, sp, sp_max, elem } = char;
         hp = floor(blend(`php${ii}`, hp));
         if (hp) {
           font.draw({
@@ -404,9 +413,16 @@ function drawPartyList(): void {
             align: ALIGN.HCENTER,
           });
           minibar(cx[6], y + 9, cw[6], sp, sp_max);
+          markdownAuto({
+            text: ELEMENT_NAMES_SHORT[elem],
+            x: cx[8] + 2,
+            w: cw[8],
+            y,
+            align: ALIGN.HCENTER,
+          });
         } else {
           font.draw({
-            text: 'DEAD',
+            text: party_char.char_type === 'hero' ? 'DOWN' : 'DEAD',
             style: style_dead,
             x: cx[4],
             w: cw[4] + cw[5] + cw[6],
@@ -471,7 +487,7 @@ function drawEnemyList(): void {
   }
   for (let ii = 0; ii < enemies.length; ++ii) {
     let enemy = enemies[ii];
-    let { name, hp, hp_max, attacking, defending } = enemy;
+    let { name, hp, hp_max, attacking, defending, elem } = enemy;
     if (attacking || defending) {
       drawRect(x0 - 1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
     }
@@ -508,6 +524,13 @@ function drawEnemyList(): void {
     }
     if (hp) {
       drawHealthBar(cx[4], y, Z.UI, cw[4], 9, floor(blend(`enemyhp${ii}`, hp)), hp_max, false);
+      markdownAuto({
+        text: ELEMENT_NAMES_SHORT[elem],
+        x: cx[6],
+        w: cw[6],
+        y,
+        align: ALIGN.HCENTER,
+      });
     }
     y += 12;
   }
@@ -764,9 +787,12 @@ function startMonsterAttack(idx: number): void {
   } while (!chars[target_idx] || !chars[target_idx]!.hp);
   let target = chars[target_idx];
   assert(target);
-  let damage = damageRaw(enemy.atk, target.def, 1);
+  let bonus = elemBonus(enemy.elem, target.elem);
+  let damage = damageRaw(enemy.atk, target.def, bonus);
 
-  combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1}) for ${damage}`);
+  combat_state.msgs.push(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1})` +
+    ` for [c=damage]${damage}[/c]` +
+    (bonus !== 1 ? ` (x${bonus})` : ''));
 
   let fpos = floater_pos[`charshp${target_idx}`];
   assert(fpos);
@@ -891,6 +917,9 @@ function resolveCharacter(idx: number): void {
   if (party_char && combat_char) {
     party_char.hp = combat_char.hp;
     party_char.sp = combat_char.sp;
+    if (party_char.char_type === 'hero' && !party_char.hp) {
+      party_char.hp = 1;
+    }
   }
 }
 
@@ -911,6 +940,7 @@ function playerChoice(): void {
   assert(char);
 
   if (char.running) {
+    combat_state.msgs.push(`${char.name} escaped.`);
     resolveCharacter(active_player);
     chars[active_player] = null;
     finishTurn(0);
@@ -998,7 +1028,9 @@ function playerChoice(): void {
     choiceListInit('playerchoice', x, y, w, 3, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
     let skill_basic = skillGetBasic(char);
-    if (choiceListChoice('[c=hotkey]A[/c]TTACK', KEYS.A, skill_basic.time, `${skill_basic.time}[img=clock-cyan]`)) {
+    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${ELEMENT_NAMES[char.elem]})`,
+      KEYS.A, skill_basic.time, `${skill_basic.time}[img=clock-cyan]`)
+    ) {
       combat_state.choosing_target = true;
       combat_state.choosing_target_team = 'enemies';
       combat_state.choosing_target_skill = skill_basic;

@@ -11,6 +11,13 @@ export const ELEMENT_NAMES = [
   '[c=dark]DARK[/c]',
 ];
 
+export const ELEMENT_NAMES_SHORT = [
+  '[c=fire]Fr[/c]',
+  '[c=ice]Ic[/c]',
+  '[c=light]Lt[/c]',
+  '[c=dark]Dk[/c]',
+];
+
 export const MAX_LEVEL = 5;
 
 import assert from 'assert';
@@ -34,6 +41,7 @@ export type Skill = {
   targets: Team | 'self';
   targets_all?: boolean;
   value?: number;
+  elem?: number | null;
   effect: SkillEffect;
   desc: string;
 };
@@ -118,6 +126,15 @@ export function damageRaw(attacker_atk: number, defender_def: number, scalar: nu
   return dam;
 }
 
+export function elemBonus(attacker_elem: number, defender_elem: number): number {
+  if (attacker_elem === defender_elem) {
+    return 0.5;
+  }
+  if ((attacker_elem ^ 1) === defender_elem) {
+    return 2;
+  }
+  return 1;
+}
 
 export type SkillResult = {
   type: 'damage' | 'message' | 'buff';
@@ -193,7 +210,16 @@ export function skillApply(
     let target_info = targets[ii];
     let target = target_info[2];
     if (skill.effect === 'damage') {
-      let damage = damageRaw(char.atk, target.def, skill.value || 1);
+      let bonus = 1;
+      if (skill.elem === null) {
+        // no bonus
+      } else if (typeof skill.elem === 'number') {
+        bonus = elemBonus(skill.elem, target.elem);
+      } else {
+        // use character
+        bonus = elemBonus(char.elem, target.elem);
+      }
+      let damage = damageRaw(char.atk, target.def, (skill.value || 1) * bonus);
       target.hp = max(0, target.hp - damage);
       let msg_end: undefined | string;
       if (!target.hp) {
@@ -204,7 +230,8 @@ export function skillApply(
         team: target_info[0],
         who: target_info[1],
         msg_start: `${char.name} (${char_idx + 1}) hits` +
-          ` ${target.name} (${target_info[1] + 1}) for ${damage}`,
+          ` ${target.name} (${target_info[1] + 1}) for [c=damage]${damage}[/c]` +
+          (bonus !== 1 ? ` (x${bonus})` : ''),
         msg_end,
         value: damage,
       });
