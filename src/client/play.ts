@@ -160,6 +160,7 @@ import {
   dialog,
   dialogActive,
   dialogMoveLocked,
+  dialogPush,
   dialogReset,
   dialogRun,
   dialogStartup,
@@ -711,11 +712,18 @@ function chooseCharacter(msg: string, cb: (char_idx: number) => void): void {
   choose_character_include_empty = false;
 }
 
+type LootInfo = {
+  level: number;
+  elem: number;
+  monid: string;
+};
+let awarding_loot: LootInfo | null = null;
+
 function drawPartyList(): void {
   let { data } = myEnt();
   let { party } = data;
 
-  let x0 = floor(blend('partyx', choose_character_cb ? 5 : 190));
+  let x0 = floor(blend('partyx', choose_character_cb || awarding_loot ? 5 : 190));
   let do_extra = x0 < 190;
   let y0 = 3;
   let y = y0;
@@ -792,6 +800,9 @@ function drawPartyList(): void {
       if (char || choose_character_include_empty) {
         max_char_idx = ii;
       }
+    }
+    if (awarding_loot) {
+      ++max_char_idx;
     }
     choiceListInit('mainparty', x0 - 1, y, x1 - x0 + 1, max_char_idx + 1, 12, 12, 9,
       COLOR_WHITE, style_cyan_on_black, style_white);
@@ -886,6 +897,30 @@ function drawPartyList(): void {
     y += 12;
   }
 
+  if (choose_character_cb && awarding_loot) {
+    let ii = party.length;
+    font.draw({
+      text: `${ii+1}`,
+      color: palette_font[COLOR_CYAN],
+      x: cx[0],
+      y,
+    });
+    font.draw({
+      text: 'DISCARD EGG',
+      color: palette_font[COLOR_MAGENTA],
+      x: cx[2],
+      y,
+      w: cw[2] + cw[3] + cw[4] + cw[5] + cw[6],
+      align: ALIGN.HCENTER,
+    });
+    if (choiceListChoice('', KEYS['1'] + ii)) {
+      modal_message = null;
+      let cb = choose_character_cb;
+      choose_character_cb = null;
+      cb(ii);
+    }
+  }
+
   spriteClipPop();
 
   drawBox({
@@ -893,7 +928,7 @@ function drawPartyList(): void {
     y: y0 - 3,
     z: Z.UI - 2,
     w: game_width - x0 + 5,
-    h: 66,
+    h: 66 + (awarding_loot ? 12 : 0),
   }, autoAtlas('ui', 'panel-party'));
 }
 
@@ -968,12 +1003,6 @@ function dangerBar(): void {
   });
 }
 
-type LootInfo = {
-  level: number;
-  elem: number;
-  monid: string;
-};
-let awarding_loot: LootInfo | null = null;
 function awardLoot(loot: LootInfo): void {
   awarding_loot = loot;
   let has_empty = false;
@@ -1033,11 +1062,58 @@ function awardLoot(loot: LootInfo): void {
       check_xp = xpToLevel(MAX_LEVEL)!;
     }
     let can_get_xp = char.xp < check_xp;
-    let can_get_elem = char.elems[loot.elem] + 3 <= loot.level * 10;
+    let can_get_elem = char.elems[loot.elem] < loot.level * 10;
+    let dlg = {
+      instant: true,
+      buttons: [{
+        label: 'YES',
+        cb: function () {
+          awarding_loot = null;
+          doEatFinsh(char_idx);
+        },
+      }, {
+        label: 'NO',
+        cb: function () {
+          awardLoot(loot);
+        },
+      }],
+    };
     if (can_get_xp && can_get_elem) {
       doEatFinsh(char_idx);
-    } else {
-      // TODO prompt
+    } else if (!can_get_xp && !can_get_elem) {
+      awarding_loot = loot; // keep display up
+      dialogPush({
+        instant: true,
+        text: `${char.name}'s XP ([c=cyansh]${char.xp}[/c])` +
+          ` is already at or above the max for Level ${loot.level} ([c=cyansh]${check_xp}[/c]).` +
+          `${char.name}'s ${ELEMENT_NAMES[loot.elem]} (${char.elems[loot.elem]})` +
+          ` is already at or above the max for Level ${loot.level} (${loot.level * 10}).` +
+          '\n\n' +
+          '\nEating this will do nothing.',
+        buttons: [{
+          label: 'OKAY',
+          cb: function () {
+            awardLoot(loot);
+          }
+        }],
+      });
+    } else if (!can_get_elem) {
+      awarding_loot = loot; // keep display up
+      dialogPush({
+        ...dlg,
+        text: `${char.name}'s ${ELEMENT_NAMES[loot.elem]} (${char.elems[loot.elem]})` +
+          ` is already at or above the max for Level ${loot.level} (${loot.level * 10}).` +
+          '\nEating this will still provide [c=cyansh]XP[/c].\n\nEat anyway?',
+      });
+    } else if (!can_get_xp) {
+      awarding_loot = loot; // keep display up
+      dialogPush({
+        ...dlg,
+        text: `${char.name}'s XP ([c=cyansh]${char.xp}[/c])` +
+          ` is already at or above the max for Level ${loot.level} ([c=cyansh]${check_xp}[/c]).` +
+          '\nTo gain XP, find eggs of higher level monsters.' +
+          `\nEating this will still provide ${ELEMENT_NAMES[loot.elem]}.\n\nEat anyway?`,
+      });
     }
   }
 
@@ -1052,7 +1128,9 @@ function awardLoot(loot: LootInfo): void {
     function (char_idx) {
       awarding_loot = null;
       let char = party[char_idx];
-      if (!char || !char.hp) {
+      if (char_idx === party.length) {
+        // discard
+      } else if (!char || !char.hp) {
         doReplace(char_idx);
       } else {
         doEat(char_idx);

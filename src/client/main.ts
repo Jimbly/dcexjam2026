@@ -3,7 +3,7 @@
 import assert from 'assert';
 import { autoAtlasTextureOpts } from 'glov/client/autoatlas';
 import { bindUIStartup } from 'glov/client/bind_ui';
-import { ChatUI, chatUICreate } from 'glov/client/chat_ui';
+import { ChatUI, chatUICreate, chatUISetFontStyles } from 'glov/client/chat_ui';
 import { MODE_DEVELOPMENT, platformGetID } from 'glov/client/client_config';
 import { cmd_parse } from 'glov/client/cmds';
 import { applyCopy, effectsQueue, registerShader } from 'glov/client/effects';
@@ -38,7 +38,7 @@ import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { palette, palette_packed } from './palette';
 import { playStartup } from './play';
 import { SOUND_DATA } from './sound_data';
-import { style_buttontext, style_buttontext_focused } from './styles';
+import { style_buttontext, style_buttontext_focused, style_white, style_white_shadow } from './styles';
 import { titleInit, titleStartup } from './title';
 
 const { round } = Math;
@@ -56,7 +56,7 @@ Z.MODALMSG = Z.MAP + 10;
 Z.FLOATERS = 125;
 Z.DIALOG = 140;
 Z.STATUS = 160;
-Z.CHAT_FOCUSED = 100;
+Z.CHAT_FOCUSED = 200;
 Z.FLOATERS = 250;
 Z.REPALETTE = 99999;
 
@@ -331,11 +331,12 @@ export function main(): void {
     style_buttontext,
     style_buttontext_focused,
   );
+  chatUISetFontStyles(style_white, style_white_shadow);
 
   chat_ui = chatUICreate({
     max_len: 1000,
     w: 256,
-    h: 38,
+    h: 180,
     outline_width: 3,
     fade_start_time: [10000, 5000],
     fade_time: [1000, 1000],

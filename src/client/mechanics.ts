@@ -265,10 +265,10 @@ const XP_TABLE = [
   60,
 ];
 export function xpToLevel(level: number): number | undefined {
-  return XP_TABLE[level - 1];
+  return XP_TABLE[level - 2];
 }
 export function readyToLevel(char: CharData): boolean {
-  let needed_xp = xpToLevel(char.level);
+  let needed_xp = xpToLevel(char.level + 1);
   if (needed_xp === undefined) {
     // at max level
     return false;

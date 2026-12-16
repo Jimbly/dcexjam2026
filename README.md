@@ -33,7 +33,6 @@ Elemental milestone bonuses
 
 NEXT
 * egg rewards
-  * eating prompt
   * add to party
     * list as "UNHATCHED L1 FIRE", no stats
     * allow choosing an existing egg to feed it? or replace it?
@@ -63,4 +62,6 @@ Elements
 
 Credits
 =======
+* https://free-images.com/display/st_peter_newenden.html
+* https://free-images.com/display/st_paulinus_church_3.html
 
