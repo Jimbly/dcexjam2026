@@ -1,5 +1,6 @@
 /* eslint prefer-template:off, @stylistic/max-len:off, @typescript-eslint/no-unused-vars:off */
 import { CrawlerCell } from 'common/crawler_state';
+import { autoAtlas } from 'glov/client/autoatlas';
 import { cmd_parse } from 'glov/client/cmds';
 import { ALIGN } from 'glov/client/font';
 import { inputTouchMode } from 'glov/client/input';
@@ -31,9 +32,10 @@ import {
   entitiesAt,
   entityManager,
 } from './entity_game_client';
+import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals';
 import { statusPush } from './status';
 
-const { round } = Math;
+const { floor, round } = Math;
 
 const NAME_BOX_H = 14;
 const NAME_BOX_PAD = 6;
@@ -112,6 +114,31 @@ export function dialogNameRender(dialog_param: WithRequired<DialogParam, 'name'>
   });
   name_panel.w = text_w + NAME_BOX_PAD * 2;
   panel(name_panel);
+}
+
+export function dialogPortraitRender(dialog_param: WithRequired<DialogParam, 'name'>, param: PanelParam): void {
+  let x = VIEWPORT_X0;
+  let y = VIEWPORT_Y0;
+  let w = render_width;
+  let h = render_height;
+  autoAtlas('ui', 'encounter-border').draw({
+    x, y, w, h,
+    z: Z.UI - 2,
+  });
+  x = 46;
+  y = 15;
+  w = 96;
+  h = 112;
+  let spr = autoAtlas('portrait', dialog_param.name);
+  let sprw = spr.uidata.widths[0];
+  let sprh = spr.uidata.heights[0];
+  spr.draw({
+    x: x + floor((w - sprw) / 2),
+    y: y + (h - sprh),
+    w: sprw,
+    h: sprh,
+    z: Z.UI - 1,
+  });
 }
 
 export function signWithName(name: string, message: string, transient_long?: boolean): void {
@@ -196,6 +223,20 @@ dialogRegister({
         },
       }, {
         label: 'THANKS FOR THE WARNING.',
+      }]
+    });
+  },
+  hatchery: function () {
+    dialogPush({
+      name: 'hatchery',
+      text: 'Welcome to the hatchery!',
+      buttons: [{
+        label: 'OKAY',
+        cb: function () {
+          crawlerController().forceMoveBackwards();
+        }
+      }, {
+        label: 'NOT OKAY.',
       }]
     });
   },

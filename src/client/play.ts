@@ -155,7 +155,7 @@ import {
 } from './crawler_render_entities';
 import { crawlerScriptAPIDummyServer } from './crawler_script_api_client';
 import { crawlerOnScreenButton } from './crawler_ui';
-import { dialogNameRender } from './dialog_data';
+import { dialogPortraitRender } from './dialog_data';
 import {
   dialog,
   dialogActive,
@@ -2092,7 +2092,7 @@ export function playStartup(): void {
   dialogStartup({
     font,
     // text_style_cb: dialogTextStyle,
-    name_render_cb: dialogNameRender,
+    name_render_cb: dialogPortraitRender,
     style_default: style_white_shadow,
   });
   crawlerLoadData(webFSAPI());

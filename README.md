@@ -43,6 +43,12 @@ NEXT
 * hatchery
 * training hall
 * items and item shop
+* events for dungeon building:
+  * dialog with portrait
+    * -> leading to encounter
+  * add key to inventory
+  * consume key to open door
+  * chest -> potion to inventory
 
 TODO
 * reduce danger growth rate dramatically after 10 battles

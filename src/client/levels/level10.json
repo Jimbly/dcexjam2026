@@ -1515,6 +1515,12 @@
         "open",
         "open",
         "door"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "hatchery"
+        }
       ]
     },
     {

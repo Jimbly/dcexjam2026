@@ -274,3 +274,33 @@ crawlerScriptRegisterEvent({
     api.dialog(id, param);
   },
 });
+
+crawlerScriptRegisterEvent({
+  key: 'dialogpost', // id [string parameter]
+  when: CrawlerScriptWhen.POST,
+  map_icon: (api: CrawlerScriptAPI, param: string) => {
+    let idx = param.indexOf(' ');
+    let id = param;
+    if (idx !== -1) {
+      id = param.slice(0, idx);
+      param = param.slice(idx + 1);
+    } else {
+      param = '';
+    }
+    return dialogMapIcon(id, param, api);
+  },
+  func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
+    if (!param) {
+      return api.status('dialog', 'Missing dialog ID');
+    }
+    let idx = param.indexOf(' ');
+    let id = param;
+    if (idx !== -1) {
+      id = param.slice(0, idx);
+      param = param.slice(idx + 1);
+    } else {
+      param = '';
+    }
+    api.dialog(id, param);
+  },
+});
