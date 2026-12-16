@@ -1,44 +1,64 @@
 export const MONSTERS: MonsterDef[] = [];
 
+import assert from 'assert';
 import { BaseBattleStats } from './combat';
+import { crawlerGameState } from './crawler_play';
 import { randInt } from './play';
 
 export type MonsterDef = BaseBattleStats & {
   id: string;
 };
 
+let append_level = false;
 let elem = 0;
-for (let level = 1; level < 4; ++level) {
-  // eslint-disable-next-line no-loop-func
-  function push(name: string, override: Partial<MonsterDef>): void {
-    MONSTERS.push({
-      id: `l${level}${name.toLowerCase()}`,
-      name: `${name} L${level}`,
-      level,
-      hp: 10 * level,
-      sp: 0,
-      atk: 2 + level * 6,
-      def: 2 + level * 6,
-      elem: elem % 4,
-      spd: 0,
-      ...override
-    });
-    ++elem;
-  }
-  push('Normal', {});
-  push('Armored', {
+function push(level: number, name: string, override: Partial<MonsterDef>): void {
+  MONSTERS.push({
+    id: `l${level}${name.toLowerCase()}`,
+    name: `${name}${append_level ? ` L${level}` : ''}`,
+    level,
+    hp: 10 * level,
+    sp: 0,
+    atk: 2 + level * 6,
+    def: 2 + level * 6,
+    elem: elem % 4,
+    spd: 0,
+    ...override
+  });
+  ++elem;
+}
+{
+  let level = 1;
+  push(level, 'Eggoblin', {});
+  push(level, 'Turtlegg', {
     def: 2 + level * 10,
   });
-  push('Tough', {
+  push(level, 'Eggbear', {
     hp: 14 * level,
   });
-  push('Sharp', {
+  push(level, 'Wergg', {
     atk: 2 + level * 10,
   });
-  push('Fast', {
+  push(level, 'Rabbegg', {
     hp: 8 * level,
     spd: 2,
   });
+  append_level = true;
+  for (level = 2; level < 4; ++level) {
+    push(level, 'Normal', {});
+    push(level, 'Armored', {
+      def: 2 + level * 10,
+    });
+    push(level, 'Tough', {
+      hp: 14 * level,
+    });
+    push(level, 'Sharp', {
+      atk: 2 + level * 10,
+    });
+    push(level, 'Fast', {
+      hp: 8 * level,
+      spd: 2,
+    });
+  }
 }
 
 export function randomMonster(level: number): number {
@@ -50,4 +70,25 @@ export function randomMonster(level: number): number {
     }
   }
   return opts[randInt(opts.length)];
+}
+
+export function monsterById(monid: string): MonsterDef {
+  for (let ii = 0; ii < MONSTERS.length; ++ii) {
+    let mondef = MONSTERS[ii];
+    if (mondef.id === monid) {
+      return mondef;
+    }
+  }
+  assert(false);
+}
+
+export function getEncounter(name: string): number[] {
+  // default
+  let count = 2 + randInt(3);
+  let level = Number(crawlerGameState().level?.props?.level || '1');
+  let ret = [];
+  for (let ii = 0; ii < count; ++ii) {
+    ret.push(randomMonster(level));
+  }
+  return ret;
 }

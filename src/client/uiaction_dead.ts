@@ -39,23 +39,25 @@ class DeadAction extends UIAction {
     let z = Z.MODAL + 20;
 
     uiGetFont().drawSizedAligned(style_white_shadow,
-      x + floor(w/2), y + floor(h/2) - 16, z,
-      uiTextHeight(), ALIGN.HCENTER|ALIGN.VBOTTOM,
-      0, 0, 'You have died.');
+      x + 40, y + floor(h/2) - 16, z,
+      uiTextHeight(), ALIGN.HCENTER|ALIGN.VBOTTOM|ALIGN.HWRAP,
+      w - 40*2, 0, 'Your party has been defeated.');
 
+    let button_w = uiButtonWidth() * 2;
     if (buttonText({
-      x: x + floor(w/2 - uiButtonWidth()/2), y: y + floor(h/2), z,
-      text: 'Respawn',
+      x: x + floor(w - button_w)/2, y: y + floor(h/2), z,
+      w: button_w,
+      text: 'Awake in town',
       auto_focus: true,
     })) {
       let { party } = myEnt().data;
       for (let ii = 0; ii < party.length; ++ii) {
         let char = party[ii];
-        if (char) {
-          char.hp = char.hp_max;
+        if (char && char.char_type === 'hero') {
+          char.hp = 1;
         }
       }
-      crawlerController().goToFloor(0, 'stairs_in', 'respawn');
+      crawlerController().goToFloor(10, 'stairs_in', 'respawn');
       uiActionClear();
     }
 

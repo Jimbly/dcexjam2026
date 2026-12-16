@@ -306,8 +306,9 @@ export function crawlerMapViewDraw({
       ui.font.drawSizedAligned(style_map_info, x, y + h - (text_height + 2), z + 1, text_height,
         ui.font.ALIGN.HCENTER, w, 0, `${level.seen_cells}/${level.total_cells}`);
     } else if (!level.props.noexplore) {
-      ui.font.drawSizedAligned(style_map_info, x, y + h - (text_height + 2)*2, z + 1, text_height,
-        ui.font.ALIGN.HCENTER, w, 0, `${num_enemies} ${num_enemies === 1 ? 'enemy' : 'enemies'} remaining`);
+      // dcexjam26
+      // ui.font.drawSizedAligned(style_map_info, x, y + h - (text_height + 2)*2, z + 1, text_height,
+      //   ui.font.ALIGN.HCENTER, w, 0, `${num_enemies} ${num_enemies === 1 ? 'enemy' : 'enemies'} remaining`);
       ui.font.drawSizedAligned(style_map_info, x, y + h - (text_height + 2), z + 1, text_height,
         ui.font.ALIGN.HCENTER, w, 0, `${percLabel(level.seen_cells, level.total_cells)} explored`);
     }

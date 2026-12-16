@@ -36,7 +36,7 @@ import {
   entityManager,
 } from './entity_game_client';
 import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals';
-import { addItem, applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_POTS, xpToLevel } from './mechanics';
+import { addItem, applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_POTS, maxElementalAffinity, xpToLevel } from './mechanics';
 import { msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
 import { randInt, takeMonsterEgg } from './play';
@@ -269,7 +269,7 @@ dialogRegister({
                   name: 'training',
                   instant: true,
                   text: `[c=cyansh]${char.name}[/c] gains ${changed.join(', ')}` +
-                    `\n\nNew maximum elemental affinity: [c=cyansh]${char.level * 10}[/c]` +
+                    (char.level <= 3 ? `\n\nNew maximum elemental affinity: [c=cyansh]${maxElementalAffinity(char.level)}[/c]` : '') +
                     `\n\n${new_xp_next ? `XP to next level: [c=cyansh]${char.xp}/${new_xp_next}[/c]` : 'Now at [c=cyansh]MAX LEVEL[/c]!'}`,
                   buttons: [{
                     label: 'OKAY',

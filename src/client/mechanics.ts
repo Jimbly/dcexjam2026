@@ -26,9 +26,74 @@ export const POTION_SIZE: TSMap<number> = {
   skillpot: 10,
 };
 
+// element -> list by level
+export type Milestone = {
+  type: 'skill';
+  id: SkillID;
+} | {
+  type: 'attr';
+  id: 'atk' | 'def' | 'hp' | 'sp';
+} | {
+  type: 'spd';
+};
+export const MILESTONES: Milestone[][] = [
+  // FIR
+  [
+    { type: 'skill', id: 'hasteone' }, // L3
+    { type: 'skill', id: 'firaga' }, // L6
+    { type: 'attr', id: 'def' }, // L9
+    { type: 'skill', id: 'magicmissile' }, // L12
+    { type: 'skill', id: 'mkfire' }, // L15
+    { type: 'skill', id: 'fire1' }, // L18
+    { type: 'attr', id: 'def' }, // L21
+    { type: 'skill', id: 'fire2' }, // L24
+    { type: 'attr', id: 'atk' }, // L27
+    { type: 'skill', id: 'meteor' }, // L30
+  ],
+  // ICE
+  [
+    { type: 'skill', id: 'ice' }, // L3
+    { type: 'skill', id: 'slowall' }, // L6
+    { type: 'attr', id: 'atk' }, // L9
+    { type: 'skill', id: 'iceaga1' }, // L12
+    { type: 'skill', id: 'buffdefall' }, // L15
+    { type: 'skill', id: 'mkice' }, // L18
+    { type: 'skill', id: 'buffdefone' }, // L21
+    { type: 'skill', id: 'iceaga2' }, // L24
+    { type: 'attr', id: 'def' }, // L27
+    { type: 'skill', id: 'slowone' }, // L30
+  ],
+  // LIT
+  [
+    { type: 'skill', id: 'cureone' }, // L3
+    { type: 'spd' }, // L6
+    { type: 'skill', id: 'debuffdefall' }, // L9
+    { type: 'skill', id: 'holy' }, // L12
+    { type: 'skill', id: 'hasteall' }, // L15
+    { type: 'skill', id: 'cureall' }, // L18
+    { type: 'spd' }, // L21
+    { type: 'skill', id: 'holaga' }, // L24
+    { type: 'skill', id: 'mklight' }, // L27
+    { type: 'spd' }, // L30
+  ],
+  // DRK
+  [
+    { type: 'attr', id: 'hp' }, // L3
+    { type: 'skill', id: 'blight' }, // L6
+    { type: 'skill', id: 'buffatkall' }, // L9
+    { type: 'attr', id: 'sp' }, // L12
+    { type: 'skill', id: 'debuffatkone' }, // L15
+    { type: 'skill', id: 'mkdark' }, // L18
+    { type: 'skill', id: 'buffatkone' }, // L21
+    { type: 'attr', id: 'sp' }, // L24
+    { type: 'attr', id: 'def' }, // L27
+    { type: 'skill', id: 'blightaga' }, // L30
+  ],
+];
+
 import assert from 'assert';
 import { Optional, TSMap } from 'glov/common/types';
-import { lerp } from 'glov/common/util';
+import { capitalize, lerp } from 'glov/common/util';
 import { unreachable } from 'glov/common/verify';
 import { myEnt } from './client_entities';
 import { BaseBattleStats, CombatMechanicsState, EntCombatStats } from './combat';
@@ -53,6 +118,17 @@ export type Skill = {
   desc: string;
 };
 
+function placeholder(id: string): Optional<Skill, 'id'> {
+  return {
+    name: capitalize(id),
+    time: 6,
+    sp: 1,
+    targets: 'enemies',
+    effect: 'damage',
+    value: 1,
+    desc: 'NOT YET IMPLEMENTED',
+  };
+}
 const SKILLSpre = {
   basic: {
     name: 'Basic Attack',
@@ -91,6 +167,33 @@ const SKILLSpre = {
     value: 6,
     desc: 'Speed up one ally\'s next action by 6[img=clock-cyan].',
   },
+
+  firaga: placeholder('firaga'),
+  magicmissile: placeholder('magicmissile'),
+  fire1: placeholder('fire1'),
+  fire2: placeholder('fire2'),
+  meteor: placeholder('meteor'),
+  ice: placeholder('ice'),
+  slowall: placeholder('slowall'),
+  iceaga1: placeholder('iceaga1'),
+  buffdefall: placeholder('buffdefall'),
+  buffdefone: placeholder('buffdefone'),
+  iceaga2: placeholder('iceaga2'),
+  slowone: placeholder('slowone'),
+  cureone: placeholder('cureone'),
+  debuffdefall: placeholder('debuffdefall'),
+  holy: placeholder('holy'),
+  cureall: placeholder('cureall'),
+  holaga: placeholder('holaga'),
+  blight: placeholder('blight'),
+  buffatkall: placeholder('buffatkall'),
+  debuffatkone: placeholder('debuffatkone'),
+  buffatkone: placeholder('buffatkone'),
+  blightaga: placeholder('blightaga'),
+  mkfire: placeholder('mkfire'),
+  mkice: placeholder('mkice'),
+  mklight: placeholder('mklight'),
+  mkdark: placeholder('mkdark'),
 } satisfies TSMap<Optional<Skill, 'id'>>;
 export type SkillID = keyof typeof SKILLSpre;
 const SKILLS = SKILLSpre as Record<SkillID, Skill>;
@@ -105,8 +208,34 @@ export function skillGetBasic(char: EntCombatStats): Skill {
   return SKILLS.basic;
 }
 
-export function skillsGet(char: EntCombatStats): Skill[] {
-  return [SKILLS.quickhit, SKILLS.hasteall, SKILLS.hasteone];
+export function skillsGet(char: CharData): Skill[] {
+  let ret: Skill[] = [];
+  for (let elem = 0; elem < 4; ++elem) {
+    let v = char.elems[elem];
+    let milestone_list = MILESTONES[elem];
+    for (let ii = 0; ii < floor(v / 3); ++ii) {
+      let bonus = milestone_list[ii];
+      if (bonus.type === 'skill') {
+        ret.push(SKILLS[bonus.id]);
+      }
+    }
+  }
+  return ret;
+}
+
+const MILESTONE_ATTR_BONUS = 2;
+
+export function milestoneOneline(ms: Milestone): string {
+  if (ms.type === 'skill') {
+    return `SKILL: [c=cyansh]${SKILLS[ms.id].name}[/c]`;
+  } else if (ms.type === 'attr') {
+    return `[c=cyansh]+${MILESTONE_ATTR_BONUS} ${ms.id.toUpperCase()}[/c]`;
+  } else if (ms.type === 'spd') {
+    return '-1[img=clock-cyan] for basic attack';
+  } else {
+    unreachable(ms);
+    return 'unknown';
+  }
 }
 
 // return 0...1 weighted around 0.5
@@ -260,7 +389,7 @@ export function battleStatsFromCharacter(char: CharData): BaseBattleStats {
       elem = ii;
     }
   }
-  return {
+  let ret = {
     name: char.name,
     level: char.level,
     hp: 20 + char.level * 20 + char.elems[ELEMENT.LIGHT],
@@ -270,6 +399,21 @@ export function battleStatsFromCharacter(char: CharData): BaseBattleStats {
     spd: 0,
     elem,
   };
+
+  for (let elem_idx = 0; elem_idx < 4; ++elem_idx) {
+    let v = char.elems[elem_idx];
+    let milestone_list = MILESTONES[elem_idx];
+    for (let ii = 0; ii < floor(v / 3); ++ii) {
+      let bonus = milestone_list[ii];
+      if (bonus.type === 'attr') {
+        ret[bonus.id] += MILESTONE_ATTR_BONUS;
+      } else if (bonus.type === 'spd') {
+        ret.spd++;
+      }
+    }
+  }
+
+  return ret;
 }
 
 export function applyCharStats(char: CharData): void {
@@ -309,6 +453,10 @@ export function readyToLevel(char: CharData): boolean {
     return false;
   }
   return char.xp >= needed_xp;
+}
+
+export function maxElementalAffinity(level: number): number {
+  return min(level * 10, 30);
 }
 
 export function addItem(id: string, count: number): void {

@@ -43,7 +43,7 @@ import {
 } from './mechanics';
 import { msgClear, msgPush as msgPushOrig, msgRender } from './message_log';
 const msgPush = msgPushOrig.bind(null, 'combat');
-import { MONSTERS, randomMonster } from './monsters';
+import { getEncounter, MONSTERS } from './monsters';
 import { palette, palette_font } from './palette';
 import {
   awardLoot,
@@ -125,6 +125,7 @@ type CombatState = CombatMechanicsState & {
   floaters: CombatFloater[];
   skill_preview: null | Skill;
   skill_preview_target: number;
+  very_first_tick: boolean;
 };
 
 let anim: AnimationSequencer | null;
@@ -941,6 +942,9 @@ function playerChoice(): void {
   let w = game_width - 4 - x;
   let char = chars[active_player];
   assert(char);
+  let { party } = myEnt().data;
+  let party_char = party[active_player];
+  assert(party_char);
 
   if (char.running) {
     msgPush(`${char.name} escaped.`);
@@ -990,7 +994,7 @@ function playerChoice(): void {
     }
   } else if (choosing_skill) {
     combat_state.skill_preview = null;
-    let skills = skillsGet(char);
+    let skills = skillsGet(party_char);
     choiceListInit('skillchoice', x, y, Z.UI, w, skills.length + 1, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
     if (choiceListChoice('[c=hotkey]Esc[/c]) BACK', KEYS.ESC)) {
@@ -1039,7 +1043,7 @@ function playerChoice(): void {
       combat_state.choosing_target_skill = skill_basic;
       combat_state.chose_target = -1;
     }
-    let skills = skillsGet(char);
+    let skills = skillsGet(party_char);
     if (skills.length) {
       if (choiceListChoice('S[c=hotkey]K[/c]ILL...', KEYS.K)) {
         combat_state.choosing_skill = true;
@@ -1145,7 +1149,7 @@ function stateCombat(dt: number): void {
 
   let resolution = orderEnts();
 
-  if (combat_state.counter && !resolution) {
+  if (combat_state.counter && !resolution && !combat_state.very_first_tick) {
     combat_state.counter -= dt;
     if (combat_state.counter <= 0) {
       combat_state.counter = max(1, combat_state.counter + COMBAT_TICK_TIME);
@@ -1175,6 +1179,7 @@ function stateCombat(dt: number): void {
       }
     }
   }
+  combat_state.very_first_tick = false;
 
   if (keyDownEdge(KEYS.G)) {
     repaletteToggle();
@@ -1223,12 +1228,13 @@ export function combatStart(foe: string): void {
   let { party } = data;
 
   data.danger = 0;
+  let monidxes = getEncounter(foe);
 
   let enemies: EntCombatStats[] = [];
   let chars: (EntCombatStats | null)[] = [];
   let tiebreaks: number[] = [];
-  for (let ii = 0; ii < 3; ++ii) {
-    let mon_def = MONSTERS[randomMonster(1)];
+  for (let ii = 0; ii < monidxes.length; ++ii) {
+    let mon_def = MONSTERS[monidxes[ii]];
     enemies.push({
       ...mon_def,
       hp_max: mon_def.hp,
@@ -1292,6 +1298,7 @@ export function combatStart(foe: string): void {
     floaters: [],
     skill_preview: null,
     skill_preview_target: -1,
+    very_first_tick: true,
   };
   anim = null;
   setState(stateCombat);

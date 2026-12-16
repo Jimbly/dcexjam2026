@@ -194,10 +194,12 @@ import {
   battleStatsFromCharacter,
   ELEMENT_NAMES,
   MAX_LEVEL,
+  maxElementalAffinity,
   POTION_SIZE,
   xpToLevel,
 } from './mechanics';
 import { msgClear, msgPush, msgRender } from './message_log';
+import { monsterById } from './monsters';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -1112,8 +1114,9 @@ function elemsForLoot(loot: LootInfo): JSVec4 {
 
 export function takeMonsterEgg(char_idx: number, loot: LootInfo): void {
   let { party } = myEnt().data;
+  let mondef = monsterById(loot.monid);
   let char: CharData = {
-    name: 'Eggnew',
+    name: mondef.name,
     char_type: loot.monid,
     hp: 0,
     hp_max: 0,
@@ -1177,7 +1180,7 @@ export function awardLoot(loot: LootInfo): void {
     }
 
     let delta_elems = [0, 0, 0, 0];
-    let room_to_grow = loot.level * 10 - char.elems[loot.elem];
+    let room_to_grow = maxElementalAffinity(loot.level) - char.elems[loot.elem];
     let elems_order = [];
     if (room_to_grow > 0) {
       room_to_grow = min(room_to_grow, 3);
@@ -1229,7 +1232,7 @@ export function awardLoot(loot: LootInfo): void {
       check_xp = xpToLevel(MAX_LEVEL)!;
     }
     let can_get_xp = char.xp < check_xp;
-    let can_get_elem = char.elems[loot.elem] < loot.level * 10;
+    let can_get_elem = char.elems[loot.elem] < maxElementalAffinity(loot.level);
     let dlg = {
       instant: true,
       buttons: [{
@@ -1254,7 +1257,7 @@ export function awardLoot(loot: LootInfo): void {
         text: `${char.name}'s XP ([c=cyansh]${char.xp}[/c])` +
           ` is already at or above the max for Level ${loot.level} ([c=cyansh]${check_xp}[/c]).` +
           `${char.name}'s ${ELEMENT_NAMES[loot.elem]} (${char.elems[loot.elem]})` +
-          ` is already at or above the max for Level ${loot.level} (${loot.level * 10}).` +
+          ` is already at or above the max for Level ${loot.level} (${maxElementalAffinity(loot.level)}).` +
           '\n\n' +
           '\nEating this will do nothing.',
         buttons: [{
@@ -1269,7 +1272,7 @@ export function awardLoot(loot: LootInfo): void {
       dialogPush({
         ...dlg,
         text: `${char.name}'s ${ELEMENT_NAMES[loot.elem]} (${char.elems[loot.elem]})` +
-          ` is already at or above the max for Level ${loot.level} (${loot.level * 10}).` +
+          ` is already at or above the max for Level ${loot.level} (${maxElementalAffinity(loot.level)}).` +
           '\nEating this will still provide [c=cyansh]XP[/c].\n\nEat anyway?',
       });
     } else if (!can_get_xp) {
@@ -1591,7 +1594,7 @@ function playCrawl(): void {
     no_visible_ui: frame_map_view || build_mode || !DO_MOVEMENT_BUTTONS,
     button_w: MOVE_BUTTON_W,
     button_sprites: useNoText() ? button_sprites_notext : button_sprites,
-    disable_move: overlay_menu_up,
+    disable_move: overlay_menu_up || frame_map_view,
     disable_player_impulse: Boolean(locked_dialog),
     show_buttons: !locked_dialog,
     do_debug_move: engine.defines.LEVEL_GEN || build_mode,
@@ -2269,27 +2272,27 @@ export function playStartup(): void {
       sp_max: 10,
       xp: 0,
       level: 1,
-      elems: [1, 0, 0, 0],
-    }, {
-      name: 'Eggwene',
-      char_type: 'healer',
-      hp: 10,
-      hp_max: 10,
-      sp: 10,
-      sp_max: 10,
-      xp: 0,
-      level: 1,
-      elems: [0, 1, 0, 0],
-    }, {
-      name: 'Eggmond',
-      char_type: 'tank',
-      hp: 10,
-      hp_max: 10,
-      sp: 10,
-      sp_max: 10,
-      xp: 0,
-      level: 1,
-      elems: [0, 0, 1, 0],
+      elems: [1, 2, 1, 1],
+    // }, {
+    //   name: 'Eggwene',
+    //   char_type: 'healer',
+    //   hp: 10,
+    //   hp_max: 10,
+    //   sp: 10,
+    //   sp_max: 10,
+    //   xp: 0,
+    //   level: 1,
+    //   elems: [0, 1, 0, 0],
+    // }, {
+    //   name: 'Eggmond',
+    //   char_type: 'tank',
+    //   hp: 10,
+    //   hp_max: 10,
+    //   sp: 10,
+    //   sp_max: 10,
+    //   xp: 0,
+    //   level: 1,
+    //   elems: [0, 0, 1, 0],
     }, null],
   };
   crawlerPlayStartup({

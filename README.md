@@ -23,20 +23,12 @@ Cur plan:
   turn order bar goes across the whole screen
   can add an "order" option to hudmenu now that there's more room
 
-Stats
-Elemental milestone bonuses
-  FIR +1 SP/level
-  ICE +1 DEF/level
-  LIT +1 HP/level
-    L7: basic attack spd + 1
-  DRK +1 ATK/level
-
-
 NEXT
+* set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
+* on eating egg: display list of newly unlocked milestones
 * events for dungeon building:
   * dialog with portrait
     * -> leading to encounter
-* set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
 * events for dungeon building:
   * add key to inventory
   * consume key to open door
@@ -46,7 +38,6 @@ TODO
 * give and spend gold on potions? training? inn?
 * reduce danger growth rate dramatically after 10 battles
 * only 3 characters participate in combat?
-* show milestones for elemental bonuses somewhere?
 * elemsForLoot should look at monster def's atk/def and choose element values based on that?
 
 STRETCH
