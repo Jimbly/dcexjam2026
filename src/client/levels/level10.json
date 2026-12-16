@@ -1368,7 +1368,7 @@
       "id": "open",
       "walls": [
         "open",
-        "door",
+        "town_door-hatchery",
         "open",
         "open"
       ]
@@ -1514,7 +1514,7 @@
         "open",
         "open",
         "open",
-        "door"
+        "town_door-hatchery"
       ],
       "events": [
         {

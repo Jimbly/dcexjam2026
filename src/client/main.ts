@@ -336,7 +336,7 @@ export function main(): void {
   chat_ui = chatUICreate({
     max_len: 1000,
     w: 256,
-    h: 180,
+    h: 38, // 180
     outline_width: 3,
     fade_start_time: [10000, 5000],
     fade_time: [1000, 1000],
