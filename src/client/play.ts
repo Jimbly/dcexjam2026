@@ -1349,6 +1349,15 @@ function playCrawl(): void {
     }
   }
   if (awarding_loot) {
+    {
+      let w = 112;
+      let h = 64;
+      autoAtlas('ui', `egg-${awarding_loot.elem}`).draw({
+        x: VIEWPORT_X0 + (render_width - w) /2,
+        y: VIEWPORT_Y0 + render_height - h - 4,
+        w, h,
+      });
+    }
     markdownAuto({
       ...MESSAGE_LOG_RECT,
       font_style: style_white_shadow,

@@ -33,6 +33,7 @@ Elemental milestone bonuses
 
 NEXT
 * egg rewards
+  * eating prompt
   * add to party
     * list as "UNHATCHED L1 FIRE", no stats
     * allow choosing an existing egg to feed it? or replace it?
@@ -44,6 +45,7 @@ NEXT
 * items and item shop
 
 TODO
+* reduce danger growth rate dramatically after 10 battles
 * summary when leaving combat: "You successfully escape / You win; Foo has died; ready to level?"
 * only 3 characters participate in combat?
 * show milestones for elemental bonuses somewhere?
