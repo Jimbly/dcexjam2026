@@ -71,7 +71,7 @@ import {
 } from './styles';
 import { deadOpen } from './uiaction_dead';
 
-const { floor, max } = Math;
+const { floor, max, min, round } = Math;
 
 export type BaseBattleStats = {
   name: string;
@@ -279,14 +279,14 @@ function drawPartyList(): void {
   if (choosing_target_team !== 'chars') {
     choosing_target = false;
   }
-  let x0 = 164;
-  let y = 3;
+  let x0 = 162;
+  let y = 29;
   let cw = [
     12, 1,
     76, 2,
     20, 5,
     15, 2,
-    20, 1
+    21, 1
   ];
   let cx = [x0];
   for (let ii = 1; ii < cw.length; ++ii) {
@@ -332,7 +332,7 @@ function drawPartyList(): void {
   }
   if (choosing_target) {
     assert(max_char_idx !== -1);
-    choiceListInit('choosetargetchars', x0 - 1, y, Z.UI, x1 - x0 - 1, max_char_idx + 1, 12, 11, 14, COLOR_WHITE,
+    choiceListInit('choosetargetchars', x0 - 1, y, Z.UI, x1 - x0 + 1, max_char_idx + 1, 12, 11, 14, COLOR_WHITE,
       style_cyan_on_black, style_white);
   }
   for (let ii = 0; ii < party.length; ++ii) {
@@ -385,9 +385,9 @@ function drawPartyList(): void {
       }
       if (!choosing_target) {
         if (active) {
-          drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_WHITE]);
+          drawRect(x0-2, y - 1, x1+1, y + 10, Z.UI - 1, palette[COLOR_WHITE]);
         } else if (defending) {
-          drawRect(x0-1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
+          drawRect(x0-2, y - 1, x1+1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
         }
       }
       if (ran) {
@@ -463,12 +463,12 @@ function drawEnemyList(): void {
     choosing_target = false;
   }
   let x0 = 5;
-  let y = 33;
+  let y = 30;
 
   let cw = [
     12, 1,
-    103, 2,
-    16, 2,
+    76, 2,
+    41, 2,
     20,
   ];
   let cx = [x0];
@@ -491,14 +491,14 @@ function drawEnemyList(): void {
   });
   y += 12;
   if (choosing_target) {
-    choiceListInit('choosetarget', x0 - 1, y, Z.UI, x1 - x0 - 1, living_enemies, 12, 11, 14, COLOR_MAGENTA,
+    choiceListInit('choosetarget', x0 - 1, y, Z.UI, x1 - x0, living_enemies, 12, 11, 14, COLOR_MAGENTA,
       style_cyan_on_black, style_white_shadow);
   }
   for (let ii = 0; ii < enemies.length; ++ii) {
     let enemy = enemies[ii];
     let { name, hp, hp_max, attacking, defending, elem } = enemy;
     if (attacking || defending) {
-      drawRect(x0 - 1, y - 1, x1, y + 10, Z.UI - 1, palette[COLOR_MAGENTA]);
+      drawRect(x0 - 1, y - 1, x1, y + 11, Z.UI - 1, palette[COLOR_MAGENTA]);
     }
     if (hp) {
       autoAtlas('ui', 'token-enemy').draw({
@@ -611,13 +611,13 @@ type TickType = keyof typeof TICK_W;
 function drawTurnOrder(): void {
   let { t, active_player, shift_px, time_estimate, skill_preview, skill_preview_target } = combat_state;
   markdownAuto({
-    x: 6,
-    y: 6,
+    x: game_width - 60,
+    y: 4,
     text: '[img=clock-cyan]\x02Order',
     font_style: style_cyan,
   });
   let x = 7 + shift_px;
-  let y = 16;
+  let y = 14;
 
   let eff_order = order.slice(0);
 
@@ -672,7 +672,7 @@ function drawTurnOrder(): void {
     eff_order[idx] = last;
   }
 
-  spriteClipPush(Z.UI, 7, y, 152, 14);
+  spriteClipPush(Z.UI, 4, y, game_width - 8, 14);
 
   function tick(name: TickType): void {
     let w = TICK_W[name];
@@ -951,7 +951,7 @@ function resolveCombat(): void {
 
 function playerChoice(): void {
   let { active_player, chars, choosing_target, chose_target, choosing_skill, choosing_target_skill } = combat_state;
-  let x = 165;
+  let x = 162;
   let y = 92;
   let w = game_width - 4 - x;
   let char = chars[active_player];
@@ -1009,8 +1009,23 @@ function playerChoice(): void {
   } else if (choosing_skill) {
     combat_state.skill_preview = null;
     let skills = skillsGet(party_char);
+    spriteClipPush(Z.UI, x - 2, y - 3, w + 4, 11 * 4 + 5);
     choiceListInit('skillchoice', x, y, Z.UI, w, skills.length + 1, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
+    let can_scroll_up = false;
+    let can_scroll_down = false;
+    if (skills.length + 1 > 4) {
+      // need to scroll
+      let desired_scroll = 0;
+      if (choice_list.idx > 1) {
+        can_scroll_up = true;
+        desired_scroll = 11 * min(choice_list.idx - 1.5, skills.length - 3);
+      }
+      if (choice_list.idx < skills.length - 1) {
+        can_scroll_down = true;
+      }
+      choice_list.y -= round(blend('choicescroll', desired_scroll));
+    }
     if (choiceListChoice('[c=hotkey]Esc[/c]) BACK', KEYS.ESC)) {
       combat_state.choosing_skill = false;
     }
@@ -1044,6 +1059,23 @@ function playerChoice(): void {
           combat_state.skill_preview_target = -1;
         }
       }
+    }
+    spriteClipPop();
+    if (can_scroll_up) {
+      autoAtlas('ui', 'scroll-up').draw({
+        x: x + floor((w - 9) / 2),
+        y: y - 3,
+        z: Z.UI + 3,
+        w: 9, h: 4,
+      });
+    }
+    if (can_scroll_down) {
+      autoAtlas('ui', 'scroll-down').draw({
+        x: x + floor((w - 9) / 2),
+        y: y + 11 * 4 - 2,
+        z: Z.UI + 3,
+        w: 9, h: 4,
+      });
     }
   } else {
     choiceListInit('playerchoice', x, y, Z.UI, w, 3, 11, 12, 1, COLOR_WHITE,
@@ -1200,7 +1232,7 @@ function stateCombat(dt: number): void {
   }
 
   autoAtlas('ui', 'combatframe').draw({
-    x: 0, y: 0, w: 320, h: 200,
+    x: 0, y: 0, z: 1, w: 320, h: 200,
   });
 
   if (combat_state.active_player !== -1 && !anim && !resolution) {

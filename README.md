@@ -17,13 +17,7 @@ Zones
     shortcuts unlocked from other side to quickly get down levels
     fixed number of random encounters per floor, need to click to get more
 
-Cur plan:
-  3 active party members, 1 backup slot
-  1-3 enemies at a time - room to show all stats
-  turn order bar goes across the whole screen
-
 NEXT
-* scrolling skill list
 * final skills
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
   * balance:
@@ -46,6 +40,11 @@ TODO
 * only 3 characters participate in combat?
 * elemsForLoot should look at monster def's atk/def and choose element values based on that?
 * cat
+
+MAYBE
+* make 4th slot a backup, can hide on combat screen, get 1 more row of Skill selection
+* show full enemy stats
+
 
 STRETCH
 * floppy read sounds
