@@ -27,7 +27,7 @@ Zones
       most of floor behind door B1, find Key C1
       door B2 blocks stairs down
     2: all L4
-    3: all L5
+    3: all L4
       final reward
   Zone C - 31+
     1: 2/3 L2
@@ -46,6 +46,7 @@ NEXT
   * chest -> potion to inventory
   * dialog with portrait
     * -> leading to encounter
+* "Acquired cave key" should go into message log
 
 TODO
 * show max HP when targeting for a cure spell (also atk/def/etc for buffs?)

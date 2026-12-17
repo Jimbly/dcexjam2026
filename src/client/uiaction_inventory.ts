@@ -1,5 +1,9 @@
 export const USERKEYS = {
-  keya1: 'Dungeon 1 Floor 1 Key',
+  keya1: 'Cave Key',
+  keyb1: 'Ruins Key 1',
+  keyb2: 'Ruins Key 2',
+  keyc1: 'Old Church Key 1',
+  keyc2: 'Old Church Key 2',
 };
 const ITEM_NAMES_WITH_HOTKEY: TSMap<string> = {
   healpot: 'Potions of [c=hotkey]H[/c]ealing',

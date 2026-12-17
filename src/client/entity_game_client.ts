@@ -88,6 +88,7 @@ export type EntityDataClient = {
   pos: JSVec3;
   floor: number;
   stats: StatsData;
+  town_pos: JSVec3;
 
   // Player:
   events_done?: Partial<Record<string, boolean>>;

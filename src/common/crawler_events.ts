@@ -135,7 +135,7 @@ crawlerScriptRegisterEvent({
   },
 });
 
-function parseRot(s: string): DirType | null | undefined {
+export function parseRot(s: string): DirType | null | undefined {
   if (!s) {
     return undefined;
   }

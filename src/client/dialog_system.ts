@@ -90,7 +90,9 @@ export type DialogParam = {
 
 let active_dialog: DialogParam | null = null;
 class DialogState {
-  pos = crawlerMyEnt().getData<JSVec3>('pos')!.slice(0) as JSVec3;
+  // this line was here, maybe fixes in online play? the line below works for offline
+  // pos = crawlerMyEnt().getData<JSVec3>('pos')!.slice(0) as JSVec3;
+  pos = crawlerScriptAPI().pos.slice(0) as JSVec3;
   floor_id = crawlerMyEnt().getData<number>('floor');
   fade_time = 0;
   counter = 0;

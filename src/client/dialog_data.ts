@@ -1,6 +1,6 @@
 /* eslint prefer-template:off, @stylistic/max-len:off, @typescript-eslint/no-unused-vars:off */
 import assert from 'assert';
-import { CrawlerCell } from 'common/crawler_state';
+import { CrawlerCell, JSVec2 } from 'common/crawler_state';
 import { autoAtlas } from 'glov/client/autoatlas';
 import { cmd_parse } from 'glov/client/cmds';
 import { ALIGN } from 'glov/client/font';
@@ -12,7 +12,8 @@ import {
   uiTextHeight,
 } from 'glov/client/ui';
 import { TSMap, WithRequired } from 'glov/common/types';
-import { dialogIconsRegister } from '../common/crawler_events';
+import { isInteger } from 'glov/common/util';
+import { dialogIconsRegister, parseRot } from '../common/crawler_events';
 import {
   CrawlerScriptAPI,
   CrawlerScriptEventMapIcon,
@@ -258,6 +259,37 @@ crawlerScriptRegisterEvent({
     }
   },
 });
+
+crawlerScriptRegisterEvent({
+  key: 'enter_dungeon', // floornum
+  when: CrawlerScriptWhen.POST,
+  map_icon: CrawlerScriptEventMapIcons.NONE,
+  func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
+    let params = param.split(' ');
+    let floor_target = Number(params[0]);
+    if (!floor_target || !isInteger(floor_target)) {
+      api.status('enter_dungeon', '"enter_dungeon" event requires a parameter in the form: FLOOR');
+      return;
+    }
+    let pos = crawlerScriptAPI().pos;
+    myEnt().data.town_pos = [pos[0], pos[1], api.getFloor()];
+    api.floorDelta(floor_target - api.getFloor(), 'stairs_in', false);
+  },
+});
+
+crawlerScriptRegisterEvent({
+  key: 'return',
+  when: CrawlerScriptWhen.POST,
+  map_icon: CrawlerScriptEventMapIcons.NONE,
+  func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
+    let params = param.split(' ');
+    let rot = parseRot(params[0]);
+    let town_pos = myEnt().data.town_pos;
+    let floor_target = town_pos[2];
+    api.floorAbsolute(floor_target, town_pos[0], town_pos[1], rot ?? undefined);
+  },
+});
+
 
 dialogRegister({
   danger: function () {

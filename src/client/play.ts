@@ -2269,6 +2269,7 @@ export function playStartup(): void {
   let new_player_data: EntityDataClient = {
     type: 'player',
     pos: [0, 0, 0],
+    town_pos: [0,0,10],
     floor: 10,
     danger: 0,
     items: [{

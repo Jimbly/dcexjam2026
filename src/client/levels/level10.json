@@ -6,7 +6,7 @@
       1
     ],
     "stairs_out": [
-      5,
+      7,
       7,
       1
     ]
@@ -936,7 +936,7 @@
       "id": "solid",
       "walls": [
         "open",
-        "open",
+        "solid",
         "open",
         "open"
       ]
@@ -945,7 +945,7 @@
       "id": "solid",
       "walls": [
         "open",
-        "open",
+        "solid",
         "open",
         "open"
       ]
@@ -1080,8 +1080,44 @@
       },
       "events": [
         {
-          "id": "floor_delta",
-          "param": "1"
+          "id": "enter_dungeon",
+          "param": "11"
+        }
+      ]
+    },
+    {
+      "id": "stairs_out",
+      "walls": [
+        "solid",
+        "door",
+        "solid",
+        "solid"
+      ],
+      "props": {
+        "noai": "1"
+      },
+      "events": [
+        {
+          "id": "enter_dungeon",
+          "param": "21"
+        }
+      ]
+    },
+    {
+      "id": "stairs_out",
+      "walls": [
+        "solid",
+        "door",
+        "solid",
+        "solid"
+      ],
+      "props": {
+        "noai": "1"
+      },
+      "events": [
+        {
+          "id": "enter_dungeon",
+          "param": "31"
         }
       ]
     },
@@ -1091,24 +1127,6 @@
         "open",
         "solid",
         "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
         "open"
       ]
     },
@@ -1227,6 +1245,12 @@
         "open",
         "open",
         "stairs_out"
+      ],
+      "events": [
+        {
+          "id": "sign",
+          "param": "Cave"
+        }
       ]
     },
     {
@@ -1235,7 +1259,13 @@
         "open",
         "open",
         "open",
-        "solid"
+        "stairs_out"
+      ],
+      "events": [
+        {
+          "id": "sign",
+          "param": "Ruins"
+        }
       ]
     },
     {
@@ -1244,7 +1274,13 @@
         "open",
         "open",
         "open",
-        "solid"
+        "stairs_out"
+      ],
+      "events": [
+        {
+          "id": "sign",
+          "param": "Old Church"
+        }
       ]
     },
     {
