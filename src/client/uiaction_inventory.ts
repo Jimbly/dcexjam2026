@@ -1,4 +1,4 @@
-const USERKEYS = {
+export const USERKEYS = {
   keya1: 'Dungeon 1 Floor 1 Key',
 };
 const ITEM_NAMES_WITH_HOTKEY: TSMap<string> = {

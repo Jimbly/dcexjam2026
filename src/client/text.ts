@@ -5,4 +5,8 @@ export const TEXT = {
   MOVE_HIT_DOOR: 'The door is jammed.',
   MOVE_HIT_SECRETDOOR: 'The secret door is jammed.',
   MOVE_HIT_MONSTER: 'The monster stubbornly refuses to let you pass.',
+  KEY_ACQUIRED: 'Acquired {PARAM1}',
+  KEY_CLEARED: 'Used {PARAM1}',
+  // KEY_ACQUIRED: 'Acquired key "{PARAM1}"',
+  // KEY_CLEARED: 'Cleared key "{PARAM1}"',
 };

@@ -64,7 +64,7 @@ crawlerScriptRegisterEvent({
     } else {
       if (!api.keyGet(param)) {
         api.keySet(param);
-        api.status('key_pickup', `Acquired key "${param}"`);
+        api.status('key_pickup', `KEY_ACQUIRED|${param}`);
       }
     }
   },
@@ -82,7 +82,7 @@ crawlerScriptRegisterEvent({
     } else {
       if (api.keyGet(param)) {
         api.keyClear(param);
-        api.status('key_pickup', `Cleared key "${param}"`);
+        api.status('key_pickup', `KEY_CLEARED|${param}`);
       }
     }
   },
@@ -100,10 +100,10 @@ crawlerScriptRegisterEvent({
     } else {
       if (api.keyGet(param)) {
         api.keyClear(param);
-        api.status('key_pickup', `Cleared key "${param}"`);
+        api.status('key_pickup', `KEY_CLEARED|${param}`);
       } else {
         api.keySet(param);
-        api.status('key_pickup', `Acquired key "${param}"`);
+        api.status('key_pickup', `KEY_ACQUIRED|${param}`);
       }
     }
   },

@@ -32,6 +32,7 @@ import {
 import { dialog } from './dialog_system';
 import { statusSet } from './status';
 import { TEXT } from './text';
+import { USERKEYS } from './uiaction_inventory';
 
 export type CrawlerScriptLocalData = {
   keys?: string[];
@@ -88,7 +89,17 @@ class CrawlerScriptAPIClientBase {
     return this.level.getCell(x, y);
   }
   status(key: string, message: string): void {
-    let status = statusSet(key, (TEXT as TSMap<string>)[message] || message);
+    let text = TEXT as TSMap<string>;
+    if (message.indexOf('|') !== -1) {
+      let keys = message.split('|');
+      if (text[keys[0]]) {
+        let param = keys[1];
+        param = (USERKEYS as TSMap<string>)[param] || param;
+        message = text[keys[0]]!.replace('{PARAM1}', param);
+      }
+    }
+    message = text[message] || message;
+    let status = statusSet(key, message);
     if (key === 'move_blocked') {
       status.fade(250);
     }
