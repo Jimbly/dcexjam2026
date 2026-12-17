@@ -120,7 +120,6 @@ type CombatState = CombatMechanicsState & {
   choosing_target_team: Team;
   choosing_target_skill?: Skill;
   chose_target: number;
-  choosing_skill: boolean;
   time_estimate: null | number;
   floaters: CombatFloater[];
   skill_preview: null | Skill;
@@ -849,7 +848,6 @@ function startPlayerAction(target_idx: number, skill: Skill): void {
   let player = chars[active_player];
   assert(player);
 
-  combat_state.choosing_skill = false;
   combat_state.time_estimate = skill.time;
 
   let results = skillApply(combat_state, player, active_player, skill, target_idx);
@@ -950,7 +948,7 @@ function resolveCombat(): void {
 }
 
 function playerChoice(): void {
-  let { active_player, chars, choosing_target, chose_target, choosing_skill, choosing_target_skill } = combat_state;
+  let { active_player, chars, choosing_target, chose_target, choosing_target_skill } = combat_state;
   let x = 162;
   let y = 92;
   let w = game_width - 4 - x;
@@ -1006,33 +1004,60 @@ function playerChoice(): void {
         showSkillSummary(choosing_target_skill);
       }
     }
-  } else if (choosing_skill) {
+  } else {
     combat_state.skill_preview = null;
     let skills = skillsGet(party_char);
     spriteClipPush(Z.UI, x - 2, y - 3, w + 4, 11 * 4 + 5);
-    choiceListInit('skillchoice', x, y, Z.UI, w, skills.length + 1, 11, 12, 1, COLOR_WHITE,
+    let num_items = 2 + max(skills.length, 1);
+    choiceListInit('playerchoice', x, y, Z.UI, w, num_items, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
+
     let can_scroll_up = false;
     let can_scroll_down = false;
-    if (skills.length + 1 > 4) {
+    if (num_items > 4) {
       // need to scroll
       let desired_scroll = 0;
       if (choice_list.idx > 1) {
         can_scroll_up = true;
-        desired_scroll = 11 * min(choice_list.idx - 1.5, skills.length - 3);
+        desired_scroll = 11 * min(choice_list.idx - 1.5, num_items - 4);
       }
       if (choice_list.idx < skills.length - 1) {
         can_scroll_down = true;
       }
       choice_list.y -= round(blend('choicescroll', desired_scroll));
     }
-    if (choiceListChoice('[c=hotkey]Esc[/c]) BACK', KEYS.ESC)) {
-      combat_state.choosing_skill = false;
+
+    let skill_basic = skillGetBasic(char);
+    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${ELEMENT_NAMES[char.elem]})`,
+      KEYS.A, skill_basic.time, `${skill_basic.time}[img=clock-cyan]`)
+    ) {
+      combat_state.choosing_target = true;
+      combat_state.choosing_target_team = 'enemies';
+      combat_state.choosing_target_skill = skill_basic;
+      combat_state.chose_target = -1;
+    }
+
+    const RUN_TIME = 10;
+    if (choiceListChoice('[c=hotkey]R[/c]UN', KEYS.R, RUN_TIME, `${RUN_TIME}[img=clock-cyan]`)) {
+      combat_state.time_estimate = null;
+      char.running = true;
+      finishTurn(RUN_TIME);
+      orderEnts();
+    }
+
+    if (!skills.length) {
+      font.draw({
+        text: 'NO SKILLS',
+        style: style_choice_disabled,
+        x,
+        y: choice_list.y,
+      });
+      choiceListSkip();
     }
     let skill_to_show: Skill | null = null;
     for (let ii = 0; ii < skills.length; ++ii) {
       let skill = skills[ii];
-      let cost = `${skill.sp}SP ${skill.time}[img=clock-cyan]`;
+      let cost = `[c=hotkey]${skill.sp}[/c]SP ${skill.time}[img=clock-cyan]`;
       if (choiceListChoice(`${ii < 9 ? `[c=hotkey]${ii+1}[/c]) ` : ''}` +
         `${skill.name.toUpperCase()}`, KEYS['1'] + ii, skill.time, cost)) {
         if (skill.sp > char.sp) {
@@ -1082,40 +1107,6 @@ function playerChoice(): void {
         w: 9, h: 4,
       });
     }
-  } else {
-    choiceListInit('playerchoice', x, y, Z.UI, w, 3, 11, 12, 1, COLOR_WHITE,
-      style_black_on_cyan, style_buttontext);
-    let skill_basic = skillGetBasic(char);
-    if (choiceListChoice(`[c=hotkey]A[/c]TTACK (${ELEMENT_NAMES[char.elem]})`,
-      KEYS.A, skill_basic.time, `${skill_basic.time}[img=clock-cyan]`)
-    ) {
-      combat_state.choosing_target = true;
-      combat_state.choosing_target_team = 'enemies';
-      combat_state.choosing_target_skill = skill_basic;
-      combat_state.chose_target = -1;
-    }
-    let skills = skillsGet(party_char);
-    if (skills.length) {
-      if (choiceListChoice('S[c=hotkey]K[/c]ILL...', KEYS.K)) {
-        combat_state.choosing_skill = true;
-      }
-    } else {
-      font.draw({
-        text: 'SKILL...',
-        style: style_choice_disabled,
-        x,
-        y: choice_list.y,
-      });
-      choiceListSkip();
-    }
-    const RUN_TIME = 10;
-    if (choiceListChoice('[c=hotkey]R[/c]UN', KEYS.R, RUN_TIME, `${RUN_TIME}[img=clock-cyan]`)) {
-      combat_state.time_estimate = null;
-      char.running = true;
-      finishTurn(RUN_TIME);
-      orderEnts();
-    }
-    // choice('[c=hotkey]O[/c]THER', KEYS.O);
   }
 }
 
@@ -1343,7 +1334,6 @@ export function combatStart(foe: string): void {
     counter: COMBAT_TICK_TIME,
     choosing_target: false,
     choosing_target_team: 'enemies',
-    choosing_skill: false,
     chose_target: -1,
     time_estimate: null,
     floaters: [],
