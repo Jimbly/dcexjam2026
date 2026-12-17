@@ -826,7 +826,7 @@ function startMonsterAttack(idx: number): void {
   });
   anim.add(t, 0, () => {
     enemy.attacking = false;
-    finishTurn(10);
+    finishTurn(6);
   });
 }
 

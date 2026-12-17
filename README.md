@@ -23,8 +23,9 @@ Cur plan:
   turn order bar goes across the whole screen
 
 NEXT
+* scrolling skill list
+* final skills
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
-* on eating egg: display list of newly unlocked milestones
 * eating should restore a little HP too
 * deal with combat floaters overlapping (newest should be highest)
 * different floater for healing

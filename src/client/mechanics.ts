@@ -616,10 +616,10 @@ export function applyCharStats(char: CharData): void {
 
 const XP_TABLE = [
   0,
-  15, // to get to level 2
-  30,
-  45,
-  60,
+  10, // to get to level 2
+  10*2,
+  10*3,
+  10*4,
 ];
 export function xpToLevel(level: number): number | undefined {
   return XP_TABLE[level - 1];

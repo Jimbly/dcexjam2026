@@ -18,6 +18,7 @@ import {
 } from './globals';
 import {
   battleStatsFromCharacter,
+  ELEMENT,
   ELEMENT_NAMES,
   maxElementalAffinity,
   milestoneOneline,
@@ -182,10 +183,22 @@ class ViewCharacterAction extends UIAction {
           `${readyToLevel(char) ? ' (READY!)' : ''}`);
         pair('LEVEL:', char.level);
 
+        function right(text: string): void {
+          markdownAuto({
+            font_style: style_magenta,
+            x, y, z, w: w - 8,
+            align: ALIGN.HRIGHT,
+            text,
+          });
+        }
+        right(`(+1/${ELEMENT_NAMES[ELEMENT.LIGHT]})`);
         pair('Health Points:', `${char.hp}/${char.hp_max}`);
+        right(`(+1/${ELEMENT_NAMES[ELEMENT.FIRE]})`);
         pair('Skill Points:', `${char.sp}/${char.sp_max}`);
-        pair('Attack:', stats.atk);
-        pair('Defense:', stats.def);
+        right(`(+1/${ELEMENT_NAMES[ELEMENT.DARK]})`);
+        pair('Attack:', `${stats.atk}`);
+        right(`(+1/${ELEMENT_NAMES[ELEMENT.ICE]})`);
+        pair('Defense:', `${stats.def}`);
         pair('Speed Bonus:', stats.spd);
         let max_elem = maxElementalAffinity(char.level);
         for (let ii = 0; ii < 4; ++ii) {
