@@ -5,6 +5,8 @@ import { BaseBattleStats } from './combat';
 import { crawlerGameState } from './crawler_play';
 import { randInt } from './play';
 
+const { floor, random } = Math;
+
 export type MonsterDef = BaseBattleStats & {
   id: string;
 };
@@ -84,7 +86,7 @@ export function monsterById(monid: string): MonsterDef {
 
 export function getEncounter(name: string): number[] {
   // default
-  let count = 2 + randInt(3);
+  let count = 2 + floor(random() * random() * 3);
   let level = Number(crawlerGameState().level?.props?.level || '1');
   let ret = [];
   for (let ii = 0; ii < count; ++ii) {

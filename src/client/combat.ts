@@ -623,7 +623,7 @@ function drawTurnOrder(): void {
 
   // adjust predicted order if previewing a haste/slow
   if (skill_preview && skill_preview.effect === 'haste') {
-    assert(skill_preview.value);
+    assert(skill_preview.value_flat);
     let char = combat_state.chars[active_player];
     assert(char);
     let targets = skillGetTargets(combat_state, char, active_player, skill_preview, skill_preview_target);
@@ -632,7 +632,7 @@ function drawTurnOrder(): void {
       for (let jj = 0; jj < eff_order.length; ++jj) {
         let elem = eff_order[jj];
         if (elem[0] === target_info[0] && elem[1] === target_info[1]) {
-          elem[2] = max(0, elem[2] - skill_preview.value);
+          elem[2] = max(0, elem[2] - skill_preview.value_flat);
         }
       }
     }
@@ -861,7 +861,7 @@ function startPlayerAction(target_idx: number, skill: Skill): void {
         t: 0,
         x: fpos[0],
         y: fpos[1],
-        text: `-${value}`,
+        text: value < 0 ? `${-value}` : `-${value}`,
       });
       let t = 0;
       for (let jj = 0; jj < 2; ++jj) {
@@ -1071,7 +1071,7 @@ function playerChoice(): void {
 function drawFloaters(dt: number): void {
   function drawFloater(floater: CombatFloater): void {
     let x = floater.x - 1;
-    let y = floater.y;
+    let y = floater.y - 5;
     let p = max(0, (floater.t - FLOATER_TIME) / FLOATER_FADE_TIME);
     y -= floor(p * 12);
     let text_w = font.draw({

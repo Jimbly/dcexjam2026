@@ -2293,7 +2293,7 @@ export function playStartup(): void {
     //   xp: 0,
     //   level: 1,
     //   elems: [0, 0, 1, 0],
-    }, null],
+    }, null, null, null],
   };
   crawlerPlayStartup({
     // on_broadcast: onBroadcast,

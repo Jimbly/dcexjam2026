@@ -21,11 +21,13 @@ Cur plan:
   3 active party members, 1 backup slot
   1-3 enemies at a time - room to show all stats
   turn order bar goes across the whole screen
-  can add an "order" option to hudmenu now that there's more room
 
 NEXT
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
 * on eating egg: display list of newly unlocked milestones
+* eating should restore a little HP too
+* deal with combat floaters overlapping (newest should be highest)
+* different floater for healing
 * events for dungeon building:
   * dialog with portrait
     * -> leading to encounter
@@ -39,6 +41,7 @@ TODO
 * reduce danger growth rate dramatically after 10 battles
 * only 3 characters participate in combat?
 * elemsForLoot should look at monster def's atk/def and choose element values based on that?
+* cat
 
 STRETCH
 * floppy read sounds

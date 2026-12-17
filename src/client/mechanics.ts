@@ -55,11 +55,11 @@ export const MILESTONES: Milestone[][] = [
     { type: 'skill', id: 'ice' }, // L3
     { type: 'skill', id: 'slowall' }, // L6
     { type: 'attr', id: 'atk' }, // L9
-    { type: 'skill', id: 'iceaga1' }, // L12
+    { type: 'skill', id: 'icega1' }, // L12
     { type: 'skill', id: 'buffdefall' }, // L15
     { type: 'skill', id: 'mkice' }, // L18
     { type: 'skill', id: 'buffdefone' }, // L21
-    { type: 'skill', id: 'iceaga2' }, // L24
+    { type: 'skill', id: 'icega2' }, // L24
     { type: 'attr', id: 'def' }, // L27
     { type: 'skill', id: 'slowone' }, // L30
   ],
@@ -93,13 +93,13 @@ export const MILESTONES: Milestone[][] = [
 
 import assert from 'assert';
 import { Optional, TSMap } from 'glov/common/types';
-import { capitalize, lerp } from 'glov/common/util';
+import { capitalize, clamp, lerp } from 'glov/common/util';
 import { unreachable } from 'glov/common/verify';
 import { myEnt } from './client_entities';
 import { BaseBattleStats, CombatMechanicsState, EntCombatStats } from './combat';
 import { CharData } from './entity_game_client';
 
-const { abs, floor, max, min, pow, random } = Math;
+const { abs, floor, max, min, pow, random, round } = Math;
 
 export type SkillEffect = 'damage' | 'haste';
 
@@ -112,8 +112,10 @@ export type Skill = {
   sp: number;
   targets: Team | 'self';
   targets_all?: boolean;
-  value?: number;
-  elem?: number | null;
+  elem?: number | null; // undefined = use char's; null = non-elemental
+  value_scaled?: number; // scales by char's ATK vs DEF calculated damage
+  value_flat?: number; // flat value to add to damage/etc
+  value_elem?: number; // scales by char's elemental value
   effect: SkillEffect;
   desc: string;
 };
@@ -125,8 +127,29 @@ function placeholder(id: string): Optional<Skill, 'id'> {
     sp: 1,
     targets: 'enemies',
     effect: 'damage',
-    value: 1,
+    value_scaled: 1,
     desc: 'NOT YET IMPLEMENTED',
+  };
+}
+function elementalAttack(elem: number | null, name: string, tier: number, targets_all: boolean): Optional<Skill, 'id'> {
+  let value_flat = 5 + tier * 5;
+  if (targets_all) {
+    value_flat -= 5;
+  }
+  value_flat = round(value_flat);
+  let value_elem = 0.2;
+  return {
+    name,
+    time: targets_all ? 10 : 8,
+    sp: floor(tier),
+    targets: 'enemies',
+    targets_all,
+    effect: 'damage',
+    value_flat,
+    value_elem,
+    desc: elem === null ?
+      `Deals NON-ELEMENTAL damage equal to ${value_flat}` :
+      `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} + ${ELEMENT_NAMES[elem]} Affinity / 5`,
   };
 }
 const SKILLSpre = {
@@ -136,7 +159,7 @@ const SKILLSpre = {
     sp: 0,
     targets: 'enemies',
     effect: 'damage',
-    value: 1,
+    value_scaled: 1,
     desc: '',
   },
   quickhit: {
@@ -145,17 +168,17 @@ const SKILLSpre = {
     sp: 1,
     targets: 'enemies',
     effect: 'damage',
-    value: 1,
-    desc: 'A quick hit dealing full damage in reduced time to a single enemy.',
+    value_scaled: 1,
+    desc: 'A quick hit dealing full attack damage in reduced time to a single enemy.',
   },
   hasteall: {
-    name: 'Haste All',
+    name: 'Hastega',
     time: 6,
     sp: 1,
     targets: 'chars',
     targets_all: true,
     effect: 'haste',
-    value: 2,
+    value_flat: 2,
     desc: 'Speed up all allies\' next action by 2[img=clock-cyan].',
   },
   hasteone: {
@@ -164,32 +187,68 @@ const SKILLSpre = {
     sp: 1,
     targets: 'chars',
     effect: 'haste',
-    value: 6,
+    value_flat: 6,
     desc: 'Speed up one ally\'s next action by 6[img=clock-cyan].',
   },
 
-  firaga: placeholder('firaga'),
-  magicmissile: placeholder('magicmissile'),
-  fire1: placeholder('fire1'),
-  fire2: placeholder('fire2'),
-  meteor: placeholder('meteor'),
-  ice: placeholder('ice'),
-  slowall: placeholder('slowall'),
-  iceaga1: placeholder('iceaga1'),
+  firaga: elementalAttack(ELEMENT.FIRE, 'Firaga', 1, true),
+  magicmissile: elementalAttack(null, 'Magic Missile', 2, false),
+  fire1: elementalAttack(ELEMENT.FIRE, 'Fire II', 2.33, false),
+  fire2: elementalAttack(ELEMENT.FIRE, 'Fire III', 3, false),
+  meteor: elementalAttack(null, 'Magic Missile', 3.5, true),
+  ice: elementalAttack(ELEMENT.ICE, 'Ice I', 1, false),
+  icega1: elementalAttack(ELEMENT.ICE, 'Icega II', 2, true),
+  icega2: elementalAttack(ELEMENT.ICE, 'Icega III', 3, false),
+  holy: elementalAttack(ELEMENT.LIGHT, 'Holy', 2, false),
+  holaga: elementalAttack(ELEMENT.LIGHT, 'Holaga', 3, true),
+  blight: elementalAttack(ELEMENT.DARK, 'Blight', 1, false),
+  blightaga: elementalAttack(ELEMENT.DARK, 'Blightaga', 3.5, true),
+
+  slowall: {
+    name: 'Slow All',
+    time: 5,
+    sp: 1,
+    targets: 'enemies',
+    targets_all: true,
+    effect: 'haste',
+    value_flat: -2,
+    desc: 'Slow down all enemies\'s next actions by 2[img=clock-cyan].',
+  },
+  slowone: {
+    name: 'Slow One',
+    time: 7,
+    sp: 2,
+    targets: 'enemies',
+    effect: 'haste',
+    value_flat: -6,
+    desc: 'Slow down one enemy\'s next actions by 6[img=clock-cyan].',
+  },
+  cureone: {
+    name: 'Cure',
+    time: 6,
+    sp: 1,
+    targets: 'chars',
+    effect: 'damage',
+    value_flat: -20,
+    desc: 'Heals an ally for 20 HP.',
+  },
+  cureall: {
+    name: 'Curaga',
+    time: 10,
+    sp: 2,
+    targets: 'chars',
+    targets_all: true,
+    effect: 'damage',
+    value_flat: -10,
+    desc: 'Heals all allies for 10 HP.',
+  },
+  debuffdefall: placeholder('debuffdefall'),
+  buffatkone: placeholder('buffatkone'),
+  buffatkall: placeholder('buffatkall'),
+
   buffdefall: placeholder('buffdefall'),
   buffdefone: placeholder('buffdefone'),
-  iceaga2: placeholder('iceaga2'),
-  slowone: placeholder('slowone'),
-  cureone: placeholder('cureone'),
-  debuffdefall: placeholder('debuffdefall'),
-  holy: placeholder('holy'),
-  cureall: placeholder('cureall'),
-  holaga: placeholder('holaga'),
-  blight: placeholder('blight'),
-  buffatkall: placeholder('buffatkall'),
   debuffatkone: placeholder('debuffatkone'),
-  buffatkone: placeholder('buffatkone'),
-  blightaga: placeholder('blightaga'),
   mkfire: placeholder('mkfire'),
   mkice: placeholder('mkice'),
   mklight: placeholder('mklight'),
@@ -255,6 +314,9 @@ function roundRand(v: number): number {
 }
 
 export function damageRaw(attacker_atk: number, defender_def: number, scalar: number): number {
+  if (!scalar) {
+    return 0;
+  }
   let dam = attacker_atk * attacker_atk / (attacker_atk + defender_def) * scalar;
   dam *= lerp(bellish(random(), 3), 0.8, 1.2);
   dam = roundRand(dam);
@@ -288,6 +350,13 @@ function isValidTarget(state: CombatMechanicsState, skill: Skill, thing: EntComb
 
   if (skill.effect === 'haste') {
     if (thing.t <= state.t) {
+      return false;
+    }
+  }
+
+  if (skill.effect === 'damage' && skill.value_flat && skill.value_flat < 0) {
+    // healing
+    if (thing.hp === thing.hp_max) {
       return false;
     }
   }
@@ -340,23 +409,34 @@ export function skillApply(
   assert(targets.length);
   let results: SkillResult[] = [];
 
+  let party_char = myEnt().data.party[char_idx];
+  assert(party_char);
+
   char.sp -= skill.sp;
 
   for (let ii = 0; ii < targets.length; ++ii) {
     let target_info = targets[ii];
     let target = target_info[2];
-    if (skill.effect === 'damage') {
-      let bonus = 1;
+    if (skill.effect === 'damage') { // also healing
+      let eff_elem: null | number;
       if (skill.elem === null) {
         // no bonus
+        eff_elem = null;
       } else if (typeof skill.elem === 'number') {
-        bonus = elemBonus(skill.elem, target.elem);
+        eff_elem = skill.elem;
       } else {
         // use character
-        bonus = elemBonus(char.elem, target.elem);
+        eff_elem = char.elem;
       }
-      let damage = damageRaw(char.atk, target.def, (skill.value || 1) * bonus);
-      target.hp = max(0, target.hp - damage);
+      let bonus = 1;
+      if (eff_elem !== null) {
+        bonus = elemBonus(eff_elem, target.elem);
+      }
+      let damage_raw_scale = skill.value_scaled || 0;
+      let damage = damageRaw(char.atk, target.def, bonus * damage_raw_scale) +
+        (skill.value_flat || 0) +
+        floor((skill.value_elem || 0) * (eff_elem === null ? 0 : party_char.elems[eff_elem]));
+      target.hp = clamp(target.hp - damage, 0, target.hp_max);
       let msg_end: undefined | string;
       if (!target.hp) {
         msg_end = `${target.name} (${target_info[1] + 1}) DIES!`;
@@ -365,15 +445,15 @@ export function skillApply(
         type: 'damage',
         team: target_info[0],
         who: target_info[1],
-        msg_start: `${char.name} (${char_idx + 1}) hits` +
-          ` ${target.name} (${target_info[1] + 1}) for [c=damage]${damage}[/c]` +
+        msg_start: `${char.name} (${char_idx + 1}) ${damage < 0 ? '[c=cyansh]heals[/c]' : 'hits'}` +
+          ` ${target.name} (${target_info[1] + 1}) for [c=damage]${abs(damage)}[/c]` +
           (bonus !== 1 ? ` (x${bonus})` : ''),
         msg_end,
         value: damage,
       });
     } else if (skill.effect === 'haste') {
-      assert(skill.value);
-      target.t = max(state.t, target.t - skill.value);
+      assert(skill.value_flat);
+      target.t = max(state.t, target.t - skill.value_flat);
     } else {
       unreachable(skill.effect);
     }
@@ -399,6 +479,10 @@ export function battleStatsFromCharacter(char: CharData): BaseBattleStats {
     spd: 0,
     elem,
   };
+
+  if (char.char_type === 'hero') {
+    ret.hp += char.level * 20;
+  }
 
   for (let elem_idx = 0; elem_idx < 4; ++elem_idx) {
     let v = char.elems[elem_idx];
