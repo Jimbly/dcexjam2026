@@ -913,7 +913,7 @@ function showSkillSummary(skill: Skill): void {
     ` - [c=cyansh]${skill.time}[/c][img=clock-cyan][/c]`,
     skill.desc,
   ];
-  drawRect(MESSAGES_X, MESSAGES_Y, MESSAGES_X + MESSAGES_W, MESSAGES_Y + MESSAGES_H,
+  drawRect(MESSAGES_X - 1, MESSAGES_Y, MESSAGES_X + MESSAGES_W, MESSAGES_Y + MESSAGES_H,
     Z.UI + 3, palette[COLOR_BLACK]);
   markdownAuto({
     font_style: style_white_shadow,
@@ -1029,10 +1029,12 @@ function playerChoice(): void {
     if (choiceListChoice('[c=hotkey]Esc[/c]) BACK', KEYS.ESC)) {
       combat_state.choosing_skill = false;
     }
+    let skill_to_show: Skill | null = null;
     for (let ii = 0; ii < skills.length; ++ii) {
       let skill = skills[ii];
       let cost = `${skill.sp}SP ${skill.time}[img=clock-cyan]`;
-      if (choiceListChoice(`[c=hotkey]${ii+1}[/c]) ${skill.name.toUpperCase()}`, KEYS['1'] + ii, skill.time, cost)) {
+      if (choiceListChoice(`${ii < 9 ? `[c=hotkey]${ii+1}[/c]) ` : ''}` +
+        `${skill.name.toUpperCase()}`, KEYS['1'] + ii, skill.time, cost)) {
         if (skill.sp > char.sp) {
           combatAlert('NOT ENOUGH SP');
         } else {
@@ -1053,14 +1055,17 @@ function playerChoice(): void {
       }
       let selected = choiceListWasSelected();
       if (selected) {
-        showSkillSummary(skill);
-        if (skill.effect === 'haste' && skill.targets_all) {
-          combat_state.skill_preview = skill;
-          combat_state.skill_preview_target = -1;
-        }
+        skill_to_show = skill;
       }
     }
     spriteClipPop();
+    if (skill_to_show) {
+      showSkillSummary(skill_to_show);
+      if (skill_to_show.effect === 'haste' && skill_to_show.targets_all) {
+        combat_state.skill_preview = skill_to_show;
+        combat_state.skill_preview_target = -1;
+      }
+    }
     if (can_scroll_up) {
       autoAtlas('ui', 'scroll-up').draw({
         x: x + floor((w - 9) / 2),

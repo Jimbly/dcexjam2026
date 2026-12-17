@@ -93,7 +93,7 @@ export const MILESTONES: Milestone[][] = [
 
 import assert from 'assert';
 import { Optional, TSMap } from 'glov/common/types';
-import { capitalize, clamp, lerp } from 'glov/common/util';
+import { clamp, lerp } from 'glov/common/util';
 import { unreachable } from 'glov/common/verify';
 import { myEnt } from './client_entities';
 import { BaseBattleStats, CombatMechanicsState, disambiguate, EntCombatStats } from './combat';
@@ -101,7 +101,7 @@ import { CharData } from './entity_game_client';
 
 const { abs, ceil, floor, max, min, pow, random, round } = Math;
 
-export type SkillEffect = 'damage' | 'haste' | 'buff';
+export type SkillEffect = 'damage' | 'haste' | 'buff' | 'elem';
 
 export type Team = 'enemies' | 'chars';
 
@@ -127,17 +127,6 @@ const MIN_ATTRIB = {
   spd: -5,
 };
 
-function placeholder(id: string): Optional<Skill, 'id'> {
-  return {
-    name: capitalize(id),
-    time: 6,
-    sp: 1,
-    targets: 'enemies',
-    effect: 'damage',
-    value_scaled: 1,
-    desc: 'NOT YET IMPLEMENTED',
-  };
-}
 function elementalAttack(elem: number | null, name: string, tier: number, targets_all: boolean): Optional<Skill, 'id'> {
   let value_flat = 5 + tier * 5;
   if (targets_all) {
@@ -313,10 +302,42 @@ const SKILLSpre = {
     desc: 'Reduces the ATK of an enemy by half',
   },
 
-  mkfire: placeholder('mkfire'),
-  mkice: placeholder('mkice'),
-  mklight: placeholder('mklight'),
-  mkdark: placeholder('mkdark'),
+  mkfire: {
+    name: 'Enflame',
+    time: 9,
+    sp: 1,
+    targets: 'enemies',
+    effect: 'elem',
+    elem: ELEMENT.FIRE,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.FIRE]}.`,
+  },
+  mkice: {
+    name: 'Enice',
+    time: 9,
+    sp: 1,
+    targets: 'enemies',
+    effect: 'elem',
+    elem: ELEMENT.ICE,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.ICE]}.`,
+  },
+  mklight: {
+    name: 'Enlight',
+    time: 9,
+    sp: 1,
+    targets: 'enemies',
+    effect: 'elem',
+    elem: ELEMENT.LIGHT,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.LIGHT]}.`,
+  },
+  mkdark: {
+    name: 'Endark',
+    time: 9,
+    sp: 1,
+    targets: 'enemies',
+    effect: 'elem',
+    elem: ELEMENT.DARK,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.DARK]}.`,
+  },
 } satisfies TSMap<Optional<Skill, 'id'>>;
 export type SkillID = keyof typeof SKILLSpre;
 const SKILLS = SKILLSpre as Record<SkillID, Skill>;
@@ -417,6 +438,12 @@ function isValidTarget(state: CombatMechanicsState, skill: Skill, thing: EntComb
       if (thing.t <= state.t) {
         return false;
       }
+    }
+  }
+
+  if (skill.effect === 'elem') {
+    if (thing.elem === skill.elem) {
+      return false;
     }
   }
 
@@ -522,6 +549,9 @@ export function skillApply(
     } else if (skill.effect === 'haste') {
       assert(skill.value_flat);
       target.t = max(state.t, target.t - skill.value_flat);
+    } else if (skill.effect === 'elem') {
+      assert(typeof skill.elem === 'number');
+      target.elem = skill.elem;
     } else if (skill.effect === 'buff') {
       let attrib = skill.attrib;
       assert(attrib);
