@@ -266,6 +266,7 @@ export function main(): void {
     do_borders: true,
     show_fps: false,
     pixel_perfect: 1,
+    // pixel_aspect: 320/240/(320/200),
     ui_sprites: {
       ...spriteSetGet('pixely'),
       // color_set_shades: [1, 1, 1],

@@ -1181,6 +1181,8 @@ export function awardLoot(loot: LootInfo): void {
       gained.push(`+${delta_xp} [c=cyanish]XP[/c]`);
     }
 
+    char.hp = min(char.hp + 2 * loot.level, char.hp_max);
+
     let delta_elems = [0, 0, 0, 0];
     let room_to_grow = maxElementalAffinity(loot.level) - char.elems[loot.elem];
     let elems_order = [];

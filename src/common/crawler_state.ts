@@ -36,6 +36,7 @@ export type WallDesc = {
   advertise_other_side: boolean;
   sound_id?: string;
   build_hide?: boolean;
+  bump_msg?: string;
   is_secret?: boolean; // Not allowed for pathfinding, not shown on map, until traversed
   is_advertised_by_cell?: boolean;
   map_view_wall_frame_north?: string;

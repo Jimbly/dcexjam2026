@@ -11,16 +11,15 @@ export type MonsterDef = BaseBattleStats & {
   id: string;
 };
 
-let append_level = false;
 let elem = 0;
 function push(level: number, name: string, override: Partial<MonsterDef>): void {
   MONSTERS.push({
     id: `l${level}${name.toLowerCase()}`,
-    name: `${name}${append_level ? ` L${level}` : ''}`,
+    name,
     level,
     hp: 10 * level,
     sp: 0,
-    atk: 0 + level * 12,
+    atk: 4 + level * 8,
     def: 2 + level * 6,
     elem: elem % 4,
     spd: 0,
@@ -44,7 +43,6 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
     hp: 8 * level,
     spd: 2,
   });
-  append_level = true;
   for (level = 2; level < 4; ++level) {
     push(level, 'Normal', {});
     push(level, 'Armored', {
@@ -54,7 +52,7 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
       hp: 14 * level,
     });
     push(level, 'Sharp', {
-      atk: 2 + level * 14,
+      atk: 4 + level * 12,
     });
     push(level, 'Fast', {
       hp: 8 * level,
@@ -90,7 +88,13 @@ export function getEncounter(name: string): number[] {
   let level = Number(crawlerGameState().level?.props?.level || '1');
   let ret = [];
   for (let ii = 0; ii < count; ++ii) {
-    ret.push(randomMonster(level));
+    let eff_level = floor(level);
+    if (eff_level !== level) {
+      if (random() < level - eff_level) {
+        eff_level++;
+      }
+    }
+    ret.push(randomMonster(eff_level));
   }
   return ret;
 }

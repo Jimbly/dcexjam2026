@@ -12,3 +12,4 @@ visuals:
 replace:
   - func: KEY
     name: door_locked_unlocked
+bump_msg: MOVE_LOCKED_DOOR

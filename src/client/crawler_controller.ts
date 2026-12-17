@@ -230,22 +230,32 @@ function startMove(
   script_api.setLevel(game_state.level!);
   script_api.setPos(cur_pos);
   let blocked = game_state.level!.wallsBlock(cur_pos, dir, script_api);
-  if ((blocked & BLOCK_MOVE) && build_mode) {
-    if (!(blocked & BLOCK_VIS)) {
-      blocked &= ~BLOCK_MOVE;
-    }
+  let bump_key = 'move_blocked';
+  let bump_msg = 'MOVE_HIT_WALL';
+  if (blocked & BLOCK_MOVE) {
     let wall_desc = game_state.level!.getCell(cur_pos[0], cur_pos[1])!.walls[dir];
-    if (wall_desc.replace) {
-      for (let ii = 0; ii < wall_desc.replace.length; ++ii) {
-        let desc = wall_desc.replace[ii].desc;
-        if (desc.open_move) {
-          // Build mode, and the wall blocks movement, but has a replace that doesn't, allow going through
-          blocked &= ~BLOCK_MOVE;
+    let custom_msg = wall_desc.swapped.bump_msg || wall_desc.bump_msg;
+    if (custom_msg) {
+      bump_key = 'move_blocked_custom';
+      bump_msg = custom_msg;
+    }
+
+    if (build_mode) {
+      if (!(blocked & BLOCK_VIS)) {
+        blocked &= ~BLOCK_MOVE;
+      }
+      if (wall_desc.replace) {
+        for (let ii = 0; ii < wall_desc.replace.length; ++ii) {
+          let desc = wall_desc.replace[ii].desc;
+          if (desc.open_move) {
+            // Build mode, and the wall blocks movement, but has a replace that doesn't, allow going through
+            blocked &= ~BLOCK_MOVE;
+          }
         }
       }
-    }
-    if (!(blocked & BLOCK_MOVE)) {
-      statusPush('Build mode open_move bypassed').fade();
+      if (!(blocked & BLOCK_MOVE)) {
+        statusPush('Build mode open_move bypassed').fade();
+      }
     }
   }
   let blocked_vis = Boolean(blocked & (BLOCK_VIS | BLOCK_MOSTLY));
@@ -254,7 +264,7 @@ function startMove(
   if (blocked & BLOCK_MOVE) {
     bumped_something = true;
     if (dir === new_rot && !parent.is_repeating) {
-      script_api.status('move_blocked', 'MOVE_HIT_WALL');
+      script_api.status(bump_key, bump_msg);
     }
   } else if (blocked_vis) { // any door
     going_through_door = true;

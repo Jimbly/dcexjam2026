@@ -4,6 +4,7 @@ import { AnimationSequencer, animationSequencerCreate } from 'glov/client/animat
 import { autoResetSkippedFrames } from 'glov/client/auto_reset';
 import { autoAtlas } from 'glov/client/autoatlas';
 import { blend } from 'glov/client/blend';
+import { MODE_DEVELOPMENT } from 'glov/client/client_config';
 import { setState } from 'glov/client/engine';
 import { ALIGN, Font, FontStyle } from 'glov/client/font';
 import { keyDownEdge, KEYS } from 'glov/client/input';
@@ -466,8 +467,8 @@ function drawEnemyList(): void {
 
   let cw = [
     12, 1,
-    76, 2,
-    41, 2,
+    82, 2,
+    35, 2,
     20,
   ];
   let cx = [x0];
@@ -495,9 +496,12 @@ function drawEnemyList(): void {
   }
   for (let ii = 0; ii < enemies.length; ++ii) {
     let enemy = enemies[ii];
-    let { name, hp, hp_max, attacking, defending, elem } = enemy;
+    let { name, hp, hp_max, attacking, defending, elem, level } = enemy;
     if (attacking || defending) {
       drawRect(x0 - 1, y - 1, x1, y + 11, Z.UI - 1, palette[COLOR_MAGENTA]);
+    }
+    if (level > 1) {
+      name = `${name} L${level}`;
     }
     if (hp) {
       autoAtlas('ui', 'token-enemy').draw({
@@ -1111,29 +1115,33 @@ function playerChoice(): void {
 }
 
 function drawFloaters(dt: number): void {
+  let { floaters } = combat_state;
+  const DZ = 0.1;
+  let z = Z.FLOATERS + DZ * floaters.length;
   function drawFloater(floater: CombatFloater): void {
     let x = floater.x - 1;
     let y = floater.y - 5;
     let p = max(0, (floater.t - FLOATER_TIME) / FLOATER_FADE_TIME);
     y -= floor(p * 12);
+    let is_good = !floater.text.startsWith('-');
     let text_w = font.draw({
       color: palette_font[COLOR_BLACK],
       x,
       y,
-      z: Z.FLOATERS,
+      z: z + 0.01,
       w: 0,
       align: ALIGN.HCENTER,
       text: floater.text,
     });
     drawBox({
-      x: floor(x - text_w/2 - 2 - 2 + 0.5),
+      x: floor(x - text_w/2 - (is_good ? 5 : 4) + 0.5),
       y: y - 3,
       w: text_w + 10,
       h: FLOATER_H,
-      z: Z.FLOATERS - 1,
-    }, autoAtlas('ui', 'damage-floater'), 1, [1 - p * 0.5, 1 - p * 0.5, 1 - p * 0.5, 1]);
+      z,
+    }, autoAtlas('ui', is_good ? 'heal-floater' : 'damage-floater'), 1, [1 - p * 0.5, 1 - p * 0.5, 1 - p * 0.5, 1]);
+    z -= 0.1;
   }
-  let { floaters } = combat_state;
   for (let ii = floaters.length - 1; ii >= 0; --ii) {
     let floater = floaters[ii];
     floater.t += dt;
@@ -1223,7 +1231,7 @@ function stateCombat(dt: number): void {
   }
   combat_state.very_first_tick = false;
 
-  if (keyDownEdge(KEYS.G)) {
+  if (keyDownEdge(KEYS.F)) {
     repaletteToggle();
   }
 
@@ -1242,6 +1250,9 @@ function stateCombat(dt: number): void {
   drawFloaters(dt);
   drawAlert(dt);
 
+  if (MODE_DEVELOPMENT && keyDownEdge(KEYS.K)) {
+    resolution = 'escaped';
+  }
 
   if (resolution && !anim) {
     let eggguy = combat_state.enemies[randInt(combat_state.enemies.length)];

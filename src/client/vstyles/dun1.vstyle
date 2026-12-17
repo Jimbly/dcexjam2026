@@ -19,3 +19,5 @@ wall_swaps:
   stairs_in: dun1_exit
   stairs_out: dun1_exit
   # floorswitch: demo_floorswitch
+  door_locked: dun1_door_locked
+  door_locked_unlocked: dun1_door_locked_unlocked

@@ -1,6 +1,10 @@
+const USERKEYS = {
+  keya1: 'Dungeon 1 Floor 1 Key',
+};
 const ITEM_NAMES_WITH_HOTKEY: TSMap<string> = {
   healpot: 'Potions of [c=hotkey]H[/c]ealing',
   skillpot: 'S[c=hotkey]k[/c]ill Potions',
+  ...USERKEYS,
 };
 
 export const ITEM_NAMES: TSMap<string> = {
@@ -24,12 +28,13 @@ import {
 import { TSMap } from 'glov/common/types';
 import { myEnt } from './client_entities';
 import { choiceListChoice, choiceListInit, choiceListWasSelected, selectedText } from './combat';
+import { keyGet } from './dialog_data';
 import {
   FONT_HEIGHT,
   game_height,
   game_width,
 } from './globals';
-import { MAX_POTS } from './mechanics';
+import { addItem, MAX_POTS } from './mechanics';
 import { startPotion } from './play';
 import {
   COLOR_WHITE,
@@ -47,10 +52,31 @@ import {
 
 const { floor } = Math;
 
+let new_items: TSMap<true> = {};
+function updateKeyItems(): void {
+  let { data } = myEnt();
+  let { items } = data;
+  for (let key in USERKEYS) {
+    let idx = items.findIndex((a) => a.id === key);
+    if (keyGet(key)) {
+      if (idx === -1) {
+        addItem(key, 1);
+        new_items[key] = true;
+      }
+    } else {
+      if (idx !== -1) {
+        items.splice(idx, 1);
+      }
+    }
+  }
+}
+
 class InventoryAction extends UIAction {
   tick(): void {
     let { data } = myEnt();
     let { items } = data;
+
+    updateKeyItems();
 
     const BORDER_PAD = 8;
     let y = BORDER_PAD;
@@ -80,7 +106,7 @@ class InventoryAction extends UIAction {
       w: 80,
       z,
       text: '[c=hotkey]Esc[/c] CLOSE',
-      hotactions: ['cancel', 'party'],
+      hotactions: ['cancel', 'items'],
       pad_focusable: false,
       markdown: true,
     })) {
@@ -100,7 +126,9 @@ class InventoryAction extends UIAction {
     function pair(label: string, value: string | number, usable: boolean, hotkey?: number): boolean {
       let ret = false;
       let mx = label.endsWith('pot') ? MAX_POTS : 0;
+      let suffix = new_items[label] ? '[c=magenta] (NEW)[/c]' : '';
       label = ITEM_NAMES_WITH_HOTKEY[label] || label;
+      label += suffix;
 
       let style_value = style_white_shadow;
       if (usable) {
@@ -173,6 +201,7 @@ InventoryAction.prototype.is_fullscreen_ui = true;
 InventoryAction.prototype.dim_music = 1;
 
 export function inventoryOpen(): void {
+  new_items = {};
   uiAction(new InventoryAction());
 }
 
