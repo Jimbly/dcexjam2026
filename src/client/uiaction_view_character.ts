@@ -1,6 +1,5 @@
 import { autoAtlas } from 'glov/client/autoatlas';
 import { ALIGN } from 'glov/client/font';
-import { KEYS } from 'glov/client/input';
 import { markdownAuto } from 'glov/client/markdown';
 import {
   buttonText,
@@ -122,8 +121,7 @@ class ViewCharacterAction extends UIAction {
       w: 80,
       z,
       text: `[c=hotkey]Esc[/c] ${this.mode === 'char' ? 'CLOSE' : 'BACK'}`,
-      hotactions: ['cancel', 'party'],
-      hotkeys: this.mode === 'char' ? [] : [KEYS.V],
+      hotactions: ['cancel', 'party', ...(this.mode === 'char' ? [] : ['viewelem'] as const)],
       pad_focusable: false,
       markdown: true,
     })) {
@@ -142,7 +140,7 @@ class ViewCharacterAction extends UIAction {
         w: vemw,
         z,
         text: this.mode === 'char' ? '[c=hotkey]V[/c]iew Elemental Milestones' : '[c=hotkey]V[/c]iew Characters',
-        hotkey: KEYS.V,
+        hotactions: ['viewelem'],
         pad_focusable: false,
         markdown: true,
       })) {

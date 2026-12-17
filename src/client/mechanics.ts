@@ -1,3 +1,5 @@
+export const MAX_FIGHTS_PER_FLOOR = 10;
+
 export const ELEMENT = {
   FIRE: 0,
   ICE: 1,
@@ -20,7 +22,7 @@ export const ELEMENT_NAMES_SHORT = [
 
 export const MAX_LEVEL = 5;
 
-export const MAX_POTS = 4;
+export const MAX_POTS = 2;
 export const POTION_SIZE: TSMap<number> = {
   healpot: 20,
   skillpot: 10,
@@ -143,6 +145,7 @@ function elementalAttack(elem: number | null, name: string, tier: number, target
     effect: 'damage',
     value_flat,
     value_elem,
+    elem,
     desc: elem === null ?
       `Deals NON-ELEMENTAL damage equal to ${value_flat}` :
       `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} + ${ELEMENT_NAMES[elem]}&nbsp;Affinity&nbsp;/&nbsp;5`,
@@ -188,10 +191,10 @@ const SKILLSpre = {
   },
 
   firaga: elementalAttack(ELEMENT.FIRE, 'Firaga', 1, true),
-  magicmissile: elementalAttack(null, 'Magic Missile', 2, false),
+  magicmissile: elementalAttack(null, 'Magic Missal', 2, false),
   fire1: elementalAttack(ELEMENT.FIRE, 'Fire II', 2.33, false),
   fire2: elementalAttack(ELEMENT.FIRE, 'Fire III', 3, false),
-  meteor: elementalAttack(null, 'Magic Missile', 3.5, true),
+  meteor: elementalAttack(null, 'Meteor', 3.5, true),
   ice: elementalAttack(ELEMENT.ICE, 'Ice I', 1, false),
   icega1: elementalAttack(ELEMENT.ICE, 'Icega II', 2, true),
   icega2: elementalAttack(ELEMENT.ICE, 'Icega III', 3, false),
@@ -349,7 +352,11 @@ const SKILLS = SKILLSpre as Record<SkillID, Skill>;
 }
 
 export function skillGetBasic(char: EntCombatStats): Skill {
-  return SKILLS.basic;
+  let skill = SKILLS.basic;
+  return {
+    ...skill,
+    time: max(1, skill.time - char.spd),
+  };
 }
 
 export function skillsGet(char: CharData): Skill[] {
@@ -529,8 +536,8 @@ export function skillApply(
       }
       let damage_raw_scale = skill.value_scaled || 0;
       let damage = damageRaw(char.atk, target.def, bonus * damage_raw_scale) +
-        (skill.value_flat || 0) +
-        floor((skill.value_elem || 0) * (eff_elem === null ? 0 : party_char.elems[eff_elem]));
+        floor(bonus * ((skill.value_flat || 0) +
+         (skill.value_elem || 0) * (eff_elem === null ? 0 : party_char.elems[eff_elem])));
       target.hp = clamp(target.hp - damage, 0, target.hp_max);
       let msg_end: undefined | string;
       if (!target.hp) {
@@ -647,10 +654,10 @@ export function applyCharStats(char: CharData): void {
 
 const XP_TABLE = [
   0,
-  10, // to get to level 2
-  10*2,
-  10*3,
-  10*4,
+  8, // to get to level 2
+  8*2,
+  8*3,
+  8*4,
 ];
 export function xpToLevel(level: number): number | undefined {
   return XP_TABLE[level - 1];
@@ -669,6 +676,9 @@ export function maxElementalAffinity(level: number): number {
 }
 
 export function addItem(id: string, count: number): void {
+  if (!count) {
+    return;
+  }
   let { items } = myEnt().data;
   for (let ii = 0; ii < items.length; ++ii) {
     let item = items[ii];

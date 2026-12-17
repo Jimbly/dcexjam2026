@@ -193,6 +193,7 @@ import {
   applyCharStats,
   battleStatsFromCharacter,
   ELEMENT_NAMES,
+  MAX_FIGHTS_PER_FLOOR,
   MAX_LEVEL,
   maxElementalAffinity,
   POTION_SIZE,
@@ -209,6 +210,7 @@ import {
   statusTick,
 } from './status';
 import {
+  COLOR_BLACK,
   COLOR_CYAN,
   COLOR_MAGENTA,
   COLOR_WHITE,
@@ -256,6 +258,7 @@ declare module 'glov/client/actions' {
     party: 0;
     danger: 0;
     order: 0;
+    viewelem: 0;
   }
 }
 
@@ -274,10 +277,10 @@ const DO_COMPASS = false;
 const DO_MOVEMENT_BUTTONS = true;
 
 const DIALOG_RECT = {
-  x: 4,
-  w: game_width - 8,
-  y: 4,
-  h: game_height - 8,
+  x: 0,
+  w: game_width,
+  y: 0,
+  h: game_height,
 };
 
 type Entity = EntityClient;
@@ -413,6 +416,9 @@ function drawFrames(): void {
     x: 0, y: 0, w: 320, h: 200,
     z: Z.FRAMES_HIGH,
   });
+  if (dialogActive()) {
+    drawRect(0, game_height - 2, 2, game_height, Z.FRAMES_HIGH + 1, palette[COLOR_BLACK]);
+  }
 }
 
 // const HP_BAR_W = 60;
@@ -1114,6 +1120,39 @@ function elemsForLoot(loot: LootInfo): JSVec4 {
   return ret;
 }
 
+let onetime_post_loot_hint = false;
+
+
+const QUIET_LINES = [
+  'The dungeon feels quiet now.',
+  'An eerie calm settles.',
+  'It\'s quiet.  Too quiet?',
+  'You no longer hear... anything.',
+  'That\'s the last of them for now.',
+  'The dungeon quiets.',
+  'A quiet settles over the dungeon.',
+  'No more cries echo in the dark.',
+];
+
+function postLooting(): void {
+  let { victories_per_floor, floor: floor_id } = myEnt().data;
+  if (victories_per_floor[floor_id] === MAX_FIGHTS_PER_FLOOR) {
+    msgPush('note', `[c=enemies]${QUIET_LINES[randInt(QUIET_LINES.length)]}[/c]`);
+    if (!onetime_post_loot_hint) {
+      onetime_post_loot_hint = true;
+      dialogPush({
+        text: 'You\'ve won enough battles on this floor that your foes are now afraid of you.' +
+          '  The danger of random encounters is greatly reduced.' +
+          '\n\nIf you wish to engage in a random fight at any time,' +
+          ' press [c=cyansh]G[/c] or [c=cyansh]RIGHT STICK[/c].',
+        buttons: [{
+          label: 'OKAY',
+        }]
+      });
+    }
+  }
+}
+
 export function takeMonsterEgg(char_idx: number, loot: LootInfo): void {
   let { party } = myEnt().data;
   let mondef = monsterById(loot.monid);
@@ -1131,6 +1170,7 @@ export function takeMonsterEgg(char_idx: number, loot: LootInfo): void {
   };
   applyCharStats(char);
   party[char_idx] = char;
+  postLooting();
 }
 
 export function awardLoot(loot: LootInfo): void {
@@ -1184,7 +1224,7 @@ export function awardLoot(loot: LootInfo): void {
     char.hp = min(char.hp + 2 * loot.level, char.hp_max);
 
     let delta_elems = [0, 0, 0, 0];
-    let room_to_grow = maxElementalAffinity(loot.level) - char.elems[loot.elem];
+    let room_to_grow = maxElementalAffinity(max(char.level, loot.level)) - char.elems[loot.elem];
     let elems_order = [];
     if (room_to_grow > 0) {
       room_to_grow = min(room_to_grow, 3);
@@ -1237,6 +1277,7 @@ export function awardLoot(loot: LootInfo): void {
     }
 
     msgPush('loot', `[c=cyansh]${char.name}[/c]: ${gained.join(', ')}`);
+    postLooting();
   }
 
   function doEat(char_idx: number): void {
@@ -1248,7 +1289,8 @@ export function awardLoot(loot: LootInfo): void {
       check_xp = xpToLevel(MAX_LEVEL)!;
     }
     let can_get_xp = char.xp < check_xp;
-    let can_get_elem = char.elems[loot.elem] < maxElementalAffinity(loot.level);
+    let max_affinity = maxElementalAffinity(max(char.level, loot.level));
+    let can_get_elem = char.elems[loot.elem] < max_affinity;
     let dlg = {
       instant: true,
       buttons: [{
@@ -1273,7 +1315,7 @@ export function awardLoot(loot: LootInfo): void {
         text: `${char.name}'s XP ([c=cyansh]${char.xp}[/c])` +
           ` is already at or above the max for Level ${loot.level} ([c=cyansh]${check_xp}[/c]).` +
           `${char.name}'s ${ELEMENT_NAMES[loot.elem]} (${char.elems[loot.elem]})` +
-          ` is already at or above the max for Level ${loot.level} (${maxElementalAffinity(loot.level)}).` +
+          ` is already at or above the max for Level ${max(loot.level, char.level)} (${max_affinity}).` +
           '\n\n' +
           '\nEating this will do nothing.',
         buttons: [{
@@ -1288,7 +1330,7 @@ export function awardLoot(loot: LootInfo): void {
       dialogPush({
         ...dlg,
         text: `${char.name}'s ${ELEMENT_NAMES[loot.elem]} (${char.elems[loot.elem]})` +
-          ` is already at or above the max for Level ${loot.level} (${maxElementalAffinity(loot.level)}).` +
+          ` is already at or above the max for Level ${max(loot.level, char.level)} (${max_affinity}).` +
           '\nEating this will still provide [c=cyansh]XP[/c].\n\nEat anyway?',
       });
     } else if (!can_get_xp) {
@@ -2021,6 +2063,10 @@ function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
     // msgClear('loot');
     let danger_delta = floorIsTown() ? -0.1 : 0.1 * (0.5 + random() * 0.5);
     let { data } = myEnt();
+    let { victories_per_floor, floor: floor_id } = data;
+    if (victories_per_floor[floor_id] && victories_per_floor[floor_id] >= MAX_FIGHTS_PER_FLOOR) {
+      danger_delta *= 0.08;
+    }
     data.danger = clamp(data.danger + danger_delta, 0, 1.1);
     crawlerTurnBasedMovePreStart();
   }
@@ -2248,11 +2294,15 @@ function playActionsInit(): void {
 
   actionRegister('order');
   actionBindKB('O', 'order');
-  actionBindPad('BACK', 'order');
+  actionBindPad('Y', 'order');
 
   actionRegister('danger');
   actionBindKB('G', 'danger');
   actionBindPad('RIGHT_STICK', 'danger');
+
+  actionRegister('viewelem');
+  actionBindKB('V', 'viewelem');
+  actionBindPad('Y', 'viewelem');
 }
 
 function musicDimmer(): number {
@@ -2272,6 +2322,7 @@ export function playStartup(): void {
     town_pos: [0,0,10],
     floor: 10,
     danger: 0,
+    victories_per_floor: {},
     items: [{
       id: 'healpot',
       count: 3,

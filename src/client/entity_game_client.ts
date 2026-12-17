@@ -95,6 +95,7 @@ export type EntityDataClient = {
   party: (CharData | null)[];
   items: Item[];
   danger: number;
+  victories_per_floor: Partial<Record<number, number>>;
 
 } & EntityCrawlerDataCommon;
 
@@ -116,6 +117,7 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
   declare do_split: boolean;
   declare is_player: boolean;
   declare is_enemy: boolean;
+  declare is_chest: boolean;
   declare blocks_player: boolean;
   declare ai_move_min_time: number;
   declare ai_move_rand_time: number;
@@ -133,6 +135,9 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
       // fixups for development
       if (!data.danger) {
         data.danger = 0;
+      }
+      if (!data.victories_per_floor) {
+        data.victories_per_floor = {};
       }
       if (!data.items) {
         data.items = [{
@@ -216,6 +221,7 @@ EntityClient.prototype.do_split = true;
 EntityClient.prototype.ai_move_min_time = 500;
 EntityClient.prototype.ai_move_rand_time = 500;
 EntityClient.prototype.display_name = '?';
+EntityClient.prototype.is_chest = false;
 EntityClient.prototype.serialize_ignored = {
   ...DEFAULT_SERIALIZE_IGNORED,
 };

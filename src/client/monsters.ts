@@ -5,21 +5,24 @@ import { BaseBattleStats } from './combat';
 import { crawlerGameState } from './crawler_play';
 import { randInt } from './play';
 
-const { floor, random } = Math;
+const { floor, random, round } = Math;
 
 export type MonsterDef = BaseBattleStats & {
   id: string;
 };
 
+const MONSTER_HP = [
+  0, 10, 25, 40, 60,
+];
 let elem = 0;
 function push(level: number, name: string, override: Partial<MonsterDef>): void {
   MONSTERS.push({
     id: `l${level}${name.toLowerCase()}`,
     name,
     level,
-    hp: 10 * level,
+    hp: MONSTER_HP[level],
     sp: 0,
-    atk: 4 + level * 8,
+    atk: 2 + level * 9,
     def: 2 + level * 6,
     elem: elem % 4,
     spd: 0,
@@ -34,13 +37,13 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
     def: 2 + level * 10,
   });
   push(level, 'Eggbear', {
-    hp: 14 * level,
+    hp: round(1.4 * MONSTER_HP[level]),
   });
   push(level, 'Wergg', {
     atk: 2 + level * 14,
   });
   push(level, 'Rabbegg', {
-    hp: 8 * level,
+    hp: round(0.8 * MONSTER_HP[level]),
     spd: 2,
   });
   for (level = 2; level < 4; ++level) {
@@ -49,13 +52,13 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
       def: 2 + level * 10,
     });
     push(level, 'Tough', {
-      hp: 14 * level,
+      hp: round(1.4 * MONSTER_HP[level]),
     });
     push(level, 'Sharp', {
-      atk: 4 + level * 12,
+      atk: 2 + level * 14,
     });
     push(level, 'Fast', {
-      hp: 8 * level,
+      hp: round(0.8 * MONSTER_HP[level]),
       spd: 2,
     });
   }

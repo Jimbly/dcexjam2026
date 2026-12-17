@@ -843,7 +843,7 @@ function startMonsterAttack(idx: number): void {
   });
   anim.add(t, 0, () => {
     enemy.attacking = false;
-    finishTurn(6);
+    finishTurn(6 - enemy.spd);
   });
 }
 
@@ -1253,12 +1253,17 @@ function stateCombat(dt: number): void {
   if (MODE_DEVELOPMENT && keyDownEdge(KEYS.K)) {
     resolution = 'escaped';
   }
+  if (MODE_DEVELOPMENT && keyDownEdge(KEYS.L)) {
+    resolution = 'won';
+  }
 
   if (resolution && !anim) {
     let eggguy = combat_state.enemies[randInt(combat_state.enemies.length)];
     resolveCombat();
     if (resolution === 'won') {
       msgPush('The party has triumphed!');
+      let { victories_per_floor, floor: floor_id } = myEnt().data;
+      victories_per_floor[floor_id] = (victories_per_floor[floor_id] || 0) + 1;
       returnToPlay();
       awardLoot({
         level: eggguy.level,

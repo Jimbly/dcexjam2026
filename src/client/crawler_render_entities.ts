@@ -56,6 +56,7 @@ import {
   v2scale,
   v2set,
   v3copy,
+  v3iScale,
   v3scale,
   v3set,
   v4copy,
@@ -381,12 +382,14 @@ export function drawableSpriteDrawSub(this: EntityDrawableSprite, param: EntityD
   let force_alpha = false;
   if (ent.fade_out_at || load_alpha < 1) {
     v4copy(color_temp2, color);
+    let a = 1;
     if (ent.fade_out_at) {
-      color_temp2[3] *= Math.max(0, 1 - (getFrameTimestamp() - ent.fade_out_at)/400);
+      a *= Math.max(0, 1 - (getFrameTimestamp() - ent.fade_out_at)/400);
     }
     if (load_alpha < 1) {
-      color_temp2[3] *= load_alpha;
+      a *= load_alpha;
     }
+    v3iScale(color_temp2, a);
     color = color_temp2;
   }
   if (color[3] < 1) {
@@ -735,7 +738,7 @@ export function crawlerRenderEntities(ent_set: SplitSet, ignore_vis: boolean): v
     }
 
     let ent_alpha = ent.fade !== null ? ent.fade : 1;
-    v4set(color_temp, 1, 1, 1, ent_alpha);
+    v4set(color_temp, ent_alpha, ent_alpha, ent_alpha, 1);
     let cell = level.getCell(floor(pos[0]), floor(pos[1]));
     let is_vis = false;
     if (cell && cell.visible_frame === frame_index) {

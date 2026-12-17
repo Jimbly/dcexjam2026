@@ -43,3 +43,4 @@ tiles:
 
   icon_question: [0,6]
   icon_exclamation: [1,6]
+  icon_chest: [2,6]

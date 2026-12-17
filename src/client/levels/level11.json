@@ -909,7 +909,7 @@
       "id": "solid",
       "walls": [
         "open",
-        "open",
+        "solid",
         "open",
         "open"
       ]
@@ -918,7 +918,7 @@
       "id": "solid",
       "walls": [
         "open",
-        "open",
+        "solid",
         "open",
         "open"
       ]
@@ -1043,10 +1043,40 @@
     {
       "id": "solid",
       "walls": [
-        "open",
+        "solid",
         "solid",
         "open",
         "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ],
+      "events": [
+        {
+          "id": "dialog",
+          "param": "loot"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ],
+      "events": [
+        {
+          "id": "dialog",
+          "param": "loot"
+        }
       ]
     },
     {
@@ -1054,25 +1084,7 @@
       "walls": [
         "open",
         "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
         "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
         "open"
       ]
     },
@@ -1203,9 +1215,9 @@
       "id": "open",
       "walls": [
         "open",
-        "solid",
         "open",
-        "solid"
+        "open",
+        "open"
       ]
     },
     {
@@ -1214,7 +1226,7 @@
         "open",
         "open",
         "open",
-        "solid"
+        "open"
       ]
     },
     {
@@ -1349,19 +1361,25 @@
     {
       "id": "solid",
       "walls": [
-        "open",
+        "solid",
         "open",
         "open",
         "solid"
       ]
     },
     {
-      "id": "solid",
+      "id": "open",
       "walls": [
+        "open",
         "solid",
-        "open",
-        "open",
-        "solid"
+        "solid",
+        "open"
+      ],
+      "events": [
+        {
+          "id": "dialog",
+          "param": "loot"
+        }
       ]
     },
     {
@@ -1369,7 +1387,7 @@
       "walls": [
         "solid",
         "solid",
-        "solid",
+        "open",
         "open"
       ],
       "props": {
@@ -1514,7 +1532,7 @@
         "open",
         "open",
         "open",
-        "open"
+        "solid"
       ]
     },
     {
@@ -2343,6 +2361,32 @@
         "open",
         "open",
         "open"
+      ]
+    }
+  ],
+  "initial_entities": [
+    {
+      "type": "chest1",
+      "pos": [
+        3,
+        9,
+        3
+      ]
+    },
+    {
+      "type": "chest2",
+      "pos": [
+        3,
+        7,
+        1
+      ]
+    },
+    {
+      "type": "chest3",
+      "pos": [
+        4,
+        7,
+        1
       ]
     }
   ],

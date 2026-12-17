@@ -40,8 +40,9 @@ import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals
 import { addItem, applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_POTS, maxElementalAffinity, xpToLevel } from './mechanics';
 import { msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
-import { randInt, takeMonsterEgg } from './play';
+import { autosave, randInt, takeMonsterEgg } from './play';
 import { statusPush } from './status';
+import { ITEM_NAMES } from './uiaction_inventory';
 
 const { floor, round } = Math;
 
@@ -107,6 +108,17 @@ function killEntWhereIStand(type_id: string): void {
   let ents = entitiesAt(api.pos, api.getFloor(), true);
   ents = ents.filter((ent) => {
     return ent.type_id === type_id;
+  });
+  if (ents.length) {
+    entityManager().deleteEntity(ents[0].id, 'story');
+  }
+}
+
+function killChestWhereIStand(): void {
+  let api = crawlerScriptAPI();
+  let ents = entitiesAt(api.pos, api.getFloor(), true);
+  ents = ents.filter((ent) => {
+    return ent.is_chest;
   });
   if (ents.length) {
     entityManager().deleteEntity(ents[0].id, 'story');
@@ -265,6 +277,7 @@ crawlerScriptRegisterEvent({
   when: CrawlerScriptWhen.POST,
   map_icon: CrawlerScriptEventMapIcons.NONE,
   func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
+    autosave();
     let params = param.split(' ');
     let floor_target = Number(params[0]);
     if (!floor_target || !isInteger(floor_target)) {
@@ -282,6 +295,7 @@ crawlerScriptRegisterEvent({
   when: CrawlerScriptWhen.POST,
   map_icon: CrawlerScriptEventMapIcons.NONE,
   func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
+    autosave();
     let params = param.split(' ');
     let rot = parseRot(params[0]);
     let town_pos = myEnt().data.town_pos;
@@ -291,7 +305,21 @@ crawlerScriptRegisterEvent({
 });
 
 
+dialogIconsRegister({
+  loot: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
+    return onetimeEvent(true) ? 'icon_chest' : null;
+  },
+});
+
 dialogRegister({
+  loot: function (param: string) {
+    if (onetimeEvent()) {
+      let id = param || ['healpot', 'skillpot'][randInt(2)];
+      killChestWhereIStand();
+      addItem(id, 1);
+      statusPush(`+1 ${ITEM_NAMES[id]}`);
+    }
+  },
   danger: function () {
     dialogPush({
       text: 'WARNING: This button immediately initiates a [c=cyansh]random encounter[/c].\n\n' +
@@ -317,7 +345,7 @@ dialogRegister({
         if (xp_next !== undefined) {
           if (char.xp >= xp_next) {
             buttons.push({
-              label: `${char.name} (${ii+1}) L${char.level} -> L${char.level + 1}`,
+              label: `${char.name} L${char.level} -> L${char.level + 1}`,
               cb: function () {
                 let old_stats = {
                   ...char,
@@ -361,7 +389,7 @@ dialogRegister({
     });
     dialogPush({
       name: 'training',
-      text: 'Welcome to the Training Hall!\n\nIf any of your party is ready to gain a level, we\'ll show them the way!' +
+      text: 'Welcome to the Training Hall!' +
       '\n\nWho\'s ready for training?',
       buttons,
     });
@@ -375,21 +403,13 @@ dialogRegister({
       counts[item.id] = (counts[item.id] || 0) + item.count;
     }
 
-    if ((counts.healpot || 0) < MAX_POTS) {
+    if ((counts.healpot || 0) < MAX_POTS || (counts.skillpot || 0) < MAX_POTS) {
       buttons.push({
-        label: '1 POTION OF HEALING',
+        label: 'CAN I GET SOME POTIONS?',
         cb: function () {
-          addItem('healpot', 1);
-          dialog('items');
-        }
-      });
-    }
-    if ((counts.skillpot || 0) < MAX_POTS) {
-      buttons.push({
-        label: '1 SKILL POTION',
-        cb: function () {
-          addItem('skillpot', 1);
-          dialog('items');
+          addItem('healpot', MAX_POTS - (counts.healpot || 0));
+          addItem('skillpot', MAX_POTS - (counts.skillpot || 0));
+          dialog('items2');
         }
       });
     }
@@ -400,11 +420,24 @@ dialogRegister({
     dialogPush({
       instant: !onetimeEvent(),
       name: 'items',
-      text: 'Welcome to Celeste\'s Emporium!\n\nYou have:' +
-        `\n\xA0\xA0${counts.healpot || 0}/${MAX_POTS} Potions of Healing` +
-        `\n\xA0\xA0${counts.skillpot || 0}/${MAX_POTS} Skill Potions` +
+      text: 'Welcome to Celeste\'s Emporium!' +
         '\n\nWhat\'ll it be?',
       buttons,
+    });
+  },
+  items2: function () {
+    let counts: TSMap<number> = {};
+    let { items } = myEnt().data;
+    for (let ii = 0; ii < items.length; ++ii) {
+      let item = items[ii];
+      counts[item.id] = (counts[item.id] || 0) + item.count;
+    }
+    dialogPush({
+      name: 'items',
+      text: `Sure!  You've now got ${counts.healpot} ${ITEM_NAMES.healpot} and ${counts.skillpot} ${ITEM_NAMES.skillpot}.`,
+      buttons: [{
+        label: 'THANKS!',
+      }],
     });
   },
   inn: function () {

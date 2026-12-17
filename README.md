@@ -40,19 +40,20 @@ Zones
 NEXT
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
   * balance:
+    * some fights against big single monsters (fixed encounter bosses?)
 * events for dungeon building:
   * add key to inventory
   * consume key to open door
-  * chest -> potion to inventory
   * dialog with portrait
     * -> leading to encounter
-* "Acquired cave key" should go into message log
+* "Acquired cave key" should go into message log - signs too?
 
 TODO
 * show max HP when targeting for a cure spell (also atk/def/etc for buffs?)
 * give and spend gold on potions? training? inn?
-* reduce danger growth rate dramatically after 10? battles
 * cat
+* when one party member uses Slow all and then another is immediately ready, the choiceList cursor is not resetting
+* when choosing a target and cancelling out, choicelist cursor should return to the spell we had selected
 
 MAYBE
 * make 4th slot a backup, can hide on combat screen, get 1 more row of Skill selection
@@ -72,3 +73,4 @@ Credits
 * https://free-images.com/display/st_paulinus_church_3.html
 * Character set from: https://craftpix.net/product/halfling-characters-pixel-art/
 * Bitfantasy Font (modified): https://nimblebeastscollective.itch.io/nb-pixel-font-bundle https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=4095
+* https://craftpix.net/product/premium-game-icons-of-fantasy-bags-chests-pack-10/
