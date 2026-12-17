@@ -20,7 +20,7 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
     level,
     hp: 10 * level,
     sp: 0,
-    atk: 2 + level * 6,
+    atk: 0 + level * 12,
     def: 2 + level * 6,
     elem: elem % 4,
     spd: 0,
@@ -38,7 +38,7 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
     hp: 14 * level,
   });
   push(level, 'Wergg', {
-    atk: 2 + level * 10,
+    atk: 2 + level * 14,
   });
   push(level, 'Rabbegg', {
     hp: 8 * level,
@@ -54,7 +54,7 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
       hp: 14 * level,
     });
     push(level, 'Sharp', {
-      atk: 2 + level * 10,
+      atk: 2 + level * 14,
     });
     push(level, 'Fast', {
       hp: 8 * level,

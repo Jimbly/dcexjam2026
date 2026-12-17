@@ -18,7 +18,6 @@ Zones
     fixed number of random encounters per floor, need to click to get more
 
 NEXT
-* final skills
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
   * balance:
     * enemies should probably hit harder or players have less life (and scale down healing)
