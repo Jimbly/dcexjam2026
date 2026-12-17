@@ -59,6 +59,48 @@ export function keyClear(name: string): void {
   crawlerScriptAPI().keyClear(name);
 }
 
+cmd_parse.register({
+  cmd: 'key_get',
+  help: 'Get a script key',
+  prefix_usage_with_help: true,
+  usage: '/key_get KEYNAME',
+  func: function (param, resp_func) {
+    if (!param) {
+      return resp_func('Usage: /key_get KEYNAME');
+    }
+    let v = keyGet(param);
+    resp_func(null, `Key "${param}" = ${v}`);
+  }
+});
+
+cmd_parse.register({
+  cmd: 'key_set',
+  help: 'Set a script key',
+  prefix_usage_with_help: true,
+  usage: '/key_set KEYNAME',
+  func: function (param, resp_func) {
+    if (!param) {
+      return resp_func('Usage: /key_set KEYNAME');
+    }
+    keySet(param);
+    resp_func(null, `Key "${param}" SET`);
+  }
+});
+
+cmd_parse.register({
+  cmd: 'key_clear',
+  help: 'Clear a script key',
+  prefix_usage_with_help: true,
+  usage: '/key_clear KEYNAME',
+  func: function (param, resp_func) {
+    if (!param) {
+      return resp_func('Usage: /key_clear KEYNAME');
+    }
+    keyClear(param);
+    resp_func(null, `Key "${param}" CLEARED`);
+  }
+});
+
 function killEntWhereIStand(type_id: string): void {
   let api = crawlerScriptAPI();
   let ents = entitiesAt(api.pos, api.getFloor(), true);
