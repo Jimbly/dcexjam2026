@@ -346,6 +346,7 @@ dialogRegister({
             let char = party[ii];
             if (char && char.hp) {
               char.hp = char.hp_max;
+              char.sp = char.sp_max;
             }
             if (char && !char.hp) {
               dead = char.name;

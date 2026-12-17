@@ -781,6 +781,20 @@ function finishTurn(turn_time: number): void {
   }
 }
 
+export function disambiguate(who: 'chars' | 'enemies', idx: number): string {
+  let list = combat_state[who];
+  let char = list[idx];
+  assert(char);
+  let name = char.name;
+  for (let ii = 0; ii < list.length; ++ii) {
+    if (ii !== idx && list[ii] && list[ii]!.name === name) {
+      name = `${name} (${idx + 1})`;
+    }
+  }
+
+  return `[c=${who}]${name}[/c]`;
+}
+
 function startMonsterAttack(idx: number): void {
   let { enemies, chars } = combat_state;
   let enemy = enemies[idx];
@@ -794,7 +808,7 @@ function startMonsterAttack(idx: number): void {
   let bonus = elemBonus(enemy.elem, target.elem);
   let damage = damageRaw(enemy.atk, target.def, bonus);
 
-  msgPush(`${enemy.name} (${idx+1}) hits ${target.name} (${target_idx + 1})` +
+  msgPush(`${disambiguate('enemies', idx)} hits ${disambiguate('chars', target_idx)}` +
     ` for [c=damage]${damage}[/c]` +
     (bonus !== 1 ? ` (x${bonus})` : ''));
 

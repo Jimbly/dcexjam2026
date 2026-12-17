@@ -20,7 +20,7 @@ export const ELEMENT_NAMES_SHORT = [
 
 export const MAX_LEVEL = 5;
 
-export const MAX_POTS = 10;
+export const MAX_POTS = 4;
 export const POTION_SIZE: TSMap<number> = {
   healpot: 20,
   skillpot: 10,
@@ -96,7 +96,7 @@ import { Optional, TSMap } from 'glov/common/types';
 import { capitalize, clamp, lerp } from 'glov/common/util';
 import { unreachable } from 'glov/common/verify';
 import { myEnt } from './client_entities';
-import { BaseBattleStats, CombatMechanicsState, EntCombatStats } from './combat';
+import { BaseBattleStats, CombatMechanicsState, disambiguate, EntCombatStats } from './combat';
 import { CharData } from './entity_game_client';
 
 const { abs, ceil, floor, max, min, pow, random, round } = Math;
@@ -156,7 +156,7 @@ function elementalAttack(elem: number | null, name: string, tier: number, target
     value_elem,
     desc: elem === null ?
       `Deals NON-ELEMENTAL damage equal to ${value_flat}` :
-      `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} + ${ELEMENT_NAMES[elem]} Affinity / 5`,
+      `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} + ${ELEMENT_NAMES[elem]}&nbsp;Affinity&nbsp;/&nbsp;5`,
   };
 }
 const SKILLSpre = {
@@ -484,6 +484,7 @@ export function skillApply(
   for (let ii = 0; ii < targets.length; ++ii) {
     let target_info = targets[ii];
     let target = target_info[2];
+    let target_name = disambiguate(target_info[0], target_info[1]);
     if (skill.effect === 'damage') { // also healing
       let eff_elem: null | number;
       if (skill.elem === null) {
@@ -506,14 +507,14 @@ export function skillApply(
       target.hp = clamp(target.hp - damage, 0, target.hp_max);
       let msg_end: undefined | string;
       if (!target.hp) {
-        msg_end = `${target.name} (${target_info[1] + 1}) DIES!`;
+        msg_end = `${target_name} DIES!`;
       }
       results.push({
         type: 'damage',
         team: target_info[0],
         who: target_info[1],
-        msg_start: `${char.name} ${damage < 0 ? '[c=cyansh]heals[/c]' : 'hits'}` +
-          ` ${target.name} (${target_info[1] + 1}) for [c=damage]${abs(damage)}[/c]` +
+        msg_start: `${disambiguate('chars', char_idx)} ${damage < 0 ? '[c=cyansh]heals[/c]' : 'hits'}` +
+          ` ${target_name} for [c=damage]${abs(damage)}[/c]` +
           (bonus !== 1 ? ` (x${bonus})` : ''),
         msg_end,
         value: damage,
@@ -544,8 +545,8 @@ export function skillApply(
         type: 'buff',
         team: target_info[0],
         who: target_info[1],
-        msg_start: `${char.name} ${is_buff ? '[c=cyansh]buffs[/c]' : 'debuffs'}` +
-          ` ${target.name}'s ${attrib.toUpperCase()} by [c=damage]${abs(orig_v - v)}[/c]`,
+        msg_start: `${disambiguate('chars', char_idx)} ${is_buff ? '[c=cyansh]buffs[/c]' : 'debuffs'}` +
+          ` ${target_name}'s ${attrib.toUpperCase()} by [c=damage]${abs(orig_v - v)}[/c]`,
         value: abs(orig_v - v) * (is_buff ? 1 : -1),
       });
     } else {

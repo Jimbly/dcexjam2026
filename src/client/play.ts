@@ -217,6 +217,7 @@ import {
   style_cyan_on_black,
   style_dark,
   style_dead,
+  style_enemies,
   style_fire,
   style_hotkey,
   style_hotkey_on_white,
@@ -225,6 +226,7 @@ import {
   style_incoming_miss,
   style_light,
   style_magenta,
+  style_players,
   style_text,
   style_white,
   style_white_shadow,
@@ -1102,7 +1104,7 @@ function elemsForLoot(loot: LootInfo): JSVec4 {
   ret[elem] = base;
   elem ^= 1;
   ret[elem] = 0;
-  elem += 2;
+  elem = (elem + 2) % 4;
   if (randInt(2)) {
     elem ^= 1;
   }
@@ -2462,6 +2464,8 @@ export function playStartup(): void {
   markdownSetColorStyle('damage', style_buttontext);
   markdownSetColorStyle('magenta', style_magenta);
   markdownSetColorStyle('dead', style_dead);
+  markdownSetColorStyle('chars', style_players);
+  markdownSetColorStyle('enemies', style_enemies);
 
   markdownSetColorStyle('fire', style_fire);
   markdownSetColorStyle('ice', style_ice);

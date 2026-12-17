@@ -121,29 +121,47 @@ class ViewCharacterAction extends UIAction {
       y: y0 + h - uiButtonHeight() - 4,
       w: 80,
       z,
-      text: '[c=hotkey]Esc[/c] CLOSE',
+      text: `[c=hotkey]Esc[/c] ${this.mode === 'char' ? 'CLOSE' : 'BACK'}`,
       hotactions: ['cancel', 'party'],
+      hotkeys: this.mode === 'char' ? [] : [KEYS.V],
       pad_focusable: false,
       markdown: true,
     })) {
-      uiActionClear();
+      if (this.mode === 'char') {
+        uiActionClear();
+      } else {
+        this.mode = 'char';
+      }
     }
 
-    let vemw = 200;
-    if (buttonText({
-      x: x + w - 4 - vemw,
-      y: y0 + h - uiButtonHeight() - 4,
-      w: vemw,
-      z,
-      text: this.mode === 'char' ? '[c=hotkey]V[/c]iew Elemental Milestones' : '[c=hotkey]V[/c]iew Characters',
-      hotkey: KEYS.V,
-      pad_focusable: false,
-      markdown: true,
-    })) {
-      this.mode = this.mode === 'char' ? 'milestones' : 'char';
-      if (this.mode === 'milestones') {
-        this.elem_idx = battleStatsFromCharacter(char).elem;
+    if (this.mode === 'char') {
+      let vemw = 200;
+      if (buttonText({
+        x: x + w - 4 - vemw,
+        y: y0 + h - uiButtonHeight() - 4,
+        w: vemw,
+        z,
+        text: this.mode === 'char' ? '[c=hotkey]V[/c]iew Elemental Milestones' : '[c=hotkey]V[/c]iew Characters',
+        hotkey: KEYS.V,
+        pad_focusable: false,
+        markdown: true,
+      })) {
+        this.mode = this.mode === 'char' ? 'milestones' : 'char';
+        if (this.mode === 'milestones') {
+          this.elem_idx = battleStatsFromCharacter(char).elem;
+        }
       }
+    } else {
+      markdownAuto({
+        x,
+        y: y0 + h - uiButtonHeight() - 4,
+        h: uiButtonHeight(),
+        w: w - 8,
+        z,
+        align: ALIGN.VCENTER | ALIGN.HRIGHT,
+        font_style: style_buttontext,
+        text: '[c=hotkey]←[/c] / [c=hotkey]→[/c] CYCLE ELEMENTS',
+      });
     }
 
     let label_w = floor(w/2);
