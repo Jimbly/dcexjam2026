@@ -38,7 +38,7 @@ Elemental milestone bonuses
     L6: single target attack
     L9: SKILL: +10 ATK to all
     L12: +2 SP
-    L15: SKILL: ATK * 3/4 to one enemy
+    L15: SKILL: ATK * 1/2 to one enemy
     L18: SKILL: change enemy affinity to DRK
     L21: SKILL: ATK x2 to one
     L24: +2 SP

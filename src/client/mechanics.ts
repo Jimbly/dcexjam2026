@@ -99,9 +99,9 @@ import { myEnt } from './client_entities';
 import { BaseBattleStats, CombatMechanicsState, EntCombatStats } from './combat';
 import { CharData } from './entity_game_client';
 
-const { abs, floor, max, min, pow, random, round } = Math;
+const { abs, ceil, floor, max, min, pow, random, round } = Math;
 
-export type SkillEffect = 'damage' | 'haste';
+export type SkillEffect = 'damage' | 'haste' | 'buff';
 
 export type Team = 'enemies' | 'chars';
 
@@ -116,8 +116,15 @@ export type Skill = {
   value_scaled?: number; // scales by char's ATK vs DEF calculated damage
   value_flat?: number; // flat value to add to damage/etc
   value_elem?: number; // scales by char's elemental value
+  attrib?: 'atk' | 'def' | 'spd';
   effect: SkillEffect;
   desc: string;
+};
+
+const MIN_ATTRIB = {
+  atk: 1,
+  def: 1,
+  spd: -5,
 };
 
 function placeholder(id: string): Optional<Skill, 'id'> {
@@ -242,13 +249,70 @@ const SKILLSpre = {
     value_flat: -10,
     desc: 'Heals all allies for 10 HP.',
   },
-  debuffdefall: placeholder('debuffdefall'),
-  buffatkone: placeholder('buffatkone'),
-  buffatkall: placeholder('buffatkall'),
+  debuffdefall: {
+    name: 'Discourage',
+    time: 7,
+    sp: 1,
+    targets: 'enemies',
+    targets_all: true,
+    effect: 'buff',
+    value_scaled: 0.5,
+    attrib: 'def',
+    desc: 'Reduces the DEF of all enemies by half.',
+  },
+  buffatkone: {
+    name: 'Boost',
+    time: 9,
+    sp: 2,
+    targets: 'chars',
+    effect: 'buff',
+    attrib: 'atk',
+    value_scaled: 2,
+    desc: 'Doubles the ATK of one ally.',
+  },
+  buffatkall: {
+    name: 'Encourage',
+    time: 4,
+    sp: 1,
+    targets: 'chars',
+    targets_all: true,
+    effect: 'buff',
+    attrib: 'atk',
+    value_flat: 10,
+    desc: 'Increases the ATK of all allies by 10.',
+  },
+  buffdefall: {
+    name: 'Taunt',
+    time: 5,
+    sp: 2,
+    targets: 'chars',
+    targets_all: true,
+    effect: 'buff',
+    attrib: 'def',
+    value_flat: 10,
+    desc: 'Increases the DEF of all allies by 10.',
+  },
+  buffdefone: {
+    name: 'Guard',
+    time: 9,
+    sp: 2,
+    targets: 'chars',
+    effect: 'buff',
+    attrib: 'def',
+    value_scaled: 2,
+    desc: 'Doubles the DEF of one ally.',
+  },
+  debuffatkone: {
+    name: 'Weaken',
+    time: 7,
+    sp: 2,
+    targets: 'enemies',
+    effect: 'buff',
+    attrib: 'atk',
+    value_scaled: 0.5,
+    desc: 'Reduces the ATK of an enemy by half',
+  },
 
-  buffdefall: placeholder('buffdefall'),
-  buffdefone: placeholder('buffdefone'),
-  debuffatkone: placeholder('debuffatkone'),
   mkfire: placeholder('mkfire'),
   mkice: placeholder('mkice'),
   mklight: placeholder('mklight'),
@@ -349,8 +413,10 @@ function isValidTarget(state: CombatMechanicsState, skill: Skill, thing: EntComb
   }
 
   if (skill.effect === 'haste') {
-    if (thing.t <= state.t) {
-      return false;
+    if (skill.value_flat! > 0) {
+      if (thing.t <= state.t) {
+        return false;
+      }
     }
   }
 
@@ -398,6 +464,7 @@ export function skillGetTargets(
   return targets;
 }
 
+// Only for player-initiated skills
 export function skillApply(
   state: CombatMechanicsState,
   char: EntCombatStats,
@@ -445,7 +512,7 @@ export function skillApply(
         type: 'damage',
         team: target_info[0],
         who: target_info[1],
-        msg_start: `${char.name} (${char_idx + 1}) ${damage < 0 ? '[c=cyansh]heals[/c]' : 'hits'}` +
+        msg_start: `${char.name} ${damage < 0 ? '[c=cyansh]heals[/c]' : 'hits'}` +
           ` ${target.name} (${target_info[1] + 1}) for [c=damage]${abs(damage)}[/c]` +
           (bonus !== 1 ? ` (x${bonus})` : ''),
         msg_end,
@@ -454,6 +521,33 @@ export function skillApply(
     } else if (skill.effect === 'haste') {
       assert(skill.value_flat);
       target.t = max(state.t, target.t - skill.value_flat);
+    } else if (skill.effect === 'buff') {
+      let attrib = skill.attrib;
+      assert(attrib);
+      let v = target[attrib];
+      let orig_v = v;
+      if (skill.value_flat) {
+        v += skill.value_flat;
+      }
+      if (skill.value_scaled) {
+        v *= skill.value_scaled;
+        if (skill.value_scaled < 1) {
+          v = floor(v);
+        } else {
+          v = ceil(v);
+        }
+      }
+      v = max(MIN_ATTRIB[attrib], v);
+      target[attrib] = v;
+      let is_buff = target_info[0] === 'chars';
+      results.push({
+        type: 'buff',
+        team: target_info[0],
+        who: target_info[1],
+        msg_start: `${char.name} ${is_buff ? '[c=cyansh]buffs[/c]' : 'debuffs'}` +
+          ` ${target.name}'s ${attrib.toUpperCase()} by [c=damage]${abs(orig_v - v)}[/c]`,
+        value: abs(orig_v - v) * (is_buff ? 1 : -1),
+      });
     } else {
       unreachable(skill.effect);
     }
