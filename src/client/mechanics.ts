@@ -229,6 +229,7 @@ const SKILLSpre = {
     targets: 'chars',
     effect: 'damage',
     value_flat: -20,
+    elem: null,
     desc: 'Heals an ally for 20 HP.',
   },
   cureall: {
@@ -238,8 +239,9 @@ const SKILLSpre = {
     targets: 'chars',
     targets_all: true,
     effect: 'damage',
-    value_flat: -10,
-    desc: 'Heals all allies for 10 HP.',
+    value_flat: -15,
+    elem: null,
+    desc: 'Heals all allies for 15 HP.',
   },
   debuffdefall: {
     name: 'Discourage',

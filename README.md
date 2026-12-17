@@ -16,39 +16,43 @@ Zones
     M floors each, with higher level monster on the way down
     shortcuts unlocked from other side to quickly get down levels
     fixed number of random encounters per floor, need to click to get more
-  Zone A - 11+
-    1: all L1
+  Zone A - cave
+    11: all L1
       can get to most of floor, find: Key B1, door A1
-    2: all L2
-    3: all L2
+    12: all L2
+    13: L2.25
       find reward, key C2
-  Zone B - 21+
-    1: 1/3 L2
+  Zone B - ruins
+    21: 1.333
       most of floor behind door B1, find Key C1
       door B2 blocks stairs down
-    2: all L4
-    3: all L4
+    22: all L4
+    23: all L4
       final reward
-  Zone C - 31+
-    1: 2/3 L2
+  Zone C - old church
+    31: 1.6667
       most of door behind C1, find key A1
-    2: 1/3 L3
+    32: 2.3333
       most behind door C2
-    3: all L3
+    33: all L3
       reward, find key B2
 
 NEXT
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
   * balance:
     * some fights against big single monsters (fixed encounter bosses?)
+    * floor 11 felt a little larger than needed
+  * place fixed encounters (with story) on each level
+  * place 3 chests per level
 * events for dungeon building:
-  * add key to inventory
   * consume key to open door
   * dialog with portrait
     * -> leading to encounter
 * "Acquired cave key" should go into message log - signs too?
 
 TODO
+* score tracking
+* title screen
 * show max HP when targeting for a cure spell (also atk/def/etc for buffs?)
 * give and spend gold on potions? training? inn?
 * cat

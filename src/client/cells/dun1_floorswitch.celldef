@@ -1,0 +1,25 @@
+---
+open_vis: true
+map_view_detail_frame: icon_exclamation
+build_hide: true
+visuals:
+- pass: bg
+  type: simple_floor
+  opts:
+    atlas: dun1
+    tile: floor
+- pass: default
+  type: simple_floor
+  opts:
+    atlas: dun1
+    tile: floorswitch
+    scale: 0.5
+    detail_layer: 1
+- pass: bg
+  type: simple_ceiling
+  opts:
+    atlas: dun1
+    tile: ceiling
+replace:
+  - func: KEY
+    name: floorswitch_on

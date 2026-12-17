@@ -2061,7 +2061,7 @@ function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
     msgPush('step', '&nbsp;');
     // msgClear('combat');
     // msgClear('loot');
-    let danger_delta = floorIsTown() ? -0.1 : 0.1 * (0.5 + random() * 0.5);
+    let danger_delta = floorIsTown() ? -0.1 : 0.05 * (0.5 + random() * 0.5);
     let { data } = myEnt();
     let { victories_per_floor, floor: floor_id } = data;
     if (victories_per_floor[floor_id] && victories_per_floor[floor_id] >= MAX_FIGHTS_PER_FLOOR) {

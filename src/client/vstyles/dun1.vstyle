@@ -5,9 +5,11 @@ background_color: '#000000'
 fog_params:
 - 0.003
 - 0.0005
-- 2000.0
+- 20000.0
 cell_swaps:
   open: dun1_open
+  floorswitch: dun1_floorswitch
+  floorswitch_on: dun1_floorswitch_on
 wall_swaps:
   open: dun1_open
   door: dun1_door
@@ -18,6 +20,5 @@ wall_swaps:
   solid: dun1_solid
   stairs_in: dun1_exit
   stairs_out: dun1_exit
-  # floorswitch: demo_floorswitch
   door_locked: dun1_door_locked
   door_locked_unlocked: dun1_door_locked_unlocked

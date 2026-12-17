@@ -1,4 +1,5 @@
 import assert from 'assert';
+import { MODE_DEVELOPMENT } from 'glov/client/client_config';
 import {
   mashString,
   randCreate,
@@ -32,7 +33,6 @@ import {
 import { dialog } from './dialog_system';
 import { statusSet } from './status';
 import { TEXT } from './text';
-import { USERKEYS } from './uiaction_inventory';
 
 export type CrawlerScriptLocalData = {
   keys?: string[];
@@ -91,10 +91,13 @@ class CrawlerScriptAPIClientBase {
   status(key: string, message: string): void {
     let text = TEXT as TSMap<string>;
     if (message.indexOf('|') !== -1) {
+      if (!MODE_DEVELOPMENT) { // hide key pickup/etc messages
+        return;
+      }
       let keys = message.split('|');
       if (text[keys[0]]) {
         let param = keys[1];
-        param = (USERKEYS as TSMap<string>)[param] || param;
+        // param = (USERKEYS as TSMap<string>)[param] || param;
         message = text[keys[0]]!.replace('{PARAM1}', param);
       }
     }

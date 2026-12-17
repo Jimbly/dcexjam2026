@@ -5,7 +5,7 @@ background_img: backdrop_sky_cm
 fog_params:
 - 0.003
 - 0.0005
-- 2000.0
+- 20000.0
 cell_swaps:
   open: town_open
 wall_swaps:

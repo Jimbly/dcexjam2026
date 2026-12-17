@@ -42,7 +42,7 @@ import { msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
 import { autosave, randInt, takeMonsterEgg } from './play';
 import { statusPush } from './status';
-import { ITEM_NAMES } from './uiaction_inventory';
+import { ITEM_NAMES, USERKEYS } from './uiaction_inventory';
 
 const { floor, round } = Math;
 
@@ -72,6 +72,17 @@ cmd_parse.register({
     }
     let v = keyGet(param);
     resp_func(null, `Key "${param}" = ${v}`);
+  }
+});
+
+cmd_parse.register({
+  cmd: 'key_list',
+  help: 'List active script keys',
+  prefix_usage_with_help: true,
+  usage: '/key_list',
+  func: function (param, resp_func) {
+    let data = crawlerScriptAPI().localDataGet();
+    resp_func(null, `Keys = ${(data.keys || []).join(' ')}`);
   }
 });
 
@@ -309,6 +320,9 @@ dialogIconsRegister({
   loot: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
     return onetimeEvent(true) ? 'icon_chest' : null;
   },
+  key: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
+    return keyGet(param) ? null : 'icon_chest';
+  },
 });
 
 dialogRegister({
@@ -319,6 +333,13 @@ dialogRegister({
       addItem(id, 1);
       statusPush(`+1 ${ITEM_NAMES[id]}`);
     }
+  },
+  key: function (param: string) {
+    if (!keyGet(param)) {
+      keySet(param);
+      statusPush(`Acquired ${(USERKEYS as TSMap<string>)[param] || param}`);
+    }
+    killChestWhereIStand();
   },
   danger: function () {
     dialogPush({

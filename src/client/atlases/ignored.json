@@ -7,6 +7,11 @@
     "demo/dngn_enter_shop",
     "demo/lair0",
     "demo/marble_wall7",
-    "utumno/skeleton"
+    "utumno/skeleton",
+    "dun1/egg-full",
+    "dun1/egg-left",
+    "dun1/egg-right",
+    "dun1/egg-top",
+    "dun1/egg-firsttwo"
   ]
 }
