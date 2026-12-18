@@ -43,6 +43,7 @@ import { msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
 import { autosave, randInt, takeMonsterEgg } from './play';
 import { statusPush } from './status';
+import { showHighScores } from './title';
 import { ITEM_NAMES, USERKEYS } from './uiaction_inventory';
 
 const { floor, round } = Math;
@@ -352,6 +353,7 @@ dialogIconsRegister({
 dialogRegister({
   loot: function (param: string) {
     if (onetimeEvent()) {
+      myEnt().data.event_count++;
       let id = param || ['healpot', 'skillpot'][randInt(2)];
       killChestWhereIStand();
       addItem(id, 1);
@@ -360,6 +362,7 @@ dialogRegister({
   },
   key: function (param: string) {
     if (!keyGet(param)) {
+      myEnt().data.event_count++;
       keySet(param);
       msgPush('loot', `Acquired [c=cyansh]${(USERKEYS as TSMap<string>)[param] || param}[/c]`);
     }
@@ -371,6 +374,7 @@ dialogRegister({
         if (ran) {
           crawlerController().forceMoveBackwards();
         } else {
+          myEnt().data.event_count++;
           onetimeEvent();
         }
       });
@@ -432,6 +436,11 @@ dialogRegister({
                   ...battleStatsFromCharacter(char),
                 };
                 char.level++;
+                let hatchery_up = false;
+                if (char.level > myEnt().data.new_egg_level) {
+                  myEnt().data.new_egg_level = char.level;
+                  hatchery_up = true;
+                }
                 applyCharStats(char);
                 let new_stats = {
                   ...char,
@@ -452,7 +461,8 @@ dialogRegister({
                   instant: true,
                   text: `[c=cyansh]${char.name}[/c] gains ${changed.join(', ')}` +
                     (char.level <= 3 ? `\n\nNew maximum elemental affinity: [c=cyansh]${maxElementalAffinity(char.level)}[/c]` : '') +
-                    `\n\n${new_xp_next ? `XP to next level: [c=cyansh]${char.xp}/${new_xp_next}[/c]` : 'Now at [c=cyansh]MAX LEVEL[/c]!'}`,
+                    `\n\n${new_xp_next ? `XP to next level: [c=cyansh]${char.xp}/${new_xp_next}[/c]` : 'Now at [c=cyansh]MAX LEVEL[/c]!'}` +
+                    (hatchery_up ? `\n\nThe [c=cyansh]HATCHERY[/c] now gives L${char.level} eggs.` : ''),
                   buttons: [{
                     label: 'OKAY',
                     cb: 'train',
@@ -569,7 +579,7 @@ dialogRegister({
         }]
       });
     }
-    let { party } = myEnt().data;
+    let { party, new_egg_level } = myEnt().data;
     let num_chars = 0;
     let empty_slot = -1;
     let dead_slot = -1;
@@ -592,17 +602,17 @@ dialogRegister({
     if (empty_slot === -1) {
       empty_slot = dead_slot;
     }
-    if (num_chars < 2) {
+    if (num_chars < (new_egg_level === 1 ? 2 : 3)) {
       assert(empty_slot !== -1);
-      let mon_def = MONSTERS[randomMonster(1)];
+      let mon_def = MONSTERS[randomMonster(new_egg_level)];
       return dialogPush({
         name: 'hatchery',
-        text: `Your party is looking a little bleak, please take this [c=cyansh]Unhatched L1 ${ELEMENT_NAMES[mon_def.elem]} Egg[/c].`,
+        text: `Your party is looking a little bleak, please take this [c=cyansh]Unhatched L${new_egg_level} ${ELEMENT_NAMES[mon_def.elem]} Egg[/c].`,
         buttons: [{
           label: 'THANKS!',
           cb: function () {
             takeMonsterEgg(empty_slot, {
-              level: 1,
+              level: new_egg_level,
               monid: mon_def.id,
               elem: mon_def.elem,
             });
@@ -630,9 +640,15 @@ dialogRegister({
           let char = party[hatchable_slot];
           assert(char);
           char.unhatched = false;
+          let hatchery_up = false;
+          if (char.level > new_egg_level) {
+            hatchery_up = true;
+            myEnt().data.new_egg_level = char.level;
+          }
           dialogPush({
             name: 'hatchery',
-            text: `Your egg hatches into a L${char.level} ${char.name}!`,
+            text: `Your egg hatches into a L${char.level} ${char.name}!` +
+              (hatchery_up ? `\n\nGood news! The [c=cyansh]HATCHERY[/c] also now stocks L${char.level} eggs!`: ''),
             buttons: [{
               label: 'YAY',
               cb: 'hatchery',
@@ -696,7 +712,7 @@ dialogRegister({
     if (keyGet('reward3_placed')) {
       return dialogPush({
         name: 'mayor',
-        text: 'That\'s it!  You\'ve done it!  Our town is saved!',
+        text: 'That\'s it!  You\'ve done it!  Egg Haven is saved!',
         buttons: [{
           label: 'YAY',
           cb: function () {
@@ -706,8 +722,10 @@ dialogRegister({
               buttons: [{
                 label: 'YOU WIN!',
                 cb: function () {
+                  keySet('won');
                   autosave();
-                  // TODO: trigger high scores
+
+                  showHighScores();
                 }
               }],
             });

@@ -30,6 +30,10 @@ export const style_buttontext = fontStyle(null, {
   color: palette_font[COLOR_CYAN],
 });
 
+export const style_buttontext_on_cyan = fontStyle(style_buttontext, {
+  color: palette_font[COLOR_BLACK],
+});
+
 export const style_buttontext_focused = fontStyle(style_buttontext, {
   color: palette_font[COLOR_WHITE],
 });

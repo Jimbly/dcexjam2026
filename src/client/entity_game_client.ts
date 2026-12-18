@@ -96,6 +96,9 @@ export type EntityDataClient = {
   items: Item[];
   danger: number;
   victories_per_floor: Partial<Record<number, number>>;
+  new_egg_level: number;
+  event_count: number;
+  total_xp: number;
 
 } & EntityCrawlerDataCommon;
 
@@ -135,6 +138,15 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
       // fixups for development
       if (!data.danger) {
         data.danger = 0;
+      }
+      if (!data.event_count) {
+        data.event_count = 0;
+      }
+      if (!data.total_xp) {
+        data.total_xp = 0;
+      }
+      if (!data.new_egg_level) {
+        data.new_egg_level = 1;
       }
       if (!data.victories_per_floor) {
         data.victories_per_floor = {};

@@ -3,6 +3,7 @@
 import assert from 'assert';
 import { autoAtlasTextureOpts } from 'glov/client/autoatlas';
 import { bindUIStartup } from 'glov/client/bind_ui';
+import * as camera2d from 'glov/client/camera2d';
 import { ChatUI, chatUICreate, chatUISetFontStyles } from 'glov/client/chat_ui';
 import { MODE_DEVELOPMENT, platformGetID } from 'glov/client/client_config';
 import { cmd_parse } from 'glov/client/cmds';
@@ -17,14 +18,16 @@ import {
 import { netInit } from 'glov/client/net';
 import * as settings from 'glov/client/settings';
 import { settingsPush, settingsSet } from 'glov/client/settings';
-import { shadersSetInternalDefines } from 'glov/client/shaders';
+import { shaderCreate, shadersSetInternalDefines } from 'glov/client/shaders';
 import { SPOT_NAVTYPE_SIMPLE, spotSetAutofocusNonPad, spotSetNavtype } from 'glov/client/spot';
 import { spriteSetGet } from 'glov/client/sprite_sets';
-import { textureDefaultFilters } from 'glov/client/textures';
+import { Shader, Sprite, spriteCreate, spriteQueueRaw4, Texture } from 'glov/client/sprites';
+import { textureBlack, textureDefaultFilters } from 'glov/client/textures';
+import * as transition from 'glov/client/transition';
 import { uiSetPanelColor } from 'glov/client/ui';
 import * as ui from 'glov/client/ui';
 import { getURLBase } from 'glov/client/urlhash';
-import { v4copy } from 'glov/common/vmath';
+import { v4copy, vec4 } from 'glov/common/vmath';
 import { aiStartup } from './ai';
 // import './client_cmds.js'; // for side effects
 import { buildModeActive, crawlerBuildModeStartup } from './crawler_build_mode';
@@ -39,9 +42,9 @@ import { palette, palette_packed } from './palette';
 import { playStartup } from './play';
 import { SOUND_DATA } from './sound_data';
 import { style_buttontext, style_buttontext_focused, style_white, style_white_shadow } from './styles';
-import { titleInit, titleStartup } from './title';
+import { stateHighScores, titleInit, titleStartup } from './title';
 
-const { round } = Math;
+const { min, round } = Math;
 
 Z.BACKGROUND = 1;
 Z.CONTROLLER_FADE = 5;
@@ -96,6 +99,78 @@ export function doRepalette(): void {
         },
       });
     });
+  }
+}
+
+let shader_dither_transition: Shader;
+let sprite_dither: Sprite;
+const dither_uvs = vec4(0, 0, game_width / 4, game_height / 4);
+
+function fadeDither(
+  fade_time: number,
+  updown: boolean,
+  z: number,
+  initial: Texture,
+  ms_since_start: number,
+  force_end: boolean
+): string {
+  let progress = min(ms_since_start / fade_time, 1);
+  let color = vec4(1, 1, 1, 1);
+  camera2d.setNormalized();
+
+  if (updown) {
+    if (progress < 0.5) {
+      let alpha = (0.5 - progress) * 2;
+      spriteQueueRaw4([textureBlack()],
+        0, 0, 0, 1,
+        1, 1, 1, 0,
+        z,
+        0, 1, 1, 0,
+        color);
+      spriteQueueRaw4([initial, sprite_dither.texs[0]],
+        0, 0, 0, 1,
+        1, 1, 1, 0,
+        z + 0.1,
+        0, 1, 1, 0,
+        color, shader_dither_transition, {
+          uv_scale: dither_uvs,
+          dither_param: [alpha],
+        });
+    } else {
+      let alpha = (1 - progress) * 2;
+      spriteQueueRaw4([textureBlack(), sprite_dither.texs[0]],
+        0, 0, 0, 1,
+        1, 1, 1, 0,
+        z + 0.1,
+        0, 1, 1, 0,
+        color, shader_dither_transition, {
+          uv_scale: dither_uvs,
+          dither_param: [alpha],
+        });
+    }
+  } else {
+    let alpha = 1 - progress;
+    spriteQueueRaw4([initial, sprite_dither.texs[0]],
+      0, 0, 0, 1,
+      1, 1, 1, 0,
+      z,
+      0, 1, 1, 0,
+      color, shader_dither_transition, {
+        uv_scale: dither_uvs,
+        dither_param: [alpha],
+      });
+  }
+
+  if (force_end || progress === 1) {
+    return transition.REMOVE;
+  }
+  return transition.CONTINUE;
+}
+
+const TRANSITION_TIME = 250;
+export function queueTransitionDither(time?: number): void {
+  if (engine.getFrameIndex() > 1) {
+    transition.queue(Z.TRANSITION_FINAL, fadeDither.bind(null, time || TRANSITION_TIME, false));
   }
 }
 
@@ -372,6 +447,13 @@ export function main(): void {
     fp: 'shaders/repalette.fp',
   });
 
+  shader_dither_transition = shaderCreate('shaders/dither_transition.fp');
+  sprite_dither = spriteCreate({
+    name: 'dither',
+    wrap_s: gl.REPEAT,
+    wrap_t: gl.REPEAT,
+  });
+
   aiStartup({
     enemy_attack_func: function () {
       return false;
@@ -379,6 +461,10 @@ export function main(): void {
   });
 
   engine.addPreTickFunc(preTickFunc);
-  engine.setState(titleInit);
+  if (engine.debugDefineIsSet('HISCORE')) {
+    engine.setState(stateHighScores);
+  } else {
+    engine.setState(titleInit);
+  }
   titleStartup();
 }

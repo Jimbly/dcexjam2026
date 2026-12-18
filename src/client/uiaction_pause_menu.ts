@@ -10,7 +10,6 @@ import {
 } from 'glov/client/ui';
 import * as urlhash from 'glov/client/urlhash';
 import {
-  isLocal,
   isOnline,
 } from './crawler_entity_client';
 import { crawlerSaveGame, crawlerSavePlayTime } from './crawler_play';
@@ -18,7 +17,6 @@ import {
   game_width,
 } from './globals';
 import { queueTransition } from './play';
-import { statusPush } from './status';
 import {
   uiAction,
   UIAction,
@@ -72,16 +70,16 @@ class PauseMenuAction extends UIAction {
         bindUIOpen();
       },
     }];
-    if (isLocal()) {
-      items.push({
-        name: 'Save game',
-        cb: function () {
-          crawlerSaveGame('manual');
-          statusPush('Game saved.');
-          uiActionClear();
-        },
-      });
-    }
+    // if (isLocal()) {
+    //   items.push({
+    //     name: 'Save game',
+    //     cb: function () {
+    //       crawlerSaveGame('manual');
+    //       statusPush('Game saved.');
+    //       uiActionClear();
+    //     },
+    //   });
+    // }
     items.push({
       name: isOnline() ? 'Return to Title' : 'Save and Exit',
       cb: function () {
@@ -92,15 +90,15 @@ class PauseMenuAction extends UIAction {
         queueTransition();
       },
     });
-    if (isLocal()) {
-      items.push({
-        name: 'Exit without saving',
-        cb: function () {
-          urlhash.go('');
-          queueTransition();
-        },
-      });
-    }
+    // if (isLocal()) {
+    //   items.push({
+    //     name: 'Exit without saving',
+    //     cb: function () {
+    //       urlhash.go('');
+    //       queueTransition();
+    //     },
+    //   });
+    // }
 
     let volume_item = items[1];
     volume_item.value = settings.volume_sound;

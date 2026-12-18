@@ -233,6 +233,7 @@ import {
   style_white,
   style_white_shadow,
 } from './styles';
+import { setScore } from './title';
 import { uiActionClear, uiActionCurrent, uiActionTick } from './uiaction';
 import { deadOpen } from './uiaction_dead';
 import { inventoryOpen, ITEM_NAMES } from './uiaction_inventory';
@@ -668,6 +669,7 @@ export function addFloater(
 }
 
 export function autosave(): void {
+  setScore();
   if (engine.defines.NOAUTOSAVE) {
     if (engine.DEBUG) {
       statusPush('Skipped auto-save.').fade();
@@ -1221,6 +1223,7 @@ export function awardLoot(loot: LootInfo): void {
     if (char.xp < check_xp) {
       delta_xp = 1;
       char.xp += delta_xp;
+      myEnt().data.total_xp += delta_xp;
       gained.push(`+${delta_xp} [c=cyanish]XP[/c]`);
     }
 
@@ -2325,6 +2328,9 @@ export function playStartup(): void {
     town_pos: [0,0,10],
     floor: 10,
     danger: 0,
+    new_egg_level: 1,
+    event_count: 0,
+    total_xp: 0,
     victories_per_floor: {},
     items: [{
       id: 'healpot',

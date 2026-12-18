@@ -1,7 +1,7 @@
 DCEXJam2026 - Theme: (Stone Egg Image)
 ============================
 
-Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "TBD"
+Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "Egg Haven"
 
 Zones
   Zone A - cave
@@ -27,20 +27,21 @@ Zones
 
 NEXT
 * saving / loading / death flow
-  * track highest level party member we've had (during hatch and training) and give those at the hatchery
 * play through first 3 floors
   * balance:
     * some fights against big single monsters (fixed encounter bosses?)
     * floor 11 felt a little larger than needed
 
 TODO
-* score tracking
-* title screen
 * show max HP when targeting for a cure spell (also atk/def/etc for buffs?)
 * when choosing a target and cancelling out, choicelist cursor should return to the spell we had selected
 * more tilesets and decorate the dungeons
 * intro (after building out town)
 * other easter egg characters on floor 23
+* fullscreen hint
+
+WRAP UP
+* adjust border color
 
 MAYBE
 * add encounters and story bits to remaining floors
