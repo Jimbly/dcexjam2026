@@ -605,7 +605,75 @@ dialogRegister({
       keySet('reward3_placed');
       return dialog('sign', 'You place the idol fragment on the altar.  It begins to pulse and glow with a golden, err, maybe magenta... light.');
     }
-  }
+  },
+  mayor: function () {
+    if (keyGet('reward1') && !keyGet('mayor1')) {
+      keySet('mayor1');
+      return dialogPush({
+        name: 'mayor',
+        text: 'You found our idol?',
+        buttons: [{
+          label: 'WELL, A PART OF IT...',
+          cb: function () {
+            dialogPush({
+              name: 'mayor',
+              text: 'It\'s okay, I\'m sure it\'ll work if we get all the fragments.\n\nIt\'s magical, anyway, right?',
+              buttons: [{
+                label: 'SURE.',
+              }]
+            });
+          }
+        }]
+      });
+    }
+    if (keyGet('reward2_placed') && !keyGet('reward3')) {
+      return dialogPush({
+        name: 'mayor',
+        text: 'Just one more fragment left!  I bet it\'s in the depths of the old ruins.',
+        buttons: [{
+          label: 'I\'M ON IT!',
+        }]
+      });
+    }
+    if (keyGet('reward3_placed')) {
+      return dialogPush({
+        name: 'mayor',
+        text: 'That\'s it!  You\'ve done it!  Our town is saved!',
+        buttons: [{
+          label: 'YAY',
+          cb: function () {
+            dialogPush({
+              name: 'mayor',
+              text: 'THANKS FOR PLAYING',
+              buttons: [{
+                label: 'YOU WIN!',
+                cb: function () {
+                  autosave();
+                  // TODO: trigger high scores
+                }
+              }],
+            });
+          },
+        }]
+      });
+    }
+    if (keyGet('reward1_placed')) {
+      return dialogPush({
+        name: 'mayor',
+        text: 'Look in the old church for the second fragment.',
+        buttons: [{
+          label: 'OKAY',
+        }]
+      });
+    }
+    dialogPush({
+      name: 'mayor',
+      text: 'Please help restore our idol!\n\nThe thieves could not have gone far, not with so many wild monsters rampaging about...',
+      buttons: [{
+        label: 'OKAY',
+      }]
+    });
+  },
 });
 
 

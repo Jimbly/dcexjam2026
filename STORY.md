@@ -17,7 +17,9 @@ OH NO!  Someone stole the [c=cyansh]ANCIENT EGG IDOL[/c] in the night!
 Almost all of the monsters escaped into the nearby areas, please "pacify" them, and recover our missing idol, it must be around here somewhere.
 >> I WAS PROMISED A PET MONSTER.
 The [c=cyansh]HATCHERY[/c] probably has a few left that didn't escape, on account of having not yet hatched, maybe check there.
->> OKAY.
+>> OKAY...
+Feel free to find me in my office with the start on the door any time you want to talk.
+>> YEAH... I'LL DO THAT...
 
 stores open now
 

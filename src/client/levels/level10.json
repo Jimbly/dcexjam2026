@@ -1395,7 +1395,7 @@
       "id": "open",
       "walls": [
         "open",
-        "town_wall_wood",
+        "town_door-mayor",
         "open",
         "open"
       ]
@@ -1542,12 +1542,18 @@
       ]
     },
     {
-      "id": "town_indoors",
+      "id": "town_shop",
       "walls": [
         "solid",
-        "open",
+        "solid",
         "town_wall_wood",
-        "town_wall_wood"
+        "town_door-mayor"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "mayor"
+        }
       ]
     },
     {
@@ -1715,7 +1721,7 @@
         "open",
         "town_wall_wood",
         "town_wall_wood",
-        "open"
+        "solid"
       ]
     },
     {
