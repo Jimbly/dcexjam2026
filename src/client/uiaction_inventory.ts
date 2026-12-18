@@ -41,6 +41,7 @@ import {
   game_height,
   game_width,
 } from './globals';
+import { queueTransitionDither } from './main';
 import { addItem, MAX_POTS } from './mechanics';
 import { startPotion } from './play';
 import {
@@ -117,6 +118,7 @@ class InventoryAction extends UIAction {
       pad_focusable: false,
       markdown: true,
     })) {
+      queueTransitionDither();
       uiActionClear();
     }
 
@@ -209,6 +211,7 @@ InventoryAction.prototype.dim_music = 1;
 
 export function inventoryOpen(): void {
   new_items = {};
+  queueTransitionDither();
   uiAction(new InventoryAction());
 }
 

@@ -2532,6 +2532,7 @@ export function playStartup(): void {
 
   markdownSetColorStyle('hotkey', style_hotkey);
   markdownSetColorStyle('hotkeyw', style_hotkey_on_white);
+  markdownSetColorStyle('cyan', style_cyan);
   markdownSetColorStyle('cyansh', style_buttontext);
   markdownSetColorStyle('damage', style_buttontext);
   markdownSetColorStyle('magenta', style_magenta);

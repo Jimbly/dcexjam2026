@@ -32,8 +32,6 @@ NEXT
     * floor 11 felt a little larger than needed
 
 TODO
-* show max HP when targeting for a cure spell (also atk/def/etc for buffs?)
-* when choosing a target and cancelling out, choicelist cursor should return to the spell we had selected
 * more tilesets and decorate the dungeons
 * intro (after building out town)
 * other easter egg characters on floor 23

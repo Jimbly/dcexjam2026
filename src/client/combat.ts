@@ -69,6 +69,7 @@ import {
   style_cyan_on_black,
   style_dead,
   style_escaped,
+  style_magenta,
   style_white,
   style_white_shadow,
 } from './styles';
@@ -122,6 +123,7 @@ type CombatState = CombatMechanicsState & {
   choosing_target: boolean;
   choosing_target_team: Team;
   choosing_target_skill?: Skill;
+  choosing_target_reset_index: number;
   chose_target: number;
   time_estimate: null | number;
   floaters: CombatFloater[];
@@ -156,6 +158,7 @@ let choice_list = {
   was_selected: false,
   style_selected: style_black_on_cyan,
   style_unselected: style_buttontext,
+  skip_next_reset: false,
 };
 export function choiceListInit(
   key: string,
@@ -187,8 +190,12 @@ export function choiceListInit(
   choice_list.was_selected = false;
   choice_list.did_something = false;
   if (autoResetSkippedFrames(`choicelist-${key}`)) {
-    choice_list.idx = 0;
-    choice_list.idx_including_skipped = 0;
+    if (choice_list.skip_next_reset) {
+      choice_list.skip_next_reset = false;
+    } else {
+      choice_list.idx = 0;
+      choice_list.idx_including_skipped = 0;
+    }
     spotFocusSteal({ key: `action${choice_list.idx}` } as SpotParam);
   }
   if (actionEdge('down')) {
@@ -201,6 +208,16 @@ export function choiceListInit(
     spotFocusSteal({ key: `action${choice_list.idx}` } as SpotParam);
     playSound('rollover');
   }
+}
+
+function choiceListRestorePos(pos: number): void {
+  choice_list.idx = pos >> 16;
+  choice_list.idx_including_skipped = pos & 0xFFFF;
+  choice_list.skip_next_reset = true;
+}
+
+function choiceListSavePos(): number {
+  return choice_list.idx << 16 | choice_list.idx_including_skipped;
 }
 
 export function choiceListSkip(): void {
@@ -275,22 +292,49 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
 }
 let floater_pos: TSMap<JSVec2> = {};
 
+function isHealSkill(skill?: Skill | null): boolean {
+  if (!skill) {
+    return false;
+  }
+  return skill.effect === 'damage' && skill.value_flat! < 0;
+}
+
 function drawPartyList(): void {
   let { data } = myEnt();
   let { party } = data;
-  let { active_player, chars, choosing_target, choosing_target_team } = combat_state;
+  let {
+    active_player,
+    chars,
+    choosing_target,
+    choosing_target_team,
+    choosing_target_skill,
+    skill_preview,
+  } = combat_state;
   if (choosing_target_team !== 'chars') {
     choosing_target = false;
   }
   let x0 = 162;
   let y = 29;
-  let cw = [
-    12, 1,
-    76, 2,
-    20, 5,
-    15, 2,
-    21, 1
+  let columns: [string, number, number][] = [
+    ['', 12, 1],
+    ['PARTY', 76, 2],
   ];
+  let is_heal =
+    choosing_target && isHealSkill(choosing_target_skill) ||
+    isHealSkill(skill_preview) && skill_preview!.targets_all;
+  if (is_heal) {
+    columns.push(['HP', 20+21+1, 5]);
+    columns.push(['SP', 15, 2]);
+  } else {
+    columns.push(['HP', 20, 5]);
+    columns.push(['SP', 15, 2]);
+    columns.push(['El', 21, 1]);
+  }
+  let cw: number[] = [];
+  for (let ii = 0; ii < columns.length; ++ii) {
+    cw.push(columns[ii][1]);
+    cw.push(columns[ii][2]);
+  }
   let cx = [x0];
   for (let ii = 1; ii < cw.length; ++ii) {
     cx[ii] = cx[ii-1] + cw[ii-1];
@@ -301,30 +345,17 @@ function drawPartyList(): void {
     y,
     align: ALIGN.HCENTER,
   };
-  font.draw({
-    ...header,
-    x: cx[2],
-    w: cw[2],
-    text: 'PARTY',
-  });
-  font.draw({
-    ...header,
-    x: cx[4],
-    w: cw[4],
-    text: 'HP',
-  });
-  font.draw({
-    ...header,
-    x: cx[6],
-    w: cw[6],
-    text: 'SP',
-  });
-  font.draw({
-    ...header,
-    x: cx[8] + 1,
-    w: cw[8],
-    text: 'El',
-  });
+  for (let ii = 0; ii < columns.length; ++ii) {
+    let cdata = columns[ii];
+    if (cdata[0]) {
+      font.draw({
+        ...header,
+        x: cx[ii*2],
+        w: cw[ii*2],
+        text: cdata[0],
+      });
+    }
+  }
   y += FONT_HEIGHT;
   let max_char_idx = -1;
   for (let ii = 0; ii < chars.length; ++ii) {
@@ -407,31 +438,40 @@ function drawPartyList(): void {
         let { hp, hp_max, sp, sp_max, elem } = char;
         hp = floor(blend(`php${ii}`, hp));
         if (hp) {
-          font.draw({
-            text: `${hp}`,
-            color: palette_font[hp === hp_max ? COLOR_CYAN : defending ? COLOR_BLACK : COLOR_MAGENTA],
-            x: cx[4],
-            w: cw[4],
-            y,
-            align: ALIGN.HCENTER,
-          });
-          minibar(cx[4], y + 9, cw[4], hp, hp_max);
-          font.draw({
-            text: `${sp}`,
-            color: palette_font[sp === sp_max ? COLOR_CYAN : defending ? COLOR_BLACK : COLOR_MAGENTA],
-            x: cx[6],
-            w: cw[6],
-            y,
-            align: ALIGN.HCENTER,
-          });
-          minibar(cx[6], y + 9, cw[6], sp, sp_max);
-          markdownAuto({
-            text: ELEMENT_NAMES_SHORT[elem],
-            x: cx[8] + 2,
-            w: cw[8],
-            y,
-            align: ALIGN.HCENTER,
-          });
+          for (let jj = 2; jj < columns.length; ++jj) {
+            let cdata = columns[jj];
+            let v;
+            let style;
+            let xx = cx[jj * 2];
+            let ww = cw[jj * 2];
+            if (cdata[0] === 'HP') {
+              if (is_heal) {
+                v = `${hp}[c=cyan]/${hp_max}[/c]`;
+              } else {
+                v = `${hp}`;
+              }
+              style = hp === hp_max ? style_cyan : defending ? style_black : style_magenta;
+              minibar(xx, y + 9, ww, hp, hp_max);
+            } else if (cdata[0] === 'SP') {
+              v = `${sp}`;
+              style = sp === sp_max ? style_cyan : defending ? style_black : style_magenta;
+              minibar(xx, y + 9, ww, sp, sp_max);
+            } else if (cdata[0] === 'El') {
+              xx += 2;
+              v = ELEMENT_NAMES_SHORT[elem];
+            } else {
+              v = '?';
+              style = style_white;
+            }
+            markdownAuto({
+              text: v,
+              font_style: style,
+              x: xx,
+              w: ww,
+              y,
+              align: ALIGN.HCENTER,
+            });
+          }
         } else {
           font.draw({
             text: party_char.char_type === 'hero' ? 'DOWN' : 'DEAD',
@@ -608,7 +648,7 @@ function orderEnts(): 'won' | 'lost' | 'escaped' | null {
 }
 
 const TICK_W = {
-  'tick-none': 1,
+  'tick-none': 2,
   'tick-plusone': 3,
   'tick-one': 5,
 };
@@ -1005,6 +1045,7 @@ function playerChoice(): void {
       })) {
         combat_state.time_estimate = choosing_target_skill.time || null; // keep it so as not to flicker
         combat_state.choosing_target = false;
+        choiceListRestorePos(combat_state.choosing_target_reset_index);
       }
 
       if (choosing_target_skill.desc) {
@@ -1041,6 +1082,7 @@ function playerChoice(): void {
       combat_state.choosing_target = true;
       combat_state.choosing_target_team = 'enemies';
       combat_state.choosing_target_skill = skill_basic;
+      combat_state.choosing_target_reset_index = 0;
       combat_state.chose_target = -1;
     }
 
@@ -1081,6 +1123,7 @@ function playerChoice(): void {
             combat_state.choosing_target = true;
             combat_state.choosing_target_team = skill.targets;
             combat_state.choosing_target_skill = skill;
+            combat_state.choosing_target_reset_index = choiceListSavePos();
             combat_state.chose_target = -1;
           }
         }
@@ -1093,7 +1136,7 @@ function playerChoice(): void {
     spriteClipPop();
     if (skill_to_show) {
       showSkillSummary(skill_to_show);
-      if (skill_to_show.effect === 'haste' && skill_to_show.targets_all) {
+      if (skill_to_show.targets_all && (skill_to_show.effect === 'haste' || isHealSkill(skill_to_show))) {
         combat_state.skill_preview = skill_to_show;
         combat_state.skill_preview_target = -1;
       }
@@ -1459,6 +1502,7 @@ function combatStartInternal(foe: string, callback?: (ran: boolean) => void): vo
     choosing_target: false,
     choosing_target_team: 'enemies',
     chose_target: -1,
+    choosing_target_reset_index: 0,
     time_estimate: null,
     floaters: [],
     skill_preview: null,
