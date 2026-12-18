@@ -668,7 +668,9 @@ export function addFloater(
   }
 }
 
+let autosave_countdown = 10;
 export function autosave(): void {
+  autosave_countdown = 10;
   setScore();
   if (engine.defines.NOAUTOSAVE) {
     if (engine.DEBUG) {
@@ -2032,19 +2034,25 @@ function onEnterCell(pos: Vec2): void {
   }
 
   let level = crawlerGameState().level;
-  // let cell = level?.getCell(new_pos[0], new_pos[1]);
-  // let target_is_event = cell && cell.props && cell.props.noai;
   let cell = level?.getCell(pos[0], pos[1]);
-  let source_is_anything = cell && (cell.desc.auto_evict || cell.props && !empty(cell.props));
+  let target_is_anything = cell && (cell.desc.auto_evict ||
+    cell.props && !empty(cell.props) ||
+    cell.events && cell.events.length
+  );
 
-  if (!source_is_anything && !floorIsTown()) {
+  let autosave_ok = !target_is_anything;
+  if (!target_is_anything && !floorIsTown()) {
     let { danger } = myEnt().data;
     if (danger > 1) {
       if (random() > 0.5) {
+        autosave_ok = false;
         combatStart('default');
         crawlerController().cancelQueuedMoves(false);
       }
     }
+  }
+  if (autosave_ok && autosave_countdown < 0) {
+    autosave();
   }
 }
 
@@ -2075,6 +2083,7 @@ function onPlayerMove(old_pos: Vec2, new_pos: Vec2): void {
     }
     data.danger = clamp(data.danger + danger_delta, 0, 1.1);
     crawlerTurnBasedMovePreStart();
+    --autosave_countdown;
   }
 }
 

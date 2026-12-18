@@ -26,7 +26,6 @@ Zones
       reward2, find key B2
 
 NEXT
-* saving / loading / death flow
 * play through first 3 floors
   * balance:
     * some fights against big single monsters (fixed encounter bosses?)

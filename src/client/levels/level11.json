@@ -4965,10 +4965,7 @@
         "solid",
         "open",
         "solid"
-      ],
-      "props": {
-        "noai": "1"
-      }
+      ]
     },
     {
       "id": "open",
