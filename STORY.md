@@ -35,15 +35,15 @@ f11d Encounter: "You won't ever find the idol that we've carefully hidden in the
 f11boss Boss before key: I am the [c=cyansh]GREAT RINALDO[/c] and I will die before you get this key to the ruins!
 
 # RUINS
-Encounter: Hey Rinaldo, did you bring us some more potions?
+f21a: Encounter: Hey Rinaldo, did you bring us some more potions?
 >> UMM... NO
 Hey, you're not Rinaldo!  Die, collaborator!
 
-Encounter: Many sickly monsters mill about here, clearly starved and hungry.  Before you can decide whether or not to put them out of their misery, they attack!
+f21b: Encounter: Many sickly monsters mill about here, clearly starved and hungry.  Before you can decide whether or not to put them out of their misery, they attack!
 
-Encounter: The battle cry of "For the cute little monsters!" rings in your ear before the fray is joined.
+f21c Encounter: The battle cry of "For the cute little monsters!" rings in your ear before the fray is joined.
 
-Boss before key: I am the [c=cyansh]AMAZING HUMPHREY[/c] and you cannot possibly defeat me and take this key!
+f21boss Boss before key: I am the [c=cyansh]AMAZING HUMPHREY[/c] and you cannot possibly defeat me and take this key!
 
 # CHURCH
 Encounter: Is that you, Hump?

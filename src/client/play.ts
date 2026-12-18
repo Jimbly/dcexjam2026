@@ -200,7 +200,7 @@ import {
   xpToLevel,
 } from './mechanics';
 import { msgClear, msgPush, msgRender } from './message_log';
-import { monsterById } from './monsters';
+import { monsterById, monsterByLevelAndElem } from './monsters';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -1156,9 +1156,12 @@ function postLooting(): void {
 export function takeMonsterEgg(char_idx: number, loot: LootInfo): void {
   let { party } = myEnt().data;
   let mondef = monsterById(loot.monid);
+  if (loot.monid.includes('boss')) {
+    mondef = monsterByLevelAndElem(loot.level, loot.elem);
+  }
   let char: CharData = {
     name: mondef.name,
-    char_type: loot.monid,
+    char_type: mondef.id,
     hp: 0,
     hp_max: 0,
     sp: 0,

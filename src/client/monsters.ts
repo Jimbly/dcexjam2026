@@ -23,23 +23,27 @@ function push(
   elem: number,
   override?: Partial<MonsterDef>
 ): void {
-  let bl = (bylevel[level] || 0);
-  bylevel[level] = bl + 1;
+  let lookuplevel = level;
+  if (special === 'boss') {
+    lookuplevel += 10;
+  }
+  let bl = (bylevel[lookuplevel] || 0);
+  bylevel[lookuplevel] = bl + 1;
   MONSTERS.push({
-    id: `l${level}${special === 'boss' ? 'boss' : String.fromCharCode('a'.charCodeAt(0) + bl)}`,
+    id: `l${level}${special === 'boss' ? 'boss' : ''}${String.fromCharCode('a'.charCodeAt(0) + bl)}`,
     name,
     level,
     hp: round(MONSTER_HP[level] * (
       special === 'tough' ? 1.4 :
       special === 'fast' ? 0.8 :
-      special === 'boss' ? 4 :
+      special === 'boss' ? 2 :
       1.0)),
     sp: 0,
     atk:
       special === 'sharp' ? 2 + level * 14 :
-      special === 'boss' ? 2 + level * 11 :
+      special === 'boss' ? 2 + level * 10 :
       2 + level * 9,
-    def: 2 + level * (special === 'armored' ? 10 : special === 'boss' ? 12 : 6),
+    def: 2 + level * (special === 'armored' ? 10 : special === 'boss' ? 8 : 6),
     elem,
     spd: special === 'fast' ? 2 :
       special === 'boss' ? 1 :
@@ -53,7 +57,6 @@ push(1, 'Turtlegg', 'armored', ELEMENT.ICE); // l1b
 push(1, 'Eggbear', 'tough', ELEMENT.LIGHT); // l1c
 push(1, 'Saheggin', 'sharp', ELEMENT.DARK); // l1d
 push(1, 'Rabbegg', 'fast', ELEMENT.LIGHT); // l1e
-push(1, 'Rinaldo', 'boss', ELEMENT.ICE); // l1boss
 
 push(2, 'Slimegg', 'normal', ELEMENT.FIRE); // l2a
 push(2, 'Lizegg', 'armored', ELEMENT.ICE); // l2b
@@ -61,6 +64,8 @@ push(2, 'Egglephant', 'tough', ELEMENT.LIGHT); // l2c
 push(2, 'Wergg', 'sharp', ELEMENT.FIRE); // l2d
 push(2, 'Shreggker', 'fast', ELEMENT.DARK); // l2e
 push(2, 'Dreggk', 'normal', ELEMENT.ICE); // l2f
+push(2, 'Rinaldo', 'boss', ELEMENT.ICE); // l2bossa
+push(2, 'Humphrey', 'boss', ELEMENT.DARK); // l2bossb
 
 push(3, 'Goreggon', 'normal', ELEMENT.DARK); // l3a
 push(3, 'Manticegg', 'armored', ELEMENT.ICE); // l3b
@@ -79,7 +84,7 @@ export function randomMonster(level: number): number {
   let opts = [];
   for (let ii = 0; ii < MONSTERS.length; ++ii) {
     let mon = MONSTERS[ii];
-    if (mon.level === level) {
+    if (mon.level === level && !mon.id.includes('boss')) {
       opts.push(ii);
     }
   }
@@ -90,6 +95,16 @@ export function monsterById(monid: string): MonsterDef {
   for (let ii = 0; ii < MONSTERS.length; ++ii) {
     let mondef = MONSTERS[ii];
     if (mondef.id === monid) {
+      return mondef;
+    }
+  }
+  assert(false);
+}
+
+export function monsterByLevelAndElem(level: number, elem: number): MonsterDef {
+  for (let ii = 0; ii < MONSTERS.length; ++ii) {
+    let mondef = MONSTERS[ii];
+    if (mondef.level === level && mondef.elem === elem) {
       return mondef;
     }
   }
@@ -113,16 +128,7 @@ export function getEncounterForLevel(): number[] {
 }
 
 export function getEncounterForIDs(ids: string[]): number[] {
-  let ret = [];
-  for (let ii = 0; ii < ids.length; ++ii) {
-    let id = ids[ii];
-    for (let jj = 0; jj < MONSTERS.length; ++jj) {
-      let mon = MONSTERS[jj];
-      if (mon.id === id) {
-        ret.push(jj);
-      }
-    }
-  }
-  assert(ret.length === ids.length);
-  return ret;
+  return ids.map(monsterById).map(function (mondef) {
+    return MONSTERS.indexOf(mondef);
+  });
 }

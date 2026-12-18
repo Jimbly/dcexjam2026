@@ -26,14 +26,13 @@ Zones
       reward2, find key B2
 
 NEXT
-* events for dungeon building:
-  * dialog with portrait
-    * -> leading to encounter
+* running from a fixed encounter should move you backwards
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
   * balance:
     * some fights against big single monsters (fixed encounter bosses?)
     * floor 11 felt a little larger than needed
   * place fixed encounters (with story) on each level
+* saving / loading / death flow
 
 TODO
 * score tracking
@@ -62,7 +61,6 @@ Credits
 =======
 * https://free-images.com/display/st_peter_newenden.html
 * https://free-images.com/display/st_paulinus_church_3.html
-* https://commons.wikimedia.org/wiki/File:Gfp-wisconsin-cave-of-the-mounds-more-stalactities.jpg
 * Character set from: https://craftpix.net/product/halfling-characters-pixel-art/
 * Bitfantasy Font (modified): https://nimblebeastscollective.itch.io/nb-pixel-font-bundle https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=4095
 * https://craftpix.net/product/premium-game-icons-of-fantasy-bags-chests-pack-10/

@@ -468,9 +468,9 @@ function drawEnemyList(): void {
 
   let cw = [
     12, 1,
-    82, 2,
-    35, 2,
-    20,
+    82+11, 2,
+    35-10, 2,
+    19,
   ];
   let cx = [x0];
   for (let ii = 1; ii < cw.length; ++ii) {
@@ -1310,7 +1310,7 @@ const ENCOUNTERS: TSMap<Encounter> = {
     monsters: ['l1b', 'l1c', 'l1d'],
   },
   f11e: {
-    name: 'turtle',
+    name: 'person1',
     text: [
       'We are the Monster Independence Liberation Front, all monsters deserve to be free!',
       'YOU\'RE THE M.I.L... ?',
@@ -1321,7 +1321,33 @@ const ENCOUNTERS: TSMap<Encounter> = {
   f11boss: {
     name: 'boss1',
     text: 'I am the [c=cyansh]GREAT RINALDO[/c] and I will die before you obtain this key to the ruins!',
-    monsters: ['l1boss'],
+    monsters: ['l2bossa'],
+  },
+
+  f21a: {
+    name: 'person5',
+    text: [
+      'Hey Rinaldo, did you bring us some more potions?',
+      'UMM... NO',
+      'Hey, you\'re not Rinaldo!  Die, collaborator!',
+    ],
+    monsters: ['l2a', 'l2b', 'l1e'],
+  },
+  f21b: {
+    name: 'lizard',
+    text: 'Many sickly monsters mill about here, clearly starved and hungry.' +
+      '  Before you can decide whether or not to put them out of their misery, they attack!',
+    monsters: ['l2b', 'l1a', 'l1d', 'l1e', 'l1c'],
+  },
+  f21c: {
+    name: 'flowergirl1',
+    text: 'The battle cry of [c=cyansh]For the cute little monsters![/c] rings in your ears before the fray is joined.',
+    monsters: ['l2c', 'l2a', 'l1c'],
+  },
+  f21boss: {
+    name: 'boss2',
+    text: 'I am the [c=cyansh]AMAZING HUMPHREY[/c] and you cannot possibly defeat me and take this key!',
+    monsters: ['l2bossb', 'l2f', 'l2f'],
   },
 };
 

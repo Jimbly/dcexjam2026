@@ -214,7 +214,11 @@ export function dialogPortraitRender(dialog_param: WithRequired<DialogParam, 'na
     z: Z.UI - 1,
   });
   let floor_id = crawlerGameState().floor_id;
-  let bg = floor_id >= 11 && floor_id < 20 ? 'bg-cave' : null;
+  let bg = floor_id >= 11 && floor_id <= 19 ? 'bg-cave' :
+    floor_id >= 21 && floor_id <= 29 ? 'bg-ruins' :
+    floor_id === 32 || floor_id === 33 ? 'bg-catacombs' :
+    floor_id >= 31 && floor_id <= 39 ? 'bg-church' :
+    null;
   if (bg) {
     autoAtlas('portrait', bg).draw({
       x, y, w, h,
@@ -324,6 +328,14 @@ crawlerScriptRegisterEvent({
   },
 });
 
+crawlerScriptRegisterEvent({
+  key: 'sign2',
+  when: CrawlerScriptWhen.PRE,
+  map_icon: CrawlerScriptEventMapIcons.NONE,
+  func: (api: CrawlerScriptAPI, cell: CrawlerCell, param: string) => {
+    api.dialog('sign2', param || '...');
+  },
+});
 
 dialogIconsRegister({
   loot: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
@@ -357,6 +369,15 @@ dialogRegister({
     if (onetimeEvent()) {
       combatStart(param);
     }
+  },
+  usekey: function (param: string) {
+    if (onetimeEvent()) {
+      let name = (USERKEYS as TSMap<string>)[param] || param;
+      msgPush('loot', `You use the [c=cyansh]${name}[/c] to unlock the door.`);
+    }
+  },
+  sign2: function (param: string) {
+    msgPush('env', param);
   },
   danger: function () {
     dialogPush({
