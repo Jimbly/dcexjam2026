@@ -791,8 +791,14 @@
         "open"
       ],
       "props": {
-        "key_cell": "keyc1"
-      }
+        "key_cell": "keyc1_used"
+      },
+      "events": [
+        {
+          "id": "dialog",
+          "param": "usekey keyc1"
+        }
+      ]
     },
     {
       "id": "open",
@@ -803,8 +809,14 @@
         "open"
       ],
       "props": {
-        "key_cell": "keyc1"
-      }
+        "key_cell": "keyc1_used"
+      },
+      "events": [
+        {
+          "id": "dialog",
+          "param": "usekey keyc1"
+        }
+      ]
     },
     {
       "id": "open",
@@ -1011,6 +1023,12 @@
         "open",
         "open",
         "door_locked"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "encchurch"
+        }
       ]
     },
     {
@@ -1020,6 +1038,12 @@
         "open",
         "open",
         "door_locked"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "encchurch"
+        }
       ]
     },
     {
@@ -2484,6 +2508,12 @@
         "open",
         "solid",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f31c"
+        }
       ]
     },
     {
@@ -2727,6 +2757,12 @@
         "open",
         "open",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f31b"
+        }
       ]
     },
     {
@@ -3861,6 +3897,12 @@
         "door",
         "open",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f31boss"
+        }
       ]
     },
     {

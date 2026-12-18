@@ -4055,8 +4055,14 @@
         "open"
       ],
       "props": {
-        "key_cell": "keya1"
-      }
+        "key_cell": "keya1_used"
+      },
+      "events": [
+        {
+          "id": "dialog",
+          "param": "usekey keya1"
+        }
+      ]
     },
     {
       "id": "open",

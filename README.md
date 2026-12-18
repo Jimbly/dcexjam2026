@@ -26,13 +26,12 @@ Zones
       reward2, find key B2
 
 NEXT
-* running from a fixed encounter should move you backwards
-* set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
+* saving / loading / death flow
+  * track highest level party member we've had (during hatch and training) and give those at the hatchery
+* play through first 3 floors
   * balance:
     * some fights against big single monsters (fixed encounter bosses?)
     * floor 11 felt a little larger than needed
-  * place fixed encounters (with story) on each level
-* saving / loading / death flow
 
 TODO
 * score tracking
@@ -44,6 +43,7 @@ TODO
 * other easter egg characters on floor 23
 
 MAYBE
+* add encounters and story bits to remaining floors
 * make 4th slot a backup, can hide on combat screen, get 1 more row of Skill selection
 * show full enemy stats
 * give and spend gold on potions? training? inn?

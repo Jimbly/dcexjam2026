@@ -2603,7 +2603,7 @@
         "open"
       ],
       "props": {
-        "key_cell": "keyb1"
+        "key_cell": "keyb1_used"
       },
       "events": [
         {
@@ -3218,8 +3218,14 @@
         "solid"
       ],
       "props": {
-        "key_cell": "keyb2"
-      }
+        "key_cell": "keyb2_used"
+      },
+      "events": [
+        {
+          "id": "dialog",
+          "param": "usekey keyb2"
+        }
+      ]
     },
     {
       "id": "open",

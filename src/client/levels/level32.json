@@ -1733,8 +1733,14 @@
         "door_locked"
       ],
       "props": {
-        "key_cell": "keyc2"
-      }
+        "key_cell": "keyc2_used"
+      },
+      "events": [
+        {
+          "id": "dialog",
+          "param": "usekey keyc2"
+        }
+      ]
     },
     {
       "id": "open",

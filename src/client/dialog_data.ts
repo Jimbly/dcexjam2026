@@ -366,18 +366,39 @@ dialogRegister({
     killChestWhereIStand();
   },
   enc: function (param: string) {
-    if (onetimeEvent()) {
-      combatStart(param);
+    if (onetimeEvent(true)) {
+      combatStart(param, function (ran) {
+        if (ran) {
+          crawlerController().forceMoveBackwards();
+        } else {
+          onetimeEvent();
+        }
+      });
     }
   },
   usekey: function (param: string) {
-    if (onetimeEvent()) {
+    if (!keyGet(param)) {
+      return;
+    }
+    if (!keyGet(`${param}_used`)) {
+      keySet(`${param}_used`);
       let name = (USERKEYS as TSMap<string>)[param] || param;
       msgPush('loot', `You use the [c=cyansh]${name}[/c] to unlock the door.`);
     }
   },
   sign2: function (param: string) {
     msgPush('env', param);
+  },
+  encchurch: function () {
+    if (!keyGet('encchurch')) {
+      combatStart('f31a', function (ran) {
+        if (ran) {
+          crawlerController().forceMoveBackwards();
+        } else {
+          keySet('encchurch');
+        }
+      });
+    }
   },
   danger: function () {
     dialogPush({

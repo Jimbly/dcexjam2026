@@ -25,6 +25,7 @@ import {
 } from 'glov/client/ui';
 import { shuffleArray } from 'glov/common/rand_alea';
 import { TSMap } from 'glov/common/types';
+import { nop } from 'glov/common/util';
 import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
 import { dialogPush } from './dialog_system';
@@ -127,6 +128,7 @@ type CombatState = CombatMechanicsState & {
   skill_preview: null | Skill;
   skill_preview_target: number;
   very_first_tick: boolean;
+  finish_cb: (ran: boolean) => void;
 };
 
 let anim: AnimationSequencer | null;
@@ -1260,6 +1262,7 @@ function stateCombat(dt: number): void {
 
   if (resolution && !anim) {
     let eggguy = combat_state.enemies[randInt(combat_state.enemies.length)];
+    let cb = combat_state.finish_cb;
     resolveCombat();
     if (resolution === 'won') {
       msgPush('The party has triumphed!');
@@ -1271,11 +1274,13 @@ function stateCombat(dt: number): void {
         elem: eggguy.elem,
         monid: eggguy.monid!,
       });
+      cb(false);
     } else {
       returnToPlay();
       if (resolution === 'lost') {
         deadOpen();
       } else {
+        cb(true);
         msgPush('The party has escaped.');
       }
     }
@@ -1349,10 +1354,42 @@ const ENCOUNTERS: TSMap<Encounter> = {
     text: 'I am the [c=cyansh]AMAZING HUMPHREY[/c] and you cannot possibly defeat me and take this key!',
     monsters: ['l2bossb', 'l2f', 'l2f'],
   },
+
+  f31a: {
+    name: 'person4',
+    text: [
+      'Is that you, Hump?',
+      'NO.',
+      'Hey, he said to never call him that.\n\nOh, sorry... [COUGH] Is that you, Humphrey?',
+      'STILL NO.',
+      'Oh... who are you?',
+      'PIZZA DELIVERY?',
+      'You attack.',
+    ],
+    monsters: ['l2b', 'l2e', 'l2c'],
+  },
+  f31b: {
+    name: 'saheggin',
+    text: 'This side chapel appears to have been turned into a monster nursery.',
+    monsters: ['l1d', 'l1d', 'l1a', 'l1b', 'l1c', 'l1e'],
+  },
+  f31c: {
+    name: 'flowergirl2',
+    text: 'What appears to be a crazed hippy yells something unintelligible about "enslavers" and charges at you.',
+  },
+  f31boss: {
+    name: 'boss3',
+    text: [
+      'I am the [c=cyansh]SUPERFLUOUS SAM[/c] and I will stop you!',
+      'I DON\'T THINK THAT WORD MEANS WHAT YOU THINK IT MEANS.',
+      'Undeterred, they attack.',
+    ],
+    monsters: ['l3bossa'],
+  },
 };
 
 
-function combatStartInternal(foe: string): void {
+function combatStartInternal(foe: string, callback?: (ran: boolean) => void): void {
   let { data } = myEnt();
   let { party } = data;
 
@@ -1427,19 +1464,20 @@ function combatStartInternal(foe: string): void {
     skill_preview: null,
     skill_preview_target: -1,
     very_first_tick: true,
+    finish_cb: callback || nop,
   };
   anim = null;
   setState(stateCombat);
 }
 
-export function combatStart(foe: string): void {
+export function combatStart(foe: string, callback?: (ran: boolean) => void): void {
   let encounter = ENCOUNTERS[foe];
   if (!encounter) {
-    return combatStartInternal('default');
+    return combatStartInternal('default', callback);
   }
 
   if (!encounter.text) {
-    return combatStartInternal(foe);
+    return combatStartInternal(foe, callback);
   }
 
   let lines = Array.isArray(encounter.text) ? encounter.text : [encounter.text];
@@ -1455,7 +1493,7 @@ export function combatStart(foe: string): void {
           if (lines[step]) {
             doStep();
           } else {
-            combatStartInternal(foe);
+            combatStartInternal(foe, callback);
           }
         }
       }]

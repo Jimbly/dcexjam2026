@@ -46,7 +46,7 @@ f21c Encounter: The battle cry of "For the cute little monsters!" rings in your 
 f21boss Boss before key: I am the [c=cyansh]AMAZING HUMPHREY[/c] and you cannot possibly defeat me and take this key!
 
 # CHURCH
-Encounter: Is that you, Hump?
+f31a: Encounter: Is that you, Hump?
 >> NO.
 Hey, he said to never call him that.
 Oh, sorry... *ahem* Is that you, Humphrey?
@@ -55,7 +55,7 @@ Oh... who are you?
 >> PIZZA DELIVERY?
 You attack.
 
-Boss before key: I am the [c=cyansh]SUPERFLUOUS SAM[/c] and I will stop you!
+f31boss: Boss before key: I am the [c=cyansh]SUPERFLUOUS SAM[/c] and I will stop you!
 >> I DON'T THINK THAT WORD MEANS WHAT YOU THINK IT MEANS.
 They attack.
 

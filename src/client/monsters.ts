@@ -73,6 +73,7 @@ push(3, 'Eggre', 'tough', ELEMENT.LIGHT); // l3c
 push(3, 'Kerbeggos', 'sharp', ELEMENT.FIRE); // l3d
 push(3, 'Scorpegg', 'fast', ELEMENT.DARK); // l3e
 push(3, 'Lamegga', 'normal', ELEMENT.ICE); // l3f
+push(3, 'Sam', 'boss', ELEMENT.FIRE); // l3bossa
 
 push(4, 'Chimegga', 'normal', ELEMENT.LIGHT);  // l4a
 push(4, 'Hydregga', 'armored', ELEMENT.FIRE);  // l4b
