@@ -27,6 +27,7 @@ import { shuffleArray } from 'glov/common/rand_alea';
 import { TSMap } from 'glov/common/types';
 import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
+import { dialogPush } from './dialog_system';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
 import { doRepalette, repaletteToggle } from './main';
 import {
@@ -44,7 +45,7 @@ import {
 } from './mechanics';
 import { msgClear, msgPush as msgPushOrig, msgRender } from './message_log';
 const msgPush = msgPushOrig.bind(null, 'combat');
-import { getEncounter, MONSTERS } from './monsters';
+import { getEncounterForIDs, getEncounterForLevel, MONSTERS } from './monsters';
 import { palette, palette_font } from './palette';
 import {
   awardLoot,
@@ -1013,7 +1014,7 @@ function playerChoice(): void {
     let skills = skillsGet(party_char);
     spriteClipPush(Z.UI, x - 2, y - 3, w + 4, 11 * 4 + 5);
     let num_items = 2 + max(skills.length, 1);
-    choiceListInit('playerchoice', x, y, Z.UI, w, num_items, 11, 12, 1, COLOR_WHITE,
+    choiceListInit(`playerchoice-${active_player}`, x, y, Z.UI, w, num_items, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
 
     let can_scroll_up = false;
@@ -1281,12 +1282,56 @@ function stateCombat(dt: number): void {
   }
 }
 
-export function combatStart(foe: string): void {
+type Encounter = {
+  name: string;
+  text: string | string[];
+  monsters?: string[];
+};
+const ENCOUNTERS: TSMap<Encounter> = {
+  f11a: {
+    name: 'turtle',
+    text: 'One monster wanders around near the entrance.  It meanders over to you and attacks.',
+    monsters: ['l1b'],
+  },
+  f11b: {
+    name: 'goblin',
+    text: 'Monsters are everywhere in this cave, some turn to you and attack!',
+    monsters: ['l1a', 'l1b', 'l1e'],
+  },
+  f11c: {
+    name: 'goblin',
+    text: 'Monsters swarm at you from all sides',
+    monsters: ['l1a', 'l1a', 'l1e', 'l1e', 'l1c'],
+  },
+  f11d: {
+    name: 'turtle',
+    text: '"You won\'t ever find the idol that we\'ve carefully hidden in the only' +
+    ' locations nearby you could possibly search!"\n\nThey attack.',
+    monsters: ['l1b', 'l1c', 'l1d'],
+  },
+  f11e: {
+    name: 'turtle',
+    text: [
+      'We are the Monster Independence Liberation Front, all monsters deserve to be free!',
+      'YOU\'RE THE M.I.L... ?',
+      'Umm, yes.  Die, oppressor.',
+    ],
+    monsters: ['l1b', 'l1a', 'l1e'],
+  },
+  f11boss: {
+    name: 'boss1',
+    text: 'I am the [c=cyansh]GREAT RINALDO[/c] and I will die before you obtain this key to the ruins!',
+    monsters: ['l1boss'],
+  },
+};
+
+
+function combatStartInternal(foe: string): void {
   let { data } = myEnt();
   let { party } = data;
 
   data.danger = 0;
-  let monidxes = getEncounter(foe);
+  let monidxes = ENCOUNTERS[foe]?.monsters ? getEncounterForIDs(ENCOUNTERS[foe].monsters) : getEncounterForLevel();
 
   let enemies: EntCombatStats[] = [];
   let chars: (EntCombatStats | null)[] = [];
@@ -1359,6 +1404,38 @@ export function combatStart(foe: string): void {
   };
   anim = null;
   setState(stateCombat);
+}
+
+export function combatStart(foe: string): void {
+  let encounter = ENCOUNTERS[foe];
+  if (!encounter) {
+    return combatStartInternal('default');
+  }
+
+  if (!encounter.text) {
+    return combatStartInternal(foe);
+  }
+
+  let lines = Array.isArray(encounter.text) ? encounter.text : [encounter.text];
+  let step = 0;
+  function doStep(): void {
+    dialogPush({
+      name: encounter!.name,
+      text: lines[step],
+      buttons: [{
+        label: lines[step + 1] || '',
+        cb: function () {
+          step += 2;
+          if (lines[step]) {
+            doStep();
+          } else {
+            combatStartInternal(foe);
+          }
+        }
+      }]
+    });
+  }
+  doStep();
 }
 
 export function combatStartup(): void {

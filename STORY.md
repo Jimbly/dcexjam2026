@@ -24,15 +24,15 @@ Feel free to find me in my office with the start on the door any time you want t
 stores open now
 
 # CAVES
-Encounter: Monsters swarm at you from all sides
+f11c Encounter: Monsters swarm at you from all sides
 
-Encounter: We are the Monster Independence Liberation Front, all monsters deserve to be free!
+f11e Encounter: We are the Monster Independence Liberation Front, all monsters deserve to be free!
 >> YOU'RE THE M.I.L... ?
 Umm, yes.  Die, oppressor.
 
-Encounter: "You won't ever find the idol that we've carefully hidden in the only locations nearby you could possibly search!"  They attack.
+f11d Encounter: "You won't ever find the idol that we've carefully hidden in the only locations nearby you could possibly search!"  They attack.
 
-Boss before key: I am the [c=cyansh]GREAT RINALDO[/c] and I will die before you get this key to the ruins!
+f11boss Boss before key: I am the [c=cyansh]GREAT RINALDO[/c] and I will die before you get this key to the ruins!
 
 # RUINS
 Encounter: Hey Rinaldo, did you bring us some more potions?

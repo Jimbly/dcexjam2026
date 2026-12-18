@@ -23,9 +23,9 @@ import {
   CrawlerScriptWhen,
 } from '../common/crawler_script';
 import { myEnt, myEntOptional } from './client_entities';
-import { combatStart } from './combat';
+import { combatStart, combatStartup } from './combat';
 import { INDEX_FLOOR } from './crawler_entity_client';
-import { crawlerController, crawlerScriptAPI } from './crawler_play';
+import { crawlerController, crawlerGameState, crawlerScriptAPI } from './crawler_play';
 import {
   dialog,
   DialogButton,
@@ -213,6 +213,14 @@ export function dialogPortraitRender(dialog_param: WithRequired<DialogParam, 'na
     h: sprh,
     z: Z.UI - 1,
   });
+  let floor_id = crawlerGameState().floor_id;
+  let bg = floor_id >= 11 && floor_id < 20 ? 'bg-cave' : null;
+  if (bg) {
+    autoAtlas('portrait', bg).draw({
+      x, y, w, h,
+      z: Z.UI - 1.5,
+    });
+  }
 }
 
 export function signWithName(name: string, message: string, transient_long?: boolean): void {
@@ -324,6 +332,9 @@ dialogIconsRegister({
   key: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
     return keyGet(param) ? null : 'icon_chest';
   },
+  enc: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
+    return onetimeEvent(true) ? 'icon_exclamation' : null;
+  },
 });
 
 dialogRegister({
@@ -341,6 +352,11 @@ dialogRegister({
       msgPush('loot', `Acquired [c=cyansh]${(USERKEYS as TSMap<string>)[param] || param}[/c]`);
     }
     killChestWhereIStand();
+  },
+  enc: function (param: string) {
+    if (onetimeEvent()) {
+      combatStart(param);
+    }
   },
   danger: function () {
     dialogPush({

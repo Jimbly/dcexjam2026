@@ -14,7 +14,7 @@ Zones
     21: 1.333
       most of floor behind door B1, find Key C1
       door B2 blocks stairs down
-    22: all L4
+    22: 3.5
     23: all L4
       final reward
   Zone C - old church
@@ -26,7 +26,6 @@ Zones
       reward2, find key B2
 
 NEXT
-* find some decent monster pictures to use for encounters, and then start naming monsters
 * events for dungeon building:
   * dialog with portrait
     * -> leading to encounter
@@ -40,7 +39,6 @@ TODO
 * score tracking
 * title screen
 * show max HP when targeting for a cure spell (also atk/def/etc for buffs?)
-* when one party member uses Slow all and then another is immediately ready, the choiceList cursor is not resetting
 * when choosing a target and cancelling out, choicelist cursor should return to the spell we had selected
 * more tilesets and decorate the dungeons
 * intro (after building out town)
@@ -52,6 +50,7 @@ MAYBE
 * give and spend gold on potions? training? inn?
 
 STRETCH
+* controller/hotkey display
 * floppy read sounds
 
 Elements
@@ -63,6 +62,7 @@ Credits
 =======
 * https://free-images.com/display/st_peter_newenden.html
 * https://free-images.com/display/st_paulinus_church_3.html
+* https://commons.wikimedia.org/wiki/File:Gfp-wisconsin-cave-of-the-mounds-more-stalactities.jpg
 * Character set from: https://craftpix.net/product/halfling-characters-pixel-art/
 * Bitfantasy Font (modified): https://nimblebeastscollective.itch.io/nb-pixel-font-bundle https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=4095
 * https://craftpix.net/product/premium-game-icons-of-fantasy-bags-chests-pack-10/

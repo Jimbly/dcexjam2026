@@ -1760,7 +1760,7 @@ function playCrawl(): void {
     hudbutton_y += FONT_HEIGHT;
     return ret;
   }
-  if (!build_mode && !frame_map_view) {
+  if (!build_mode && !frame_map_view && !dialogActive()) {
     dangerBar();
   }
   if (!overlay_menu_up && !build_mode && !frame_map_view) {

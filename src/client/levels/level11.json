@@ -120,6 +120,12 @@
         "open",
         "open",
         "solid"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f11boss"
+        }
       ]
     },
     {
@@ -1167,6 +1173,12 @@
         "door",
         "open",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f11c"
+        }
       ]
     },
     {
@@ -1302,6 +1314,12 @@
         "solid",
         "door",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f11d"
+        }
       ]
     },
     {
@@ -3006,6 +3024,12 @@
         "door",
         "solid",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f11e"
+        }
       ]
     },
     {
@@ -4947,6 +4971,12 @@
         "open",
         "open",
         "solid"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f11a"
+        }
       ]
     },
     {
@@ -4956,6 +4986,12 @@
         "door",
         "solid",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f11b"
+        }
       ]
     },
     {
