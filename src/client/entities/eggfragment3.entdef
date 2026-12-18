@@ -1,0 +1,30 @@
+---
+properties:
+  is_chest: true
+traits:
+- id: drawable
+  biasIn: [0, 0, 0]
+  biasL: [0, 0]
+  biasF: [-0.01, 0]
+  biasR: [0, 0]
+  bias_viewplane_offset: false
+- id: drawable_sprite
+  hflip_random: false
+  anim_data:
+    idle:
+      frames: [egg-top]
+      times: 10000
+  sprite_data:
+    atlas: dun1
+    filter_min: NEAREST_MIPMAP_NEAREST
+    filter_mag: NEAREST
+    origin: [0.5, 1]
+  scale: 1
+  simple_anim:
+    - period: 5000
+      # scale: [1, 1.15]
+      # easing: 2
+      offs:
+        - [0, -0.15]
+        - [0, 0]
+

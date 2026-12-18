@@ -15,8 +15,8 @@ wall_swaps:
   door: dun1_door
   door_oneway: dun1_door
   entrance: dun1_exit
-  # secret_door: demo_secret_door
-  # secret_door_unvisited: demo_secret_door
+  secret_door: dun1_secret
+  secret_door_unvisited: dun1_secret
   solid: dun1_solid
   stairs_in: dun1_exit
   stairs_out: dun1_exit
