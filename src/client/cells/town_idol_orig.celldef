@@ -1,0 +1,38 @@
+---
+open_move: true
+open_vis: true
+default_wall: solid
+visuals:
+- pass: bg
+  type: simple_floor
+  opts:
+    atlas: town
+    tile: floor
+- pass: celldetails
+  type: simple_billboard
+  opts:
+    atlas: dun1
+    tile: [idol-base]
+    width: 1
+    height: 1 # 0..1
+    offs: [0, 0, 0]
+    face_camera: false # Otherwise faces frustum
+    biasL: [0, 0]
+    biasF: [-0.019, 0]
+    biasR: [0, 0]
+    biasIn: [0, 0, 0]
+    bias_viewplane_offset: false
+- pass: celldetails
+  type: simple_billboard
+  opts:
+    atlas: dun1
+    tile: [egg-orig]
+    width: 1
+    height: 1 # 0..1
+    offs: [0, 0, 0.2]
+    face_camera: false # Otherwise faces frustum
+    biasL: [0, 0]
+    biasF: [-0.02, 0]
+    biasR: [0, 0]
+    biasIn: [0, 0, 0]
+    bias_viewplane_offset: false

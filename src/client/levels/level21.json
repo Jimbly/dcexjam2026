@@ -5294,7 +5294,8 @@
   "vstyle": "dun2-open",
   "seed": "32845502",
   "props": {
-    "level": "1.3333"
+    "level": "1.3333",
+    "title": "Old Ruins"
   },
   "paths": {}
 }

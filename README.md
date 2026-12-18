@@ -53,9 +53,9 @@ TODO
 * title screen
 * show max HP when targeting for a cure spell (also atk/def/etc for buffs?)
 * give and spend gold on potions? training? inn?
-* cat - floor 23 - make it altar-y
 * when one party member uses Slow all and then another is immediately ready, the choiceList cursor is not resetting
 * when choosing a target and cancelling out, choicelist cursor should return to the spell we had selected
+* other bonus characters on floor 23
 
 MAYBE
 * make 4th slot a backup, can hide on combat screen, get 1 more row of Skill selection

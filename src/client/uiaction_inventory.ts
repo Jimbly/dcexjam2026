@@ -65,7 +65,7 @@ function updateKeyItems(): void {
   let { items } = data;
   for (let key in USERKEYS) {
     let idx = items.findIndex((a) => a.id === key);
-    if (keyGet(key)) {
+    if (keyGet(key) && !keyGet(`${key}_placed`)) {
       if (idx === -1) {
         addItem(key, 1);
         new_items[key] = true;

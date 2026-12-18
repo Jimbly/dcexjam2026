@@ -46,7 +46,7 @@ function push(level: number, name: string, override: Partial<MonsterDef>): void 
     hp: round(0.8 * MONSTER_HP[level]),
     spd: 2,
   });
-  for (level = 2; level < 4; ++level) {
+  for (level = 2; level <= 4; ++level) {
     push(level, 'Normal', {});
     push(level, 'Armored', {
       def: 2 + level * 10,

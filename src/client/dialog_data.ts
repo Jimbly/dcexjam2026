@@ -1,6 +1,6 @@
 /* eslint prefer-template:off, @stylistic/max-len:off, @typescript-eslint/no-unused-vars:off */
 import assert from 'assert';
-import { CrawlerCell, JSVec2 } from 'common/crawler_state';
+import { CrawlerCell, DirTypeOrCell, JSVec2 } from 'common/crawler_state';
 import { autoAtlas } from 'glov/client/autoatlas';
 import { cmd_parse } from 'glov/client/cmds';
 import { ALIGN } from 'glov/client/font';
@@ -19,6 +19,7 @@ import {
   CrawlerScriptEventMapIcon,
   CrawlerScriptEventMapIcons,
   crawlerScriptRegisterEvent,
+  crawlerScriptRegisterFunc,
   CrawlerScriptWhen,
 } from '../common/crawler_script';
 import { myEnt, myEntOptional } from './client_entities';
@@ -591,4 +592,37 @@ dialogRegister({
       }]
     });
   },
+  idol: function () {
+    if (keyGet('reward1') && !keyGet('reward1_placed')) {
+      keySet('reward1_placed');
+      return dialog('sign', 'You place the idol fragment on the altar.  Looks like it\'s missing some more fragments.');
+    }
+    if (keyGet('reward2') && !keyGet('reward2_placed')) {
+      keySet('reward2_placed');
+      return dialog('sign', 'You place the idol fragment on the altar.  Looking good!');
+    }
+    if (keyGet('reward3') && !keyGet('reward3_placed')) {
+      keySet('reward3_placed');
+      return dialog('sign', 'You place the idol fragment on the altar.  It begins to pulse and glow with a golden, err, maybe magenta... light.');
+    }
+  }
+});
+
+
+crawlerScriptRegisterFunc('EGG1', function (
+  script_api: CrawlerScriptAPI, cell: CrawlerCell, dir: DirTypeOrCell
+): boolean {
+  return script_api.keyGet('reward1_placed') && !script_api.keyGet('reward2_placed');
+});
+
+crawlerScriptRegisterFunc('EGG2', function (
+  script_api: CrawlerScriptAPI, cell: CrawlerCell, dir: DirTypeOrCell
+): boolean {
+  return script_api.keyGet('reward2_placed') && !script_api.keyGet('reward3_placed');
+});
+
+crawlerScriptRegisterFunc('EGG3', function (
+  script_api: CrawlerScriptAPI, cell: CrawlerCell, dir: DirTypeOrCell
+): boolean {
+  return script_api.keyGet('reward3_placed');
 });

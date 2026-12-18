@@ -5280,7 +5280,8 @@
   "vstyle": "dun1",
   "seed": "03528129",
   "props": {
-    "level": "2"
+    "level": "2",
+    "title": "Caves 2"
   },
   "paths": {}
 }

@@ -5320,7 +5320,8 @@
   "vstyle": "dun1",
   "seed": "32845502",
   "props": {
-    "level": "1.6667"
+    "level": "1.6667",
+    "title": "Abandoned Church"
   },
   "paths": {}
 }
