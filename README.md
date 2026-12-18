@@ -32,10 +32,10 @@ Zones
   Zone C - old church
     31: 1.6667
       most of door behind C1, find key A1
-    32: 2.3333
+    32: 2.5
       most behind door C2
     33: all L3
-      reward, find key B2
+      reward2, find key B2
 
 NEXT
 * set up a set of 10 encounters, get through them at level 1, unlock new skills along the way
@@ -43,12 +43,10 @@ NEXT
     * some fights against big single monsters (fixed encounter bosses?)
     * floor 11 felt a little larger than needed
   * place fixed encounters (with story) on each level
-  * place 3 chests per level
 * events for dungeon building:
   * consume key to open door
   * dialog with portrait
     * -> leading to encounter
-* "Acquired cave key" should go into message log - signs too?
 
 TODO
 * score tracking

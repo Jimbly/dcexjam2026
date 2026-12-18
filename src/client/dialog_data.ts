@@ -331,13 +331,13 @@ dialogRegister({
       let id = param || ['healpot', 'skillpot'][randInt(2)];
       killChestWhereIStand();
       addItem(id, 1);
-      statusPush(`+1 ${ITEM_NAMES[id]}`);
+      msgPush('loot', `+1 ${ITEM_NAMES[id]}`);
     }
   },
   key: function (param: string) {
     if (!keyGet(param)) {
       keySet(param);
-      statusPush(`Acquired ${(USERKEYS as TSMap<string>)[param] || param}`);
+      msgPush('loot', `Acquired [c=cyansh]${(USERKEYS as TSMap<string>)[param] || param}[/c]`);
     }
     killChestWhereIStand();
   },
