@@ -478,7 +478,7 @@ export function titleStartup(): void {
     value_to_score: parseScore,
     level_defs: 1,
     score_key: 'DCEXJ26',
-    ls_key: 'dcexj16',
+    ls_key: 'dcexj26',
     asc: false,
     rel: 8,
     num_names: 3,

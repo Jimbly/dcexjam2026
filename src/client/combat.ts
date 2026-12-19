@@ -39,6 +39,7 @@ import {
   ELEMENT_NAMES_SHORT,
   Skill,
   skillApply,
+  skillFrom,
   skillGetBasic,
   skillGetTargets,
   skillsGet,
@@ -970,6 +971,20 @@ function showSkillSummary(skill: Skill): void {
     text: lines.join('\n'),
     align: ALIGN.HWRAP,
   });
+
+  let skillfrom = skillFrom(skill);
+  if (skillfrom) {
+    markdownAuto({
+      font_style: style_white_shadow,
+      x: MESSAGES_X,
+      y: MESSAGES_Y,
+      h: MESSAGES_H,
+      w: MESSAGES_W,
+      z: Z.UI + 4,
+      text: `${ELEMENT_NAMES[skillfrom.elem]}L${skillfrom.level}`,
+      align: ALIGN.HRIGHT,
+    });
+  }
 }
 
 function resolveCharacter(idx: number): void {

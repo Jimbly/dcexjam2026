@@ -192,12 +192,12 @@ const SKILLSpre = {
 
   firaga: elementalAttack(ELEMENT.FIRE, 'Firaga', 1, true),
   magicmissile: elementalAttack(null, 'Magic Missal', 2, false),
-  fire1: elementalAttack(ELEMENT.FIRE, 'Fire II', 2.33, false),
-  fire2: elementalAttack(ELEMENT.FIRE, 'Fire III', 3, false),
-  meteor: elementalAttack(null, 'Meteor', 3.5, true),
+  fire1: elementalAttack(ELEMENT.FIRE, 'Fire I', 2.33, false),
+  fire2: elementalAttack(ELEMENT.FIRE, 'Fire II', 3, false),
+  meteor: elementalAttack(null, 'Meteo', 3.5, true),
   ice: elementalAttack(ELEMENT.ICE, 'Ice I', 1, false),
-  icega1: elementalAttack(ELEMENT.ICE, 'Icega II', 2, true),
-  icega2: elementalAttack(ELEMENT.ICE, 'Icega III', 3, false),
+  icega1: elementalAttack(ELEMENT.ICE, 'Icega I', 2, true),
+  icega2: elementalAttack(ELEMENT.ICE, 'Icega II', 3, false),
   holy: elementalAttack(ELEMENT.LIGHT, 'Holy', 2, false),
   holaga: elementalAttack(ELEMENT.LIGHT, 'Holaga', 3, true),
   blight: elementalAttack(ELEMENT.DARK, 'Blight', 1, false),
@@ -362,9 +362,21 @@ export function skillGetBasic(char: EntCombatStats): Skill {
 }
 
 export function skillsGet(char: CharData): Skill[] {
+  let { elems } = char;
   let ret: Skill[] = [];
-  for (let elem = 0; elem < 4; ++elem) {
-    let v = char.elems[elem];
+  let elemorder = [0, 1, 2, 3];
+  elemorder.sort((a, b) => {
+    let va = elems[a];
+    let vb = elems[b];
+    if (va > vb || va === vb && a < b) {
+      return -1;
+    } else {
+      return 1;
+    }
+  });
+  for (let elemi = 0; elemi < 4; ++elemi) {
+    let elem = elemorder[elemi];
+    let v = elems[elem];
     let milestone_list = MILESTONES[elem];
     for (let ii = 0; ii < floor(v / 3); ++ii) {
       let bonus = milestone_list[ii];
@@ -374,6 +386,22 @@ export function skillsGet(char: CharData): Skill[] {
     }
   }
   return ret;
+}
+
+export function skillFrom(skill: Skill): null | { level: number; elem: number } {
+  for (let elem = 0; elem < MILESTONES.length; ++elem) {
+    let milestone_list = MILESTONES[elem];
+    for (let ii = 0; ii < milestone_list.length; ++ii) {
+      let bonus = milestone_list[ii];
+      if (bonus.type === 'skill' && bonus.id === skill.id) {
+        return {
+          level: (ii + 1) * 3,
+          elem,
+        };
+      }
+    }
+  }
+  return null;
 }
 
 const MILESTONE_ATTR_BONUS = 2;
@@ -607,7 +635,7 @@ export function battleStatsFromCharacter(char: CharData): BaseBattleStats {
     name: char.name,
     level: char.level,
     hp: 20 + char.level * 20 + char.elems[ELEMENT.LIGHT],
-    sp: 4 + char.level * 2 + char.elems[ELEMENT.FIRE],
+    sp: 4 + char.level * 2 + floor(char.elems[ELEMENT.FIRE] * 0.5),
     atk: 6 + char.level * 4 + char.elems[ELEMENT.DARK],
     def: 6 + char.level * 4 + char.elems[ELEMENT.ICE],
     spd: 0,

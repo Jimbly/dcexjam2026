@@ -31,7 +31,6 @@ TESTING
 NEXT
 
 TODO
-* sort skills by highest affinity
 * need a Cure II (50HP for 3SP?)
 * can we set a max mipmap level to avoid going to weird colors?
 * other easter egg characters on floor 23
@@ -46,7 +45,10 @@ MAYBE
 
 STRETCH
 * controller/hotkey display
+* texture background from photo on title screen
 * floppy read sounds
+* skill description text
+* swap party / enemy sides on the battle screen
 
 Elements
   Dark/Black/ATK - Light/White/HP

@@ -209,7 +209,7 @@ class ViewCharacterAction extends UIAction {
         }
         right(`(+1/${ELEMENT_NAMES[ELEMENT.LIGHT]})`);
         pair('Health Points:', `${char.hp}/${char.hp_max}`);
-        right(`(+1/${ELEMENT_NAMES[ELEMENT.FIRE]})`);
+        right(`(+0.5/${ELEMENT_NAMES[ELEMENT.FIRE]})`);
         pair('Skill Points:', `${char.sp}/${char.sp_max}`);
         right(`(+1/${ELEMENT_NAMES[ELEMENT.DARK]})`);
         pair('Attack:', `${stats.atk}`);

@@ -2,7 +2,7 @@ import { setStoragePrefix } from 'glov/client/local_storage';
 
 // This is run before requiring anything else that might load from local storage
 
-let ls_key = 'dcexjam26-debug';
+let ls_key = 'dcexjam26';
 setStoragePrefix(ls_key);
 
 import { platformRegister } from 'glov/common/platform';
