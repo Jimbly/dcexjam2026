@@ -5311,7 +5311,8 @@
   "seed": "26748333",
   "props": {
     "level": "3.5",
-    "title": "Beneath the Old Ruins"
+    "title": "Beneath the Old Ruins",
+    "music": "ruins"
   },
   "paths": {}
 }

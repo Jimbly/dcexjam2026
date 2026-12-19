@@ -10,7 +10,6 @@ import {
 import { ALIGN } from 'glov/client/font';
 import { mouseDownAnywhere } from 'glov/client/input';
 import { localStorageGet, localStorageGetJSON } from 'glov/client/local_storage';
-import { musicSet } from 'glov/client/music';
 import { netSubs } from 'glov/client/net';
 import { scoreAlloc, ScoreSystem } from 'glov/client/score';
 import { scoresDraw } from 'glov/client/score_ui';
@@ -49,6 +48,7 @@ import { keyGet } from './dialog_data';
 import { EntityDataClient } from './entity_game_client';
 import { game_height, game_width } from './globals';
 import { chatUI, doRepalette, queueTransitionDither } from './main';
+import { musicManager } from './musicmanager';
 import { palette } from './palette';
 import { queueTransition } from './play';
 import {
@@ -185,7 +185,7 @@ function title(dt: number): void {
     hide: true,
   });
 
-  musicSet(null);
+  musicManager('title');
 
   let y = 40;
   if ((ALLOW_ONLINE || DEBUG) && true) {
@@ -381,7 +381,7 @@ function myScoreToRow(row: unknown[], score: Score): void {
 const level_idx = 0;
 export function stateHighScores(dt: number): void {
   // crawlerRenderSetUIClearColor(palette[PAL_BORDER]);
-  musicSet(null);
+  musicManager('title');
   doRepalette();
   let W = game_width;
   let H = game_height;

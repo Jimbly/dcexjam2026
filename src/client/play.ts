@@ -30,7 +30,7 @@ import {
 } from 'glov/client/input';
 import { markdownAuto } from 'glov/client/markdown';
 import { markdownSetColorStyle } from 'glov/client/markdown_renderables';
-import { musicSet, musicStartup } from 'glov/client/music';
+import { musicStartup } from 'glov/client/music';
 import { ClientChannelWorker, netSubs } from 'glov/client/net';
 import * as settings from 'glov/client/settings';
 import {
@@ -201,6 +201,7 @@ import {
 } from './mechanics';
 import { msgClear, msgPush, msgRender } from './message_log';
 import { monsterById, monsterByLevelAndElem } from './monsters';
+import { musicManager } from './musicmanager';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -1955,7 +1956,7 @@ export function play(dt: number): void {
   let overlay_menu_up = Boolean(uiActionCurrent()?.is_overlay_menu || dialogMoveLocked());
   // const is_fullscreen_ui = uiActionCurrent()?.is_fullscreen_ui;
 
-  musicSet(game_state.level?.props.music as string || null); // || 'default_music'
+  musicManager(game_state.level?.props.music as string || null); // || 'default_music'
   crawlerPlayTopOfFrame(overlay_menu_up, false);
   if (mapViewActive()) {
     spotSuppressPad();
@@ -2428,7 +2429,7 @@ export function playStartup(): void {
 
   musicStartup({
     dimmer: musicDimmer,
-    base_volume: 0.5,
+    base_volume: 0.2,
   });
 
   let button_param = {

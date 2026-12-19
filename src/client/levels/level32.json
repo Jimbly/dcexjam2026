@@ -2164,7 +2164,8 @@
   "seed": "84984023",
   "props": {
     "level": "2.5",
-    "title": "Church Basement"
+    "title": "Church Basement",
+    "music": "church"
   },
   "paths": {}
 }

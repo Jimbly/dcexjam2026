@@ -5481,7 +5481,8 @@
   "seed": "26481014",
   "props": {
     "level": "1",
-    "title": "Caves 1"
+    "title": "Caves 1",
+    "music": "cave"
   },
   "paths": {}
 }

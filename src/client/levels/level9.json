@@ -2718,7 +2718,8 @@
   "seed": "32845502",
   "props": {
     "is_town": "1",
-    "title": "Egghaven"
+    "title": "Egghaven",
+    "music": "town"
   },
   "paths": {}
 }

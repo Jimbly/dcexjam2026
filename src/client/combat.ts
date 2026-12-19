@@ -9,7 +9,6 @@ import { setState } from 'glov/client/engine';
 import { ALIGN, Font, FontStyle } from 'glov/client/font';
 import { keyDownEdge, KEYS } from 'glov/client/input';
 import { markdownAuto } from 'glov/client/markdown';
-import { musicSet } from 'glov/client/music';
 import {
   spot,
   SPOT_DEFAULT_BUTTON,
@@ -48,6 +47,7 @@ import {
 import { msgClear, msgPush as msgPushOrig, msgRender } from './message_log';
 const msgPush = msgPushOrig.bind(null, 'combat');
 import { getEncounterForIDs, getEncounterForLevel, MONSTERS } from './monsters';
+import { musicManager } from './musicmanager';
 import { palette, palette_font } from './palette';
 import {
   awardLoot,
@@ -1242,7 +1242,7 @@ function drawAlert(dt: number): void {
 
 function stateCombat(dt: number): void {
   doRepalette();
-  musicSet('combat');
+  musicManager('combat');
 
   if (anim) {
     if (!anim.update(dt)) {

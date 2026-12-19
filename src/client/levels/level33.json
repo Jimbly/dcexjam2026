@@ -9526,7 +9526,8 @@
   "seed": "92138659",
   "props": {
     "level": "3",
-    "title": "Catacombs"
+    "title": "Catacombs",
+    "music": "church"
   },
   "paths": {}
 }
