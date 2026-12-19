@@ -29,6 +29,7 @@ type AutoAtlasBuildDataRoot = {
   w: number;
   h: number;
   layers: number;
+  max_lod_level: number;
   tiles: AutoAtlasBuildData[];
 };
 
@@ -111,6 +112,7 @@ class AutoAtlasImp {
     let { sprites, atlas_name, texs } = this;
     let atlas_data = this.atlas_data = atlas_data_override ||
       webFSGetFile(`${atlas_name}.auat`, 'jsobj') as AutoAtlasBuildDataRoot;
+    assert(atlas_data.max_lod_level);
     // Root default sprite, with frame-indexing
     let root_sprite = sprites.def = (sprites.def || this.prealloc());
     let root_rects = [] as unknown as Vec4[] & TSMap<Vec4>;
@@ -220,6 +222,7 @@ class AutoAtlasImp {
           let tex = textureLoad({
             wrap_s: gl.CLAMP_TO_EDGE,
             wrap_t: gl.CLAMP_TO_EDGE,
+            max_lod_level: atlas_data.max_lod_level,
             ...opts,
             url: `img/atlas_${atlas_name}_${idx}.png`,
           });
@@ -229,6 +232,7 @@ class AutoAtlasImp {
         let tex = textureLoad({
           wrap_s: gl.CLAMP_TO_EDGE,
           wrap_t: gl.CLAMP_TO_EDGE,
+          max_lod_level: atlas_data.max_lod_level,
           ...opts,
           url: `img/atlas_${atlas_name}.png`,
         });

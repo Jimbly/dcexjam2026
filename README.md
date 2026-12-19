@@ -31,10 +31,10 @@ TESTING
 NEXT
 
 TODO
-* can we set a max mipmap level to avoid going to weird colors?
 * other easter egg characters on floor 23
 * music and SFX
 * add encounters and story bits to remaining floors - at least need bosses guarding keys and final rewards
+* megaboss - force low initial initiative, but hits insanely hard, require haste/slow/quick hit to beat at max level, counts as an event for score
 
 WRAP UP
 * adjust border color

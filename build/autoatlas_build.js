@@ -9,7 +9,7 @@ const yaml = require('js-yaml');
 const { parse9Patch } = require('./9patch');
 const asyncHashed = require('./asynchashed.js');
 const { pngAlloc, pngRead, pngWrite } = require('./pngnative');
-const { ceil, floor, max, sqrt } = Math;
+const { ceil, floor, log2, max, min, sqrt } = Math;
 
 function nextHighestPowerOfTwo(x) {
   --x;
@@ -571,6 +571,7 @@ module.exports = function (opts) {
       // Check input
       let any_error = false;
       let imgs_for_packing = [];
+      let min_img_size = 2048;
       let max_img_size = 0;
       let total_img_size = 0;
       for (let ii = 0; ii < file_keys_for_packing.length; ++ii) {
@@ -602,6 +603,7 @@ module.exports = function (opts) {
         let w = img0.width + pad * 2;
         let h = img0.height + pad * 2;
         max_img_size = max(max_img_size, w);
+        min_img_size = min(min_img_size, w, h);
         total_img_size += w * h;
         if (max_tex_size && img0.width + pad * 2 > max_tex_size) {
           any_error = true;
@@ -636,6 +638,8 @@ module.exports = function (opts) {
         }
         runtime_data.w = width;
         runtime_data.h = height;
+        // assumes they're perfectly aligned to how mipmaps are generated
+        runtime_data.max_lod_level = floor(log2(min_img_size));
 
         for (let ii = 0; ii < file_keys.length; ++ii) {
           let img_name = file_keys[ii];

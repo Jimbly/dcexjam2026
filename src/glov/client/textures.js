@@ -370,6 +370,7 @@ Texture.prototype.setSamplerState = function (params) {
   gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap_s);
   gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap_t);
 
+
   // set if mipmaps desired, may not exist
   this.mipmaps = this.filter_min >= 0x2700 && this.filter_min <= 0x2703 || // Probably gl.LINEAR_MIPMAP_LINEAR
     params.force_mipmaps;
@@ -380,6 +381,11 @@ Texture.prototype.setSamplerState = function (params) {
     } else {
       gl.texParameterf(gl.TEXTURE_2D, aniso_enum, 1);
     }
+  }
+
+  let max_lod_level = this.max_lod_level = params.max_lod_level || Infinity;
+  if (engine.webgl2 && isFinite(max_lod_level)) {
+    gl.texParameteri(target, gl.TEXTURE_MAX_LEVEL, max_lod_level);
   }
 };
 
@@ -393,6 +399,7 @@ Texture.prototype.allowMipmaps = function (allow) {
     filter_mag: this.filter_mag,
     wrap_s: this.wrap_s,
     wrap_t: this.wrap_t,
+    max_lod_level: this.max_lod_level,
   });
 };
 
@@ -522,6 +529,7 @@ Texture.prototype.texStorage = function (levels, gl_internal_format, width, heig
       filter_mag: this.filter_mag,
       wrap_s: this.wrap_s,
       wrap_t: this.wrap_t,
+      max_lod_level: this.max_lod_level,
     });
   }
   if (levels === null) {

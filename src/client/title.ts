@@ -188,7 +188,7 @@ function title(dt: number): void {
   musicSet(null);
 
   let y = 40;
-  if ((ALLOW_ONLINE || DEBUG) && false) {
+  if ((ALLOW_ONLINE || DEBUG) && true) {
     let next_y = account_ui.showLogin({
       x: camera2d.x0() + 10,
       y: 10,
