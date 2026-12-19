@@ -12,4 +12,4 @@ visuals:
   type: simple_ceiling
   opts:
     atlas: dun1
-    tile: ceiling
+    tile: floor-brick

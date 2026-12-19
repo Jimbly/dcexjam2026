@@ -101,6 +101,9 @@ class CrawlerScriptAPIClientBase {
         message = text[keys[0]]!.replace('{PARAM1}', param);
       }
     }
+    if (text[message] === '') {
+      return;
+    }
     message = text[message] || message;
     let status = statusSet(key, message);
     if (key === 'move_blocked') {

@@ -1,6 +1,6 @@
 /* eslint @stylistic/max-len:off */
 export const TEXT = {
-  MOVE_HIT_WALL: 'The wall refuses to move.',
+  MOVE_HIT_WALL: '', // 'The wall refuses to move.',
   MOVE_LOCKED_DOOR: 'This door appears to require a key.',
   MOVE_LOCKED_LOOPBACK: 'This door cannot be opened from this side.',
   MOVE_HIT_DOOR: 'The door is jammed.',

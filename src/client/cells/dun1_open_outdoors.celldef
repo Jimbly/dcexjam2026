@@ -7,7 +7,7 @@ visuals:
   type: simple_floor
   opts:
     atlas: dun1
-    tile: floor
+    tile: floor-ruins-outdoors
 # - pass: bg
 #   type: simple_ceiling
 #   opts:

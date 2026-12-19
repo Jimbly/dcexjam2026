@@ -25,15 +25,20 @@ Zones
     33: all L3
       reward2, find key B2
 
+TESTING
+* play through first 3 floors - done!  Save #1 just entered Cave floor #2
+
 NEXT
-* play through first 3 floors
-  * balance:
-    * some fights against big single monsters (fixed encounter bosses?)
-    * floor 11 felt a little larger than needed
 
 TODO
 * more tilesets and decorate the dungeons
+  * catacombs like caves, but try skull walls
+  * stairs/doors for each
 * intro (after building out town)
+* sort skills by highest affinity
+* height variation in caves/ruins/catacombs
+* need a Cure II (50HP for 3SP?)
+* can we set a max mipmap level to avoid going to weird colors?
 * other easter egg characters on floor 23
 * fullscreen hint
 
@@ -42,8 +47,6 @@ WRAP UP
 
 MAYBE
 * add encounters and story bits to remaining floors
-* make 4th slot a backup, can hide on combat screen, get 1 more row of Skill selection
-* show full enemy stats
 * give and spend gold on potions? training? inn?
 
 STRETCH
@@ -62,3 +65,4 @@ Credits
 * Character set from: https://craftpix.net/product/halfling-characters-pixel-art/
 * Bitfantasy Font (modified): https://nimblebeastscollective.itch.io/nb-pixel-font-bundle https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=4095
 * https://craftpix.net/product/premium-game-icons-of-fantasy-bags-chests-pack-10/
+* https://opengameart.org/content/blood-of-the-last-dragon-original-sound-track

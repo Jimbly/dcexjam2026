@@ -558,7 +558,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -567,7 +567,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -576,7 +576,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -585,7 +585,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -774,7 +774,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -783,7 +783,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "door_locked",
@@ -801,7 +801,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "door_locked",
@@ -819,7 +819,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -972,7 +972,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -981,7 +981,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "dun1_fence",
         "door",
@@ -990,7 +990,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "door",
@@ -1065,7 +1065,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "dun1_fence",
         "door",
@@ -1074,7 +1074,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "door",
@@ -1083,7 +1083,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -1200,7 +1200,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -1299,7 +1299,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -1416,7 +1416,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -1521,7 +1521,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -1638,7 +1638,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -1737,7 +1737,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -1854,7 +1854,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "door",
         "open",
@@ -1953,7 +1953,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2070,7 +2070,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2169,7 +2169,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2286,79 +2286,7 @@
       ]
     },
     {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2396,6 +2324,15 @@
     {
       "id": "solid",
       "walls": [
+        "solid",
+        "solid",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
         "open",
         "open",
         "solid",
@@ -2403,90 +2340,9 @@
       ]
     },
     {
-      "id": "solid",
+      "id": "open",
       "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
+        "solid",
         "open",
         "open",
         "open"
@@ -2496,9 +2352,9 @@
       "id": "solid",
       "walls": [
         "solid",
-        "open",
-        "open",
-        "open"
+        "solid",
+        "solid",
+        "solid"
       ]
     },
     {
@@ -2508,12 +2364,150 @@
         "open",
         "solid",
         "open"
-      ],
-      "events": [
-        {
-          "id": "dialogpost",
-          "param": "enc f31c"
-        }
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "church2",
+      "walls": [
+        "solid",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "church2",
+      "walls": [
+        "solid",
+        "open",
+        "solid",
+        "open"
       ]
     },
     {
@@ -2607,7 +2601,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2724,7 +2718,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2829,7 +2823,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2946,7 +2940,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -2955,7 +2949,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -2964,27 +2958,9 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
         "open",
         "open",
         "solid"
@@ -2995,16 +2971,7 @@
       "walls": [
         "open",
         "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
+        "solid",
         "open"
       ]
     },
@@ -3020,7 +2987,7 @@
     {
       "id": "open",
       "walls": [
-        "solid",
+        "open",
         "open",
         "open",
         "open"
@@ -3031,12 +2998,39 @@
       "walls": [
         "open",
         "open",
-        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
         "solid"
       ]
     },
     {
       "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "church2",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3045,7 +3039,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3162,7 +3156,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "door",
         "open",
@@ -3171,16 +3165,22 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
         "door",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f31c"
+        }
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -3243,7 +3243,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -3258,7 +3258,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -3267,124 +3267,7 @@
       ]
     },
     {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3395,23 +3278,140 @@
     {
       "id": "solid",
       "walls": [
-        "solid",
+        "open",
         "open",
         "solid",
-        "solid"
+        "open"
       ]
     },
     {
-      "id": "open",
+      "id": "solid",
       "walls": [
         "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "church2",
+      "walls": [
+        "solid",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
         "open",
         "solid",
         "solid"
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3480,7 +3480,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3498,7 +3498,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3615,7 +3615,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3633,7 +3633,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "secret_door",
@@ -3642,7 +3642,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -3687,7 +3687,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -3696,7 +3696,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "door",
@@ -3714,7 +3714,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -3831,7 +3831,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "door",
@@ -3840,7 +3840,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -3849,7 +3849,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -3858,7 +3858,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "door",
         "solid",
@@ -3915,7 +3915,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "dun1_door2_locked",
@@ -3924,7 +3924,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -3933,7 +3933,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -3942,7 +3942,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "door",
@@ -4059,7 +4059,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4068,7 +4068,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4077,7 +4077,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -4086,7 +4086,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4095,7 +4095,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4104,7 +4104,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4113,7 +4113,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -4122,7 +4122,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4149,7 +4149,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4158,7 +4158,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4167,7 +4167,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -4284,7 +4284,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4293,7 +4293,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4302,7 +4302,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -4311,7 +4311,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "door",
@@ -4320,7 +4320,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4329,7 +4329,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4338,7 +4338,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -4347,7 +4347,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4356,7 +4356,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "door",
@@ -4365,7 +4365,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4374,7 +4374,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4383,7 +4383,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -4509,7 +4509,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4518,7 +4518,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "door",
         "solid",
@@ -4527,7 +4527,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -4536,7 +4536,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4545,7 +4545,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4554,7 +4554,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4563,7 +4563,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4572,7 +4572,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "open",
@@ -4581,7 +4581,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4590,7 +4590,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -4734,7 +4734,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4749,7 +4749,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "door",
         "solid",
@@ -4758,7 +4758,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4767,7 +4767,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4776,7 +4776,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4785,7 +4785,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "open",
@@ -4794,7 +4794,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "door",
         "solid",
@@ -4803,7 +4803,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -4974,7 +4974,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4983,7 +4983,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "solid",
@@ -4992,7 +4992,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "open",
         "stairs_out",
@@ -5001,7 +5001,7 @@
       ]
     },
     {
-      "id": "open",
+      "id": "church2",
       "walls": [
         "solid",
         "solid",
@@ -5359,7 +5359,7 @@
     }
   ],
   "state": {},
-  "vstyle": "dun1",
+  "vstyle": "church",
   "seed": "32845502",
   "props": {
     "level": "1.6667",

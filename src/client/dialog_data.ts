@@ -39,7 +39,7 @@ import {
 } from './entity_game_client';
 import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals';
 import { addItem, applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_POTS, maxElementalAffinity, xpToLevel } from './mechanics';
-import { msgPush } from './message_log';
+import { msgClear, msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
 import { autosave, randInt, takeMonsterEgg } from './play';
 import { statusPush } from './status';
@@ -369,13 +369,15 @@ dialogRegister({
     killChestWhereIStand();
   },
   enc: function (param: string) {
-    if (onetimeEvent(true)) {
+    let event_pos = crawlerScriptAPI().pos.slice(0);
+    if (onetimeEventForPos(event_pos[0], event_pos[1], true)) {
+      msgClear();
       combatStart(param, function (ran) {
         if (ran) {
           crawlerController().forceMoveBackwards();
         } else {
           myEnt().data.event_count++;
-          onetimeEvent();
+          onetimeEventForPos(event_pos[0], event_pos[1], false);
         }
       });
     }
@@ -395,6 +397,7 @@ dialogRegister({
   },
   encchurch: function () {
     if (!keyGet('encchurch')) {
+      msgClear();
       combatStart('f31a', function (ran) {
         if (ran) {
           crawlerController().forceMoveBackwards();
@@ -624,6 +627,7 @@ dialogRegister({
     dialogPush({
       name: 'hatchery',
       text: 'How may I help you?',
+      instant: true,
       buttons: [{
         label: 'HATCH EGGS',
         cb: function () {

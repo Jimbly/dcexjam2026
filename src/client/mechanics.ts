@@ -607,7 +607,7 @@ export function battleStatsFromCharacter(char: CharData): BaseBattleStats {
     name: char.name,
     level: char.level,
     hp: 20 + char.level * 20 + char.elems[ELEMENT.LIGHT],
-    sp: 6 + char.level * 4 + char.elems[ELEMENT.FIRE],
+    sp: 4 + char.level * 2 + char.elems[ELEMENT.FIRE],
     atk: 6 + char.level * 4 + char.elems[ELEMENT.DARK],
     def: 6 + char.level * 4 + char.elems[ELEMENT.ICE],
     spd: 0,

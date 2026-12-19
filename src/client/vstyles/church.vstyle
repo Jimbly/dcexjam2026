@@ -1,0 +1,27 @@
+---
+fog_color: '#000000'
+background_color: '#000000'
+# background_img: backdrop_sky_cm
+fog_params:
+- 0.003
+- 0.0005
+- 20000.0
+cell_swaps:
+  open: church1
+  floorswitch: church-floorswitch
+  floorswitch_on: church-floorswitch-on
+wall_swaps:
+  open: dun1_open
+  door: door-brick
+  door_oneway: door-brick
+  entrance: dun1_exit
+  secret_door: brick-secret
+  secret_door_unvisited: brick-secret
+  solid: brick
+  stairs_in: dun1_exit
+  stairs_out: dun1_exit
+  door_locked: door-brick-locked
+  door_locked_unlocked: door-brick-locked-unlocked
+  dun1_door2_locked: door2-oldbrick-locked
+  dun1_door2_locked_unlocked: door2-oldbrick-locked-unlocked
+  dun1_fence: fence-church

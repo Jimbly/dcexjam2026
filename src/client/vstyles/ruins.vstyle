@@ -1,0 +1,26 @@
+---
+fog_color: '#000000'
+background_color: '#000000'
+# background_img: backdrop_sky_mb
+fog_params:
+- 0.003
+- 0.0005
+- 20000.0
+cell_swaps:
+  open: ruins2-indoors
+  floorswitch: dun1_floorswitch
+  floorswitch_on: dun1_floorswitch_on
+wall_swaps:
+  open: dun1_open
+  door: door-oldbrick
+  door_oneway: door-oldbrick
+  entrance: dun1_exit
+  secret_door: oldbrick-secret
+  secret_door_unvisited: oldbrick-secret
+  solid: oldbrick
+  stairs_in: dun1_exit
+  stairs_out: dun1_exit
+  door_locked: door-oldbrick-locked
+  door_locked_unlocked: door-oldbrick-locked-unlocked
+  dun1_door2_locked: door2-brick-locked
+  dun1_door2_locked_unlocked: door2-brick-locked-unlocked

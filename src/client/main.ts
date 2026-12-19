@@ -337,7 +337,7 @@ export function main(): void {
     //viewport_postprocess: true, // dcexjam26
     antialias,
     znear: 5,
-    zfar: 2000,
+    zfar: 2800,
     do_borders: true,
     show_fps: false,
     pixel_perfect: 1,

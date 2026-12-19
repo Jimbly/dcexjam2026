@@ -1,0 +1,10 @@
+---
+open_move: false
+open_vis: true
+map_view_wall_frames_from: solid
+advertise_other_side: true
+visuals:
+- type: simple_wall
+  opts:
+    atlas: dun1
+    tile: fence-church

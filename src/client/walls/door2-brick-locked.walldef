@@ -1,0 +1,21 @@
+---
+open_move: false
+open_vis: false
+advertise_other_side: true
+map_view_wall_frame_north: door_locked_horiz
+map_view_wall_frame_east: door_locked_vert
+visuals:
+- type: simple_wall
+  opts:
+    atlas: dun1
+    tile: door-brick-locked
+- type: simple_wall
+  opts:
+    atlas: dun1
+    tile: wall-brick-toblack1
+    offs: [0,1]
+- type: simple_wall
+  opts:
+    atlas: dun1
+    tile: wall-brick-toblack2
+    offs: [0,2]
