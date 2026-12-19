@@ -111,7 +111,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.5625
     },
     {
       "id": "cave_open",
@@ -126,7 +127,8 @@
           "id": "dialogpost",
           "param": "enc f11boss"
         }
-      ]
+      ],
+      "h": 0.625
     },
     {
       "id": "cave_open",
@@ -141,7 +143,8 @@
           "id": "dialog",
           "param": "key keyb1"
         }
-      ]
+      ],
+      "h": 0.625
     },
     {
       "id": "solid",
@@ -177,7 +180,8 @@
         "solid",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.4375
     },
     {
       "id": "cave_open",
@@ -186,7 +190,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.375
     },
     {
       "id": "cave_open",
@@ -195,7 +200,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "open",
@@ -330,7 +336,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.4375
     },
     {
       "id": "cave_open",
@@ -339,7 +346,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "cave_open",
@@ -348,7 +356,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.5625
     },
     {
       "id": "solid",
@@ -402,7 +411,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "cave_open",
@@ -411,7 +421,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "cave_open2",
@@ -420,7 +431,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -546,7 +558,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "cave_open",
@@ -555,7 +568,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.4375
     },
     {
       "id": "solid",
@@ -627,7 +641,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "cave_open2",
@@ -636,7 +651,8 @@
         "door",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -777,7 +793,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.375
     },
     {
       "id": "cave_open",
@@ -786,7 +803,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "cave_open",
@@ -795,7 +813,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -849,7 +868,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -858,7 +878,8 @@
         "open",
         "open",
         "door"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1002,7 +1023,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "cave_open",
@@ -1011,7 +1033,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "cave_open",
@@ -1020,7 +1043,8 @@
         "dun1_door3",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1065,7 +1089,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1074,7 +1099,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1233,7 +1259,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -1242,7 +1269,8 @@
         "open",
         "solid",
         "dun1_door3"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1251,7 +1279,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1464,7 +1493,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1545,7 +1575,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "solid",
@@ -1725,7 +1756,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1734,7 +1766,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1743,7 +1776,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1752,7 +1786,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1761,7 +1796,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -1941,7 +1977,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1950,7 +1987,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1959,7 +1997,8 @@
         "open",
         "dun1_door3",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1968,7 +2007,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -1977,7 +2017,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "solid",
@@ -2175,7 +2216,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -2184,7 +2226,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "open",
@@ -2193,7 +2236,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "solid",
@@ -2274,7 +2318,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2409,7 +2454,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -2472,7 +2518,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -2481,7 +2528,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -2490,7 +2538,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2499,7 +2548,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2607,7 +2657,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2616,7 +2667,8 @@
         "dun1_door3",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2625,7 +2677,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "solid",
@@ -2688,7 +2741,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -2697,7 +2751,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -2706,7 +2761,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2715,7 +2771,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2823,7 +2880,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2832,7 +2890,8 @@
         "open",
         "open",
         "dun1_door3"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -2904,7 +2963,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "open",
@@ -2913,7 +2973,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -2922,7 +2983,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -3048,7 +3110,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -3057,7 +3120,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -3066,7 +3130,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "solid",
@@ -3279,7 +3344,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -3288,7 +3354,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -3324,7 +3391,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -3405,7 +3473,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",
@@ -3540,7 +3609,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "cave_open",
@@ -3603,6 +3673,64 @@
         "open",
         "open",
         "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "solid",
+        "open",
+        "solid"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "open"
       ]
     },
     {
@@ -3613,6 +3741,26 @@
         "open",
         "open"
       ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -3627,6 +3775,80 @@
       "id": "open",
       "walls": [
         "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ],
+      "h": 0.25
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": 0.1875
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
         "solid",
         "open",
         "solid"
@@ -3637,150 +3859,6 @@
       "walls": [
         "open",
         "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
         "open",
         "solid"
       ]
@@ -3819,7 +3897,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -3828,7 +3907,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -3837,7 +3917,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "cave_open",
@@ -3846,7 +3927,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "cave_open",
@@ -3855,7 +3937,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -3891,7 +3974,18 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -3909,16 +4003,8 @@
         "open",
         "open",
         "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -3927,7 +4013,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "solid",
@@ -3963,7 +4050,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -3972,7 +4060,8 @@
         "door",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -3990,7 +4079,8 @@
         "solid",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "open",
@@ -3999,7 +4089,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -4026,7 +4117,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -4035,7 +4127,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -4044,7 +4137,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -4062,7 +4156,8 @@
           "id": "dialog",
           "param": "usekey keya1"
         }
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "cave_open",
@@ -4071,7 +4166,8 @@
         "open",
         "door_locked",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "cave_open",
@@ -4080,7 +4176,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "stairs_out",
@@ -4152,7 +4249,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -4161,7 +4259,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "cave_open2",
@@ -4170,7 +4269,8 @@
         "open",
         "door",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -4197,7 +4297,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "open",
@@ -4206,7 +4307,8 @@
         "open",
         "open",
         "door"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -4215,7 +4317,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -4233,7 +4336,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -4242,7 +4346,8 @@
         "dun1_door3",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -4251,7 +4356,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "solid",
@@ -4278,7 +4384,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -4287,7 +4394,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "cave_open",
@@ -4296,7 +4404,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "cave_open",
@@ -4305,7 +4414,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "solid",
@@ -4359,7 +4469,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -4368,7 +4479,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "cave_open2",
@@ -4377,7 +4489,8 @@
         "solid",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "cave_open",
@@ -4386,7 +4499,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "cave_open2",
@@ -4401,7 +4515,8 @@
           "id": "dialog",
           "param": "loot"
         }
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -4410,7 +4525,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.4375
     },
     {
       "id": "open",
@@ -4419,7 +4535,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.375
     },
     {
       "id": "open",
@@ -4428,7 +4545,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "open",
@@ -4437,7 +4555,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -4446,7 +4565,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -4464,7 +4584,8 @@
         "open",
         "solid",
         "dun1_door3"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -4500,7 +4621,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -4509,7 +4631,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -4518,7 +4641,8 @@
         "solid",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -4581,7 +4705,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -4590,7 +4715,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -4626,7 +4752,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "open",
@@ -4635,7 +4762,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.4375
     },
     {
       "id": "open",
@@ -4644,7 +4772,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.375
     },
     {
       "id": "open",
@@ -4653,7 +4782,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "open",
@@ -4662,7 +4792,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "cave_open",
@@ -4671,7 +4802,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "cave_open",
@@ -4680,7 +4812,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "solid",
@@ -4851,7 +4984,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "open",
@@ -4860,7 +4994,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "open",
@@ -4869,7 +5004,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.4375
     },
     {
       "id": "open",
@@ -4878,7 +5014,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.375
     },
     {
       "id": "open",
@@ -4887,7 +5024,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "cave_open",
@@ -4896,7 +5034,8 @@
         "solid",
         "door",
         "open"
-      ]
+      ],
+      "h": 0.3125
     },
     {
       "id": "solid",
@@ -4965,7 +5104,8 @@
         "solid",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "cave_open",
@@ -4980,7 +5120,8 @@
           "id": "dialogpost",
           "param": "enc f11a"
         }
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -5004,7 +5145,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "solid",
@@ -5094,7 +5236,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "open",
@@ -5103,7 +5246,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "open",
@@ -5112,7 +5256,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.4375
     },
     {
       "id": "solid",
@@ -5202,7 +5347,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "cave_open",
@@ -5220,7 +5366,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",

@@ -1,7 +1,7 @@
 Intro:
   enter town, approach mayor
 Welcome to the town of Egghaven!
-We're know the world around for breeding pet monsters!
+We're known the world around for breeding pet monsters!
 >> SO I'VE HEARD...
 There'll be a really big batch ready tomorrow, our biggest ever!
 >> DON'T THE MONSTERS ATTACK PEOPLE?

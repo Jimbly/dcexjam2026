@@ -1,0 +1,21 @@
+---
+fog_color: '#000000'
+background_color: '#000000'
+background_img: backdrop_sky_mb
+fog_params:
+- 0.003
+- 0.0005
+- 20000.0
+cell_swaps:
+  open: town_open
+wall_swaps:
+  open: town_open
+  door: town_door
+  door_oneway: town_door
+  entrance: town_stairs_out
+  # secret_door: demo_secret_door
+  # secret_door_unvisited: demo_secret_door
+  solid: town_solid
+  stairs_in: town_stairs_out
+  stairs_out: town_stairs_out
+  # floorswitch: demo_floorswitch

@@ -6,9 +6,9 @@ visuals:
 - type: simple_filler
   opts:
     atlas: dun1
-    tile: ceiling
+    tile: floor2
 - type: simple_filler
   opts:
     atlas: dun1
-    tile: floor
+    tile: ceiling
     offs: [0, 1]

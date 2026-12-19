@@ -1,14 +1,15 @@
 ---
 open_move: false
-open_vis: false
+open_vis: true
+advertise_other_side: false
 map_view_wall_frames_from: solid
 visuals:
 - type: simple_wall
   opts:
     atlas: town
     tile: wall_wood
-# - type: simple_wall
-#   opts:
-#     atlas: town
-#     tile: wall_wood
-#     offs: [0,1]
+- type: simple_wall
+  opts:
+    atlas: town
+    tile: wall_wood-top
+    offs: [0,1]

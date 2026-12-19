@@ -754,6 +754,121 @@ dialogRegister({
       }]
     });
   },
+  closed: function (param) {
+    dialogPush({
+      name: param,
+      text: 'Sorry, this shop is closed for the night, come back tomorrow.',
+      buttons: [{
+        label: '',
+      }]
+    });
+  },
+  exitclosed: function (param) {
+    dialogPush({
+      name: param,
+      text: 'Sorry, it\'s too late to be venturing here, come back in the morning.',
+      buttons: [{
+        label: '',
+      }]
+    });
+  },
+  innintro: function () {
+    dialogPush({
+      name: 'inn',
+      text: 'Welcome to the Moon and Chalice Inn!\n\nTake any room you\'d like.',
+      buttons: [{
+        label: 'GOOD NIGHT!',
+        cb: function () {
+          crawlerController().goToFloor(10, 'stairs_in');
+        }
+      }],
+    });
+  },
+  mayorintro3: function () {
+    if (keyGet('mayorintro3')) {
+      return;
+    }
+    keySet('mayorintro3');
+    dialogPush({
+      name: 'mayor',
+      text: 'OH NO!  Someone stole the [c=cyansh]ANCIENT EGG IDOL[/c] in the night!',
+      buttons: [{
+        label: 'THIS.  THIS IS WHAT COULD GO WRONG.',
+        cb: function () {
+          dialogPush({
+            name: 'mayor',
+            text: 'Almost all of the monsters escaped into the\nnearby areas, please "pacify" them, and\nrecover our missing idol, it must be around\nhere somewhere.',
+            buttons: [{
+              label: 'I WAS PROMISED A PET MONSTER.',
+              cb: function () {
+                dialogPush({
+                  name: 'mayor',
+                  text: 'The [c=cyansh]HATCHERY[/c] probably has a few left that didn\'t escape, on account of having not yet hatched, maybe check there.',
+                  buttons: [{
+                    label: 'OKAY...',
+                    cb: function () {
+                      dialogPush({
+                        name: 'mayor',
+                        text: 'Feel free to find me in my office with the\nstar on the door any time you want to talk.',
+                        buttons: [{
+                          label: 'YEAH... I\'LL DO THAT...',
+                        }],
+                      });
+                    }
+                  }],
+                });
+              }
+            }],
+          });
+        }
+      }],
+    });
+  },
+  mayorintro2: function () {
+    dialogPush({
+      name: 'mayor',
+      text: 'Please enjoy a night in the inn and tomorrow our [c=cyansh]HATCHERY[/c] will be open for adoptions!',
+      buttons: [{
+        label: 'OKAY, I\'LL GO FIND IT',
+      }],
+    });
+  },
+  mayorintro: function () {
+    if (keyGet('mayorintro')) {
+      return;
+    }
+    keySet('mayorintro');
+    killEntWhereIStand('mayor');
+    dialogPush({
+      name: 'mayor',
+      text: 'Welcome to the town of Egghaven!' +
+        '\n\nWe\'re known the world around for breeding pet monsters!',
+      buttons: [{
+        label: 'SO I\'VE HEARD...',
+        cb: function () {
+          dialogPush({
+            name: 'mayor',
+            text: 'There\'ll be a really big batch ready tomorrow, our biggest ever!',
+            buttons: [{
+              label: 'DON\'T THE MONSTERS ATTACK PEOPLE?',
+              cb: function () {
+                dialogPush({
+                  name: 'mayor',
+                  text: 'No, the power of the [c=cyansh]ANCIENT EGG IDOL[/c] in the town square keeps them docile.',
+                  buttons: [{
+                    label: 'WHAT COULD POSSIBLY GO WRONG?',
+                    cb: function () {
+                      //
+                    }
+                  }],
+                });
+              }
+            }],
+          });
+        }
+      }],
+    });
+  },
 });
 
 

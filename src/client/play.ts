@@ -2335,7 +2335,7 @@ export function playStartup(): void {
     type: 'player',
     pos: [0, 0, 0],
     town_pos: [0,0,10],
-    floor: 10,
+    floor: 9,
     danger: 0,
     new_egg_level: 1,
     event_count: 0,

@@ -676,7 +676,7 @@ function toggleWithSelected(): void {
           openCell(myx, myy, dir, tx, ty);
         } else if (selected_wall.open_move) {
           let cell_desc = crawlerGetCellDesc('open');
-          level.setCell(tx, ty, cell_desc);
+          level!.setCell(tx, ty, cell_desc);
         }
       }
     }

@@ -1044,7 +1044,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "solid",
@@ -1260,7 +1261,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "ruins-outdoors2",
@@ -1269,7 +1271,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -2271,7 +2274,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -2442,7 +2446,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2469,7 +2474,48 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "ruins-outdoors2",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -2487,7 +2533,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2496,7 +2543,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2505,43 +2553,8 @@
         "open",
         "open",
         "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "ruins-outdoors2",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2568,7 +2581,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2641,7 +2655,7 @@
       "events": [
         {
           "id": "return",
-          "param": "N"
+          "param": "E"
         }
       ]
     },
@@ -2733,7 +2747,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "ruins-outdoors2",
@@ -3591,7 +3606,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -3852,7 +3868,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -3861,7 +3878,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",

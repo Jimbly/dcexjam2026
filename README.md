@@ -31,19 +31,17 @@ TESTING
 NEXT
 
 TODO
-* intro (after building out town)
 * sort skills by highest affinity
-* height variation in caves/ruins/catacombs
 * need a Cure II (50HP for 3SP?)
 * can we set a max mipmap level to avoid going to weird colors?
 * other easter egg characters on floor 23
 * fullscreen hint
+* add encounters and story bits to remaining floors - at least need bosses guarding keys and final rewards
 
 WRAP UP
 * adjust border color
 
 MAYBE
-* add encounters and story bits to remaining floors
 * give and spend gold on potions? training? inn?
 
 STRETCH

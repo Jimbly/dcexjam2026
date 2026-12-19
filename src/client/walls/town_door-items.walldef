@@ -8,3 +8,8 @@ visuals:
   opts:
     atlas: town
     tile: door-items
+- type: simple_wall
+  opts:
+    atlas: town
+    tile: wall_wood-top
+    offs: [0,1]

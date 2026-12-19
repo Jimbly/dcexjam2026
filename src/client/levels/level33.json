@@ -768,7 +768,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -777,7 +778,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -1038,7 +1040,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1047,7 +1050,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1056,7 +1060,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -1065,7 +1070,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1074,7 +1080,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1083,7 +1090,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "solid",
@@ -1107,7 +1115,8 @@
           "id": "dialog",
           "param": "loot"
         }
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "open",
@@ -1116,7 +1125,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "solid",
@@ -1332,7 +1342,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1341,7 +1352,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -1356,7 +1368,8 @@
           "id": "dialog",
           "param": "key keyb2"
         }
-      ]
+      ],
+      "h": 0.5
     },
     {
       "id": "open",
@@ -1365,7 +1378,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -1374,7 +1388,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1383,7 +1398,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "solid",
@@ -1391,87 +1407,6 @@
         "solid",
         "solid",
         "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "open",
         "open"
       ]
     },
@@ -1481,8 +1416,9 @@
         "open",
         "open",
         "solid",
-        "solid"
-      ]
+        "open"
+      ],
+      "h": -0.6875
     },
     {
       "id": "open",
@@ -1490,69 +1426,16 @@
         "solid",
         "open",
         "open",
-        "solid"
-      ]
+        "open"
+      ],
+      "h": -0.6875
     },
     {
       "id": "solid",
       "walls": [
+        "open",
         "open",
         "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
         "open"
       ]
     },
@@ -1605,7 +1488,7 @@
       "id": "solid",
       "walls": [
         "solid",
-        "open",
+        "solid",
         "open",
         "open"
       ]
@@ -1622,7 +1505,124 @@
     {
       "id": "open",
       "walls": [
+        "solid",
         "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
         "open",
         "open",
         "open"
@@ -1633,9 +1633,10 @@
       "walls": [
         "open",
         "open",
-        "open",
-        "open"
-      ]
+        "solid",
+        "solid"
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1644,7 +1645,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1653,7 +1655,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1662,7 +1665,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.25
     },
     {
       "id": "open",
@@ -1671,7 +1675,28 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": 0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1689,7 +1714,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "open",
@@ -1698,7 +1724,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "solid",
@@ -1914,7 +1941,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1923,7 +1951,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1932,7 +1961,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.1875
     },
     {
       "id": "open",
@@ -1941,7 +1971,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -1950,7 +1981,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -1977,7 +2009,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "open",
@@ -1986,7 +2019,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "solid",
@@ -2211,7 +2245,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2220,7 +2255,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
@@ -2229,7 +2265,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2256,7 +2293,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "open",
@@ -2265,7 +2303,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "open",
@@ -2274,7 +2313,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.625
     },
     {
       "id": "cave_open",
@@ -2283,7 +2323,8 @@
         "open",
         "open",
         "catacombs"
-      ]
+      ],
+      "h": -0.625
     },
     {
       "id": "solid",
@@ -2417,24 +2458,6 @@
         "open",
         "catacombs",
         "catacombs",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "catacombs",
-        "open",
-        "catacombs"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
         "open"
       ]
     },
@@ -2468,6 +2491,24 @@
     {
       "id": "open",
       "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "catacombs",
+        "open",
+        "catacombs"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
         "catacombs",
         "catacombs",
         "open",
@@ -2508,7 +2549,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": 0.0625
     },
     {
       "id": "open",
@@ -2544,7 +2586,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "open",
@@ -2553,7 +2596,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.6875
     },
     {
       "id": "solid",
@@ -2571,7 +2615,8 @@
         "open",
         "catacombs",
         "open"
-      ]
+      ],
+      "h": -0.5625
     },
     {
       "id": "solid",
@@ -2850,7 +2895,8 @@
         "open",
         "catacombs",
         "catacombs"
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "cave_open",
@@ -2859,7 +2905,8 @@
         "catacombs",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "solid",
@@ -3138,7 +3185,8 @@
         "open",
         "catacombs",
         "open"
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "solid",
@@ -3426,7 +3474,8 @@
         "open",
         "catacombs",
         "open"
-      ]
+      ],
+      "h": -0.375
     },
     {
       "id": "solid",
@@ -3678,7 +3727,8 @@
         "solid",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -3687,7 +3737,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -3696,7 +3747,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "solid",
@@ -3714,7 +3766,8 @@
         "open",
         "catacombs",
         "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "solid",
@@ -3975,7 +4028,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -3984,7 +4038,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "cave_open",
@@ -3993,7 +4048,8 @@
         "catacombs",
         "open",
         "catacombs"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "cave_open",
@@ -4005,7 +4061,8 @@
       ],
       "props": {
         "noai": "1"
-      }
+      },
+      "h": -0.3125
     },
     {
       "id": "solid",
@@ -4266,7 +4323,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -4275,7 +4333,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "solid",
@@ -4815,7 +4874,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",
@@ -5109,7 +5169,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -5118,7 +5179,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",
@@ -5144,177 +5206,6 @@
         "solid",
         "open",
         "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "solid",
         "open"
       ]
     },
@@ -5325,16 +5216,8 @@
         "open",
         "solid",
         "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -5343,15 +5226,97 @@
         "open",
         "open",
         "solid"
+      ],
+      "h": -0.25
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
       ]
     },
     {
       "id": "solid",
       "walls": [
         "solid",
-        "solid",
-        "solid",
-        "open"
+        "open",
+        "open",
+        "solid"
       ]
     },
     {
@@ -5368,6 +5333,15 @@
       "walls": [
         "open",
         "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
         "open",
         "solid"
       ]
@@ -5393,6 +5367,33 @@
     {
       "id": "open",
       "walls": [
+        "solid",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
         "open",
         "open",
         "open",
@@ -5403,10 +5404,76 @@
       "id": "open",
       "walls": [
         "solid",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "solid"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",
@@ -5442,7 +5509,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -5451,7 +5519,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -5460,7 +5529,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -5469,7 +5539,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -5478,7 +5549,8 @@
         "open",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",
@@ -5604,7 +5676,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -5613,7 +5686,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -5685,7 +5759,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "solid",
@@ -5703,7 +5778,8 @@
         "open",
         "solid",
         "solid"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -5712,7 +5788,8 @@
         "solid",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -5721,7 +5798,8 @@
         "solid",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -5730,7 +5808,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -5739,7 +5818,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -5748,7 +5828,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -5757,7 +5838,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -5766,7 +5848,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "cave_open",
@@ -5874,7 +5957,8 @@
         "open",
         "catacombs",
         "catacombs"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "cave_open",
@@ -5883,7 +5967,8 @@
         "catacombs",
         "open",
         "catacombs"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -5892,7 +5977,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -5901,7 +5987,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -5973,7 +6060,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -5982,7 +6070,8 @@
         "solid",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -5991,7 +6080,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "solid",
@@ -6018,7 +6108,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -6027,7 +6118,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -6036,7 +6128,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -6045,7 +6138,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -6054,7 +6148,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",
@@ -6124,258 +6219,6 @@
       "walls": [
         "open",
         "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "open",
-        "open",
-        "catacombs",
-        "catacombs"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "open",
-        "catacombs",
-        "open",
-        "catacombs"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "catacombs",
-        "catacombs",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "open",
-        "catacombs",
-        "catacombs",
-        "open"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "catacombs",
-        "open",
-        "open",
-        "catacombs"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
         "open",
         "open"
       ]
@@ -6396,7 +6239,8 @@
         "open",
         "catacombs",
         "catacombs"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "cave_open",
@@ -6405,6 +6249,219 @@
         "catacombs",
         "open",
         "catacombs"
+      ],
+      "h": -0.25
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "catacombs",
+        "catacombs",
+        "open",
+        "open"
+      ],
+      "h": -0.1875
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "open",
+        "catacombs",
+        "catacombs",
+        "open"
       ]
     },
     {
@@ -6419,42 +6476,6 @@
     {
       "id": "solid",
       "walls": [
-        "solid",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "catacombs",
-        "open",
-        "catacombs",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
         "open",
         "open",
         "open",
@@ -6466,213 +6487,6 @@
       "walls": [
         "solid",
         "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "catacombs",
-        "open",
-        "catacombs",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
         "open",
         "open"
       ]
@@ -6680,29 +6494,12 @@
     {
       "id": "cave_open",
       "walls": [
-        "catacombs",
+        "open",
         "open",
         "catacombs",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "open",
-        "catacombs",
-        "catacombs",
-        "open"
-      ]
+        "catacombs"
+      ],
+      "h": -0.5625
     },
     {
       "id": "cave_open",
@@ -6711,346 +6508,24 @@
         "catacombs",
         "open",
         "catacombs"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "catacombs",
-        "catacombs",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "cave_open",
       "walls": [
         "catacombs",
         "open",
-        "catacombs",
-        "open"
-      ]
+        "open",
+        "catacombs"
+      ],
+      "h": -0.4375
     },
     {
       "id": "solid",
       "walls": [
         "solid",
-        "open",
         "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "cave_open",
-      "walls": [
-        "catacombs",
-        "open",
-        "catacombs",
-        "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "open",
         "solid",
         "open"
       ]
@@ -7062,106 +6537,8 @@
         "open",
         "catacombs",
         "open"
-      ]
-    },
-    {
-      "id": "solid",
-      "walls": [
-        "solid",
-        "solid",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "solid",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "solid",
@@ -7169,7 +6546,16 @@
         "open",
         "open",
         "solid",
-        "open"
+        "solid"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
       ]
     },
     {
@@ -7184,6 +6570,158 @@
     {
       "id": "solid",
       "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.1875
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": 0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": 0.125
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
         "open",
         "open",
         "open",
@@ -7205,6 +6743,33 @@
         "open",
         "open",
         "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "catacombs",
+        "open",
+        "catacombs",
         "open"
       ]
     },
@@ -7233,6 +6798,583 @@
         "open",
         "catacombs",
         "open"
+      ],
+      "h": -0.625
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "open",
+        "catacombs",
+        "catacombs",
+        "open"
+      ],
+      "h": -0.4375
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "open",
+        "catacombs",
+        "open",
+        "catacombs"
+      ],
+      "h": -0.375
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "catacombs",
+        "catacombs",
+        "open",
+        "open"
+      ],
+      "h": -0.375
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ]
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "catacombs",
+        "open",
+        "catacombs",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "solid",
+        "solid"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.1875
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": 0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": 0.125
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "catacombs",
+        "open",
+        "catacombs",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
+      ],
+      "h": -0.5625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.5625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.5625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.5
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.4375
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "solid"
+      ],
+      "h": -0.375
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "solid"
+      ],
+      "h": -0.3125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "solid"
+      ],
+      "h": -0.25
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.1875
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "catacombs",
+        "open",
+        "catacombs",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "solid",
+        "open",
+        "open"
+      ],
+      "h": -0.1875
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.125
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": 0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": 0.0625
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "solid",
+      "walls": [
+        "solid",
+        "solid",
+        "open",
+        "open"
+      ]
+    },
+    {
+      "id": "cave_open",
+      "walls": [
+        "catacombs",
+        "open",
+        "catacombs",
+        "open"
       ]
     },
     {
@@ -7251,7 +7393,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "open",
@@ -7260,7 +7403,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "open",
@@ -7269,7 +7413,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "open",
@@ -7278,7 +7423,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "open",
@@ -7287,7 +7433,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "solid",
@@ -7323,7 +7470,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "open",
@@ -7332,7 +7480,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.125
     },
     {
       "id": "solid",
@@ -7413,7 +7562,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -7422,7 +7572,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.0625
     },
     {
       "id": "open",
@@ -7539,7 +7690,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "open",
@@ -7548,7 +7700,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "open",
@@ -7557,7 +7710,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "open",
@@ -7566,7 +7720,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "open",
@@ -7575,52 +7730,8 @@
         "open",
         "open",
         "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "solid",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "solid",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "solid"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
-    },
-    {
-      "id": "open",
-      "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "open",
@@ -7629,7 +7740,57 @@
         "open",
         "open",
         "solid"
+      ],
+      "h": -0.375
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "solid",
+        "solid"
       ]
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "open",
+        "open",
+        "open",
+        "open"
+      ],
+      "h": -0.0625
+    },
+    {
+      "id": "open",
+      "walls": [
+        "solid",
+        "open",
+        "open",
+        "solid"
+      ],
+      "h": -0.0625
     },
     {
       "id": "solid",
@@ -7869,7 +8030,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.375
     },
     {
       "id": "open",
@@ -7878,7 +8040,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.375
     },
     {
       "id": "open",
@@ -7887,7 +8050,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.375
     },
     {
       "id": "open",
@@ -8160,7 +8324,8 @@
         "open",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -8169,7 +8334,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -8178,7 +8344,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.3125
     },
     {
       "id": "open",
@@ -8442,7 +8609,8 @@
           "id": "dialog",
           "param": "loot"
         }
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -8451,7 +8619,8 @@
         "solid",
         "open",
         "solid"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -8460,7 +8629,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -8469,7 +8639,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "open",
@@ -8478,7 +8649,8 @@
         "open",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.25
     },
     {
       "id": "solid",
@@ -8748,7 +8920,8 @@
         "solid",
         "solid",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -8757,7 +8930,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "open",
@@ -8766,7 +8940,8 @@
         "solid",
         "open",
         "open"
-      ]
+      ],
+      "h": -0.1875
     },
     {
       "id": "solid",

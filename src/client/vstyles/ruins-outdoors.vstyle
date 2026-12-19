@@ -11,7 +11,7 @@ cell_swaps:
   floorswitch: dun1_floorswitch
   floorswitch_on: dun1_floorswitch_on
 wall_swaps:
-  open: dun1_open
+  open: ruins_outdoors_open
   door: door-oldbrick
   door_oneway: door-oldbrick
   entrance: dun1_exit
