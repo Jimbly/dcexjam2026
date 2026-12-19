@@ -35,7 +35,7 @@ TODO
 * need a Cure II (50HP for 3SP?)
 * can we set a max mipmap level to avoid going to weird colors?
 * other easter egg characters on floor 23
-* fullscreen hint
+* music and SFX
 * add encounters and story bits to remaining floors - at least need bosses guarding keys and final rewards
 
 WRAP UP

@@ -1304,7 +1304,19 @@ function stateCombat(dt: number): void {
   }
 
   if (resolution && !anim) {
-    let eggguy = combat_state.enemies[randInt(combat_state.enemies.length)];
+    let egglevel = -1;
+    let eggguys: EntCombatStats[] = [];
+    for (let ii = 0; ii < combat_state.enemies.length; ++ii) {
+      let enemy = combat_state.enemies[ii];
+      if (enemy.level > egglevel) {
+        egglevel = enemy.level;
+        eggguys = [enemy];
+      } else if (enemy.level === egglevel) {
+        eggguys.push(enemy);
+      }
+    }
+    assert(eggguys.length);
+    let eggguy = eggguys[randInt(eggguys.length)];
     let cb = combat_state.finish_cb;
     resolveCombat();
     if (resolution === 'won') {
