@@ -1,0 +1,5 @@
+---
+tile_res: [56, 32]
+tiles:
+  rasa-null-idle0-ignored: [0, 0]
+  # see other file

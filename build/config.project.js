@@ -100,6 +100,7 @@ module.exports = function (config) {
     'dun2',
     'dun3',
     'dun4',
+    'easteregg',
     'utumno',
   ];
   gb.task({

@@ -4320,6 +4320,12 @@
         "open",
         "solid",
         "solid"
+      ],
+      "events": [
+        {
+          "id": "sign",
+          "param": "In the previous adventure of [c=cyansh]Rasa, the Chromatic Dragon[/c], our brave hero found himself sucked into a video game he had played in his youth!  Do not fear, gentle listeners, I will certainly escape using my wits alone.. . . ..no matter how weird this is."
+        }
       ]
     },
     {
@@ -4338,6 +4344,12 @@
         "open",
         "open",
         "solid"
+      ],
+      "events": [
+        {
+          "id": "sign",
+          "param": "MONOLOGUING: I definitely do not have enough colors.  At least I've got an egg on my head."
+        }
       ]
     },
     {
@@ -4761,6 +4773,12 @@
         "solid",
         "solid",
         "open"
+      ],
+      "events": [
+        {
+          "id": "sign",
+          "param": "UNNAMED PROTAGONIST: <PRESS ENTER TO CHAT>"
+        }
       ]
     },
     {
@@ -4779,6 +4797,12 @@
         "solid",
         "open",
         "open"
+      ],
+      "events": [
+        {
+          "id": "sign",
+          "param": "NILO: Things really just keep getting weird and weirder... but, at least that cat seems to be following me around.  I'm so happy I'll never see that giant rainbom garbage can again... right?"
+        }
       ]
     },
     {
@@ -5311,6 +5335,38 @@
         19,
         20,
         2
+      ]
+    },
+    {
+      "type": "easteregg-nilo",
+      "pos": [
+        19,
+        21,
+        2
+      ]
+    },
+    {
+      "type": "easteregg-nebu",
+      "pos": [
+        19,
+        19,
+        2
+      ]
+    },
+    {
+      "type": "easteregg-rasa",
+      "pos": [
+        17,
+        19,
+        1
+      ]
+    },
+    {
+      "type": "easteregg-hats",
+      "pos": [
+        17,
+        21,
+        3
       ]
     }
   ],
