@@ -47,7 +47,7 @@ export const MILESTONES: Milestone[][] = [
     { type: 'skill', id: 'magicmissile' }, // L12
     { type: 'skill', id: 'mkfire' }, // L15
     { type: 'skill', id: 'fire1' }, // L18
-    { type: 'attr', id: 'def' }, // L21
+    { type: 'skill', id: 'quickhit' }, // L21
     { type: 'skill', id: 'fire2' }, // L24
     { type: 'attr', id: 'atk' }, // L27
     { type: 'skill', id: 'meteor' }, // L30
@@ -74,8 +74,9 @@ export const MILESTONES: Milestone[][] = [
     { type: 'skill', id: 'hasteall' }, // L15
     { type: 'skill', id: 'cureall' }, // L18
     { type: 'spd' }, // L21
-    { type: 'skill', id: 'holaga' }, // L24
-    { type: 'skill', id: 'mklight' }, // L27
+    { type: 'skill', id: 'cureone2' }, // L24
+    // { type: 'skill', id: 'mklight' }, // L24
+    { type: 'skill', id: 'holaga' }, // L27
     { type: 'spd' }, // L30
   ],
   // DRK
@@ -163,12 +164,12 @@ const SKILLSpre = {
   },
   quickhit: {
     name: 'Quick Hit',
-    time: 4,
+    time: 2,
     sp: 1,
     targets: 'enemies',
     effect: 'damage',
     value_scaled: 1,
-    desc: 'A quick hit dealing full attack damage in reduced time to a single enemy.',
+    desc: 'A quick hit dealing full attack damage in greatly reduced time to a single enemy.',
   },
   hasteall: {
     name: 'Hastega',
@@ -199,7 +200,7 @@ const SKILLSpre = {
   icega1: elementalAttack(ELEMENT.ICE, 'Icega I', 2, true),
   icega2: elementalAttack(ELEMENT.ICE, 'Icega II', 3, false),
   holy: elementalAttack(ELEMENT.LIGHT, 'Holy', 2, false),
-  holaga: elementalAttack(ELEMENT.LIGHT, 'Holaga', 3, true),
+  holaga: elementalAttack(ELEMENT.LIGHT, 'Holaga', 3.25, true),
   blight: elementalAttack(ELEMENT.DARK, 'Blight', 1, false),
   blightaga: elementalAttack(ELEMENT.DARK, 'Blightaga', 3.5, true),
 
@@ -223,7 +224,7 @@ const SKILLSpre = {
     desc: 'Slow down one enemy\'s next actions by 6[img=clock-cyan].',
   },
   cureone: {
-    name: 'Cure',
+    name: 'Cure I',
     time: 6,
     sp: 1,
     targets: 'chars',
@@ -242,6 +243,16 @@ const SKILLSpre = {
     value_flat: -15,
     elem: null,
     desc: 'Heals all allies for 15 HP.',
+  },
+  cureone2: {
+    name: 'Cure II',
+    time: 8,
+    sp: 3,
+    targets: 'chars',
+    effect: 'damage',
+    value_flat: -50,
+    elem: null,
+    desc: 'Heals an ally for 50 HP.',
   },
   debuffdefall: {
     name: 'Discourage',
@@ -404,7 +415,7 @@ export function skillFrom(skill: Skill): null | { level: number; elem: number } 
   return null;
 }
 
-const MILESTONE_ATTR_BONUS = 2;
+const MILESTONE_ATTR_BONUS = 3;
 
 export function milestoneOneline(ms: Milestone): string {
   if (ms.type === 'skill') {
