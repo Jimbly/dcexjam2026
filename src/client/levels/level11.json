@@ -4195,7 +4195,8 @@
           "id": "floor_delta",
           "param": "1"
         }
-      ]
+      ],
+      "h": -0.4375
     },
     {
       "id": "open",
@@ -5077,7 +5078,8 @@
           "id": "return",
           "param": "W"
         }
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "cave_open",

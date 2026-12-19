@@ -47,7 +47,7 @@ import {
 import { msgClear, msgPush as msgPushOrig, msgRender } from './message_log';
 const msgPush = msgPushOrig.bind(null, 'combat');
 import { getEncounterForIDs, getEncounterForLevel, MONSTERS } from './monsters';
-import { musicManager } from './musicmanager';
+import { MusicKey, musicManager } from './musicmanager';
 import { palette, palette_font } from './palette';
 import {
   awardLoot,
@@ -132,6 +132,7 @@ type CombatState = CombatMechanicsState & {
   skill_preview_target: number;
   very_first_tick: boolean;
   finish_cb: (ran: boolean) => void;
+  music_track: MusicKey;
 };
 
 let anim: AnimationSequencer | null;
@@ -231,7 +232,13 @@ export function selectedText(text: string): string {
 export function choiceListWasSelected(): boolean {
   return choice_list.was_selected;
 }
-export function choiceListChoice(text: string, hotkey: number, choice_time?: number, cost?: string): boolean {
+export function choiceListChoice(
+  text: string,
+  hotkey: number,
+  choice_time?: number,
+  cost?: string,
+  no_sound?: boolean,
+): boolean {
   let spot_ret = spot({
     key: `action${choice_list.iter}`,
     def: SPOT_DEFAULT_BUTTON,
@@ -240,6 +247,7 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
     y: choice_list.y,
     w: choice_list.w,
     h: 11,
+    sound_button: no_sound ? null : undefined,
   });
   if (spot_ret.focused) {
     choice_list.idx = choice_list.iter;
@@ -283,7 +291,9 @@ export function choiceListChoice(text: string, hotkey: number, choice_time?: num
   choice_list.y += choice_list.row_h;
   if (selected && actionEdge('accept')) {
     spot_ret.ret = 1;
-    playSound('button_click');
+    if (!no_sound) {
+      playSound('button_click');
+    }
   }
   if (spot_ret.ret && !choice_list.did_something) {
     choice_list.did_something = true;
@@ -397,7 +407,7 @@ function drawPartyList(): void {
       if (choosing_target && !ran && char!.hp) {
         let skill = combat_state.choosing_target_skill;
         assert(skill);
-        if (choiceListChoice(name, KEYS['1'] + ii, skill.time)) {
+        if (choiceListChoice(name, KEYS['1'] + ii, skill.time, undefined, true)) {
           combat_state.chose_target = ii;
         }
         let selected = choiceListWasSelected();
@@ -564,7 +574,7 @@ function drawEnemyList(): void {
     }
     floater_pos[`enemieshp${ii}`] = [cx[4] + cw[4]/2, y];
     if (choosing_target && hp) {
-      if (choiceListChoice(name, KEYS['1'] + ii, combat_state.choosing_target_skill!.time)) {
+      if (choiceListChoice(name, KEYS['1'] + ii, combat_state.choosing_target_skill!.time, undefined, true)) {
         combat_state.chose_target = ii;
       }
     } else {
@@ -853,6 +863,7 @@ function startMonsterAttack(idx: number): void {
   let target = chars[target_idx];
   assert(target);
   let bonus = elemBonus(enemy.elem, target.elem);
+  playSound(bonus < 1 ? 'hurt_half' : bonus > 1 ? 'hurt_double' : 'hurt');
   let damage = damageRaw(enemy.atk, target.def, bonus);
 
   msgPush(`${disambiguate('enemies', idx)} hits ${disambiguate('chars', target_idx)}` +
@@ -943,6 +954,7 @@ function startPlayerAction(target_idx: number, skill: Skill): void {
       msgPush(msg_start);
     }
   });
+  maxt = max(maxt, 100);
   anim.add(maxt, 0, () => {
     finishTurn(skill.time);
   });
@@ -1021,6 +1033,7 @@ function playerChoice(): void {
   assert(party_char);
 
   if (char.running) {
+    playSound('run');
     msgPush(`${char.name} escaped.`);
     resolveCharacter(active_player);
     chars[active_player] = null;
@@ -1037,6 +1050,7 @@ function playerChoice(): void {
         combat_state.choosing_target = false;
         startPlayerAction(combat_state.chose_target, choosing_target_skill);
       } else {
+        playSound('invalid');
         combat_state.chose_target = -1;
         combatAlert('INVALID TARGET');
       }
@@ -1123,8 +1137,9 @@ function playerChoice(): void {
       let skill = skills[ii];
       let cost = `[c=hotkey]${skill.sp}[/c]SP ${skill.time}[img=clock-cyan]`;
       if (choiceListChoice(`${ii < 9 ? `[c=hotkey]${ii+1}[/c]) ` : ''}` +
-        `${skill.name.toUpperCase()}`, KEYS['1'] + ii, skill.time, cost)) {
+        `${skill.name.toUpperCase()}`, KEYS['1'] + ii, skill.time, cost, true)) {
         if (skill.sp > char.sp) {
+          playSound('invalid');
           combatAlert('NOT ENOUGH SP');
         } else {
           if (skill.targets_all || skill.targets === 'self') {
@@ -1132,9 +1147,11 @@ function playerChoice(): void {
             if (targets.length) {
               startPlayerAction(-1, skill);
             } else {
+              playSound('invalid');
               combatAlert('NO VALID TARGETS');
             }
           } else {
+            playSound('button_click');
             combat_state.choosing_target = true;
             combat_state.choosing_target_team = skill.targets;
             combat_state.choosing_target_skill = skill;
@@ -1242,7 +1259,8 @@ function drawAlert(dt: number): void {
 
 function stateCombat(dt: number): void {
   doRepalette();
-  musicManager('combat');
+
+  musicManager(combat_state.music_track);
 
   if (anim) {
     if (!anim.update(dt)) {
@@ -1335,6 +1353,7 @@ function stateCombat(dt: number): void {
     let cb = combat_state.finish_cb;
     resolveCombat();
     if (resolution === 'won') {
+      playSound('victory');
       msgPush('The party has triumphed!');
       let { victories_per_floor, floor: floor_id } = myEnt().data;
       victories_per_floor[floor_id] = (victories_per_floor[floor_id] || 0) + 1;
@@ -1348,8 +1367,10 @@ function stateCombat(dt: number): void {
     } else {
       returnToPlay();
       if (resolution === 'lost') {
+        playSound('fail');
         deadOpen();
       } else {
+        playSound('escape');
         cb(true);
         msgPush('The party has escaped.');
       }
@@ -1465,12 +1486,20 @@ function combatStartInternal(foe: string, callback?: (ran: boolean) => void): vo
 
   data.danger = 0;
   let monidxes = ENCOUNTERS[foe]?.monsters ? getEncounterForIDs(ENCOUNTERS[foe].monsters) : getEncounterForLevel();
+  let music_track: MusicKey = 'combat';
 
   let enemies: EntCombatStats[] = [];
   let chars: (EntCombatStats | null)[] = [];
   let tiebreaks: number[] = [];
   for (let ii = 0; ii < monidxes.length; ++ii) {
     let mon_def = MONSTERS[monidxes[ii]];
+    if (mon_def.id.includes('boss')) {
+      if (mon_def.level >= 3) {
+        music_track = 'bossfight2';
+      } else {
+        music_track = 'bossfight1';
+      }
+    }
     enemies.push({
       ...mon_def,
       hp_max: mon_def.hp,
@@ -1519,6 +1548,7 @@ function combatStartInternal(foe: string, callback?: (ran: boolean) => void): vo
     }
   }
   msgClear();
+
   combat_state = {
     enemies,
     active_player: -1,
@@ -1536,6 +1566,7 @@ function combatStartInternal(foe: string, callback?: (ran: boolean) => void): vo
     skill_preview_target: -1,
     very_first_tick: true,
     finish_cb: callback || nop,
+    music_track,
   };
   anim = null;
   setState(stateCombat);

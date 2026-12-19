@@ -4,10 +4,12 @@ import type { TSMap } from 'glov/common/types';
 
 const { floor, random } = Math;
 
-let tracks: TSMap<string[]> = {
+let tracks = {
 
-  bossfight: [
+  bossfight2: [
     'bossfight/Arcane_Echoes_02_Imminent Strife_CHIPLOOP',
+  ],
+  bossfight1: [
     'bossfight/Arcane_Echoes_08_Confrontation_CHIPLOOP',
   ],
   cave: [
@@ -54,18 +56,19 @@ let tracks: TSMap<string[]> = {
     'town/Music Box Spooky 1 - OPL Loop',
     'town/town',
   ],
-};
+} satisfies TSMap<string[]>;
+export type MusicKey = keyof typeof tracks;
 
 const SILENT_TIME = 30*1000;
 const LOOP_TIME = 2*60*1000;
-let last_key: string | null;
+let last_key: MusicKey | null;
 let cycle_counter = 0;
 let cycle_idx = -1;
 let last_played_track = '';
 export function musicCurTrack(): string | null {
   return last_key && tracks[last_key]?.[cycle_idx] || null;
 }
-function musicCycle(key: string | null): string | null {
+function musicCycle(key: MusicKey | null): string | null {
   if (!key) {
     return null;
   }
@@ -100,7 +103,7 @@ function musicCycle(key: string | null): string | null {
   return list[cycle_idx] || null;
 }
 
-export function musicManager(music_name: string | null): void {
-  music_name = musicCycle(music_name);
-  musicSet(music_name);
+export function musicManager(music_name: MusicKey | null): void {
+  let track_name = musicCycle(music_name);
+  musicSet(track_name);
 }

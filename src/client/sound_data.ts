@@ -15,14 +15,32 @@ export const SOUND_DATA = {
   // menus/general/etc
   rollover: { file: 'rollover', volume: 0.25 },
 
-  // Game sounds - Examples
-  // footstep: [{
-  //   file: 'footstep/metal/metal_01',
-  //   volume: 1,
-  // }, {
-  //   file: 'footstep/metal/metal_02',
-  //   volume: 1,
-  // }],
+  // Game sounds
+  hit: ['hit1', 'hit2', 'hit3', 'hit4', 'hit5'],
+  hit_double: 'hit_double',
+  hit_half: 'hit_half',
+  hurt: ['hurt1', 'hurt2', 'hurt3', 'hurt4', 'hurt5'],
+  hurt_double: 'hurt_double',
+  hurt_half: 'hurt_half',
+  invalid: 'invalid',
+  mkelem: 'hit_double',
+  run: 'run', // really ran
+  buff: 'buff',
+  debuff: 'debuff',
+  heal: 'heal',
+  victory: 'victory',
+  fail: 'fail',
+  escape: 'escape',
+  healpot: 'heal',
+  skillpot: 'buff',
+
+  // TODO
+  haste: 'buff',
+  slow: 'debuff',
+  egg_discard: 'debuff',
+  egg_take: 'heal',
+  egg_eat: 'buff',
+  levelup: 'victory',
 } satisfies Partial<Record<string, UISoundID | string | string[] | UISoundID[]>>;
 
 export type GameSoundID = keyof typeof SOUND_DATA;

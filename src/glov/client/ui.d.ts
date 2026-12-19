@@ -208,7 +208,7 @@ export interface ButtonParam extends Partial<TooltipParam>, Partial<SpotParam> {
   color?: ROVec4;
   rollover_quiet?: boolean;
   colors?: ColorSet;
-  sound?: string;
+  sound?: string | null;
   z_bias?: Partial<Record<ButtonStateString, number>>;
   y_offs?: Partial<Record<ButtonStateString, number>>;
   base_name?: string;

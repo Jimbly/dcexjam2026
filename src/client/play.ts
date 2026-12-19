@@ -161,6 +161,7 @@ import {
   dialog,
   dialogActive,
   dialogMoveLocked,
+  DialogParam,
   dialogPush,
   dialogReset,
   dialogRun,
@@ -201,7 +202,7 @@ import {
 } from './mechanics';
 import { msgClear, msgPush, msgRender } from './message_log';
 import { monsterById, monsterByLevelAndElem } from './monsters';
-import { musicManager } from './musicmanager';
+import { MusicKey, musicManager } from './musicmanager';
 import { palette, palette_font } from './palette';
 import { renderAppStartup } from './render_app';
 import { GameSoundID } from './sound_data';
@@ -860,7 +861,7 @@ function drawPartyList(): void {
       }
       let skip = choose_character_skip_first && ii === 0;
       if (choose_character_cb && !skip) {
-        if (choiceListChoice(name, KEYS['1'] + ii)) {
+        if (choiceListChoice(name, KEYS['1'] + ii, undefined, undefined, true)) {
           modal_message = null;
           let cb = choose_character_cb;
           choose_character_cb = null;
@@ -922,7 +923,7 @@ function drawPartyList(): void {
     } else {
       if (choose_character_cb) {
         if (choose_character_include_empty) {
-          if (choiceListChoice('', KEYS['1'] + ii)) {
+          if (choiceListChoice('', KEYS['1'] + ii, undefined, undefined, true)) {
             modal_message = null;
             let cb = choose_character_cb;
             choose_character_cb = null;
@@ -962,7 +963,7 @@ function drawPartyList(): void {
       w: cw[2] + cw[3] + cw[4] + cw[5] + cw[6],
       align: ALIGN.HCENTER,
     });
-    if (choiceListChoice('', KEYS['1'] + ii)) {
+    if (choiceListChoice('', KEYS['1'] + ii, undefined, undefined, true)) {
       modal_message = null;
       let cb = choose_character_cb;
       choose_character_cb = null;
@@ -992,6 +993,7 @@ export function startPotion(id: string): void {
     }
   }
   if (!pot) {
+    playSound('invalid');
     statusPush(`You do not have any ${ITEM_NAMES[id]}`);
     return;
   }
@@ -1001,11 +1003,13 @@ export function startPotion(id: string): void {
       return;
     }
     if (!char.hp) {
+      playSound('invalid');
       statusPush('They politely decline your potion');
       startPotion(id);
     } else {
       if (id === 'healpot') {
         if (char.hp >= char.hp_max) {
+          playSound('invalid');
           statusPush(`${char.name} is already at maximum Health Points`);
           return startPotion(id);
         }
@@ -1015,6 +1019,7 @@ export function startPotion(id: string): void {
         statusPush(`${char.name} [c=cyansh]${newhp === char.hp_max ? 'fully healed' : `+${gained} HP`}[/c]`);
       } else if (id === 'skillpot') {
         if (char.sp >= char.sp_max) {
+          playSound('invalid');
           statusPush(`${char.name} is already at maximum Skill Points`);
           return startPotion(id);
         }
@@ -1025,6 +1030,7 @@ export function startPotion(id: string): void {
       } else {
         assert(false);
       }
+      playSound(id);
       pot.count--;
       if (pot.count) {
         startPotion(id);
@@ -1111,6 +1117,7 @@ function dangerBar(): void {
 function elemsForLoot(loot: LootInfo): JSVec4 {
   let ret: JSVec4 = [0, 0, 0, 0];
   let base = loot.level*10 - 5; // 5, 15, etc
+  base = min(base, 30);
   let elem = loot.elem;
   ret[elem] = base;
   elem ^= 1;
@@ -1199,6 +1206,7 @@ export function awardLoot(loot: LootInfo): void {
       text: `Replace your unhatched [c=cyansh]LEVEL ${char.level}[/c] ${ELEMENT_NAMES[bs.elem]} [c=cyansh]EGG[/c]` +
         ` with a [c=cyansh]LEVEL ${loot.level}[/c] ${ELEMENT_NAMES[loot.elem]} [c=cyansh]EGG[/c]?`,
       buttons: [{
+        sound: 'egg_take',
         label: 'YES',
         cb: function () {
           awarding_loot = null;
@@ -1214,6 +1222,7 @@ export function awardLoot(loot: LootInfo): void {
   }
 
   function doEatFinsh(char_idx: number): void {
+    playSound('egg_eat');
     let char = party[char_idx];
     assert(char);
     let gained = [];
@@ -1300,10 +1309,11 @@ export function awardLoot(loot: LootInfo): void {
     let can_get_xp = char.xp < check_xp;
     let max_affinity = maxElementalAffinity(max(char.level, loot.level));
     let can_get_elem = char.elems[loot.elem] < max_affinity;
-    let dlg = {
+    let dlg: Omit<DialogParam, 'text'> = {
       instant: true,
       buttons: [{
         label: 'YES',
+        sound: null,
         cb: function () {
           awarding_loot = null;
           doEatFinsh(char_idx);
@@ -1318,6 +1328,7 @@ export function awardLoot(loot: LootInfo): void {
     if (can_get_xp && can_get_elem) {
       doEatFinsh(char_idx);
     } else if (!can_get_xp && !can_get_elem) {
+      playSound('button_click');
       awarding_loot = loot; // keep display up
       dialogPush({
         instant: true,
@@ -1335,6 +1346,7 @@ export function awardLoot(loot: LootInfo): void {
         }],
       });
     } else if (!can_get_elem) {
+      playSound('button_click');
       awarding_loot = loot; // keep display up
       dialogPush({
         ...dlg,
@@ -1343,6 +1355,7 @@ export function awardLoot(loot: LootInfo): void {
           '\nEating this will still provide [c=cyansh]XP[/c].\n\nEat anyway?',
       });
     } else if (!can_get_xp) {
+      playSound('button_click');
       awarding_loot = loot; // keep display up
       dialogPush({
         ...dlg,
@@ -1367,9 +1380,12 @@ export function awardLoot(loot: LootInfo): void {
       let char = party[char_idx];
       if (char_idx === party.length) {
         // discard
+        playSound('egg_discard');
       } else if (!char || !char.hp) {
+        playSound('egg_take');
         doReplaceFinish(char_idx);
       } else if (char.unhatched) {
+        playSound('button_click');
         doReplacePrompt(char_idx);
       } else {
         doEat(char_idx);
@@ -1400,6 +1416,7 @@ function moveCharacter(char_idx: number): void {
     return;
   }
   chooseCharacter('SWAP WHERE?', function (new_char_idx) {
+    playSound('button_click');
     moving_character = null;
     if (new_char_idx === 0) {
       statusPush('The HERO must stay at the head of the party');
@@ -1418,6 +1435,7 @@ function moveCharacter(char_idx: number): void {
           instant: true,
           text: `Are you sure you wish to remove [c=cyansh]${name}[/c] from the party?\n\nThis cannot be undone.`,
           buttons: [{
+            sound: 'escape',
             label: 'YES, REMOVE FROM PARTY',
             cb: function () {
               party[party.indexOf(char)] = null;
@@ -1781,11 +1799,13 @@ function playCrawl(): void {
     });
     if (hudButton('[c=hotkey]P[/c]ARTY', 'party')) {
       chooseCharacter('SELECT A CHARACTER', function (char_idx) {
+        playSound('button_click');
         viewCharacter(char_idx);
       });
     }
     if (hudButton('[c=hotkey]O[/c]RDER', 'order')) {
       chooseCharacter('SELECT A CHARACTER', function (char_idx) {
+        playSound('button_click');
         moveCharacter(char_idx);
       });
       choose_character_skip_first = true;
@@ -1956,7 +1976,7 @@ export function play(dt: number): void {
   let overlay_menu_up = Boolean(uiActionCurrent()?.is_overlay_menu || dialogMoveLocked());
   // const is_fullscreen_ui = uiActionCurrent()?.is_fullscreen_ui;
 
-  musicManager(game_state.level?.props.music as string || null); // || 'default_music'
+  musicManager(game_state.level?.props.music as MusicKey || null); // || 'default_music'
   crawlerPlayTopOfFrame(overlay_menu_up, false);
   if (mapViewActive()) {
     spotSuppressPad();

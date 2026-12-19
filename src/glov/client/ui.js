@@ -1249,7 +1249,7 @@ export function buttonShared(param) {
     } else {
       param.def = param.def || SPOT_DEFAULT_BUTTON;
     }
-    if (param.sound) {
+    if (param.sound !== undefined) {
       param.sound_button = param.sound;
     }
     spot_ret = spot(param);

@@ -432,6 +432,7 @@ dialogRegister({
         if (xp_next !== undefined) {
           if (char.xp >= xp_next) {
             buttons.push({
+              sound: 'levelup',
               label: `${char.name} L${char.level} -> L${char.level + 1}`,
               cb: function () {
                 let old_stats = {
@@ -440,7 +441,7 @@ dialogRegister({
                 };
                 char.level++;
                 let hatchery_up = false;
-                if (char.level > myEnt().data.new_egg_level) {
+                if (char.level < 5 && char.level > myEnt().data.new_egg_level) {
                   myEnt().data.new_egg_level = char.level;
                   hatchery_up = true;
                 }
@@ -534,13 +535,24 @@ dialogRegister({
     });
   },
   inn: function () {
+    let any_need_healing = false;
+    let { party } = myEnt().data;
+    for (let ii = 0; ii < party.length; ++ii) {
+      let char = party[ii];
+      if (char && (
+        char.hp && char.hp < char.hp_max ||
+        char.sp && char.sp < char.sp_max
+      )) {
+        any_need_healing = true;
+      }
+    }
     dialogPush({
       name: 'inn',
       text: 'Welcome to the Moon and Chalice Inn!\n\nRest here a while and you\'ll once again be ready for adventure.',
       buttons: [{
+        sound: any_need_healing ? 'heal' : 'button_click',
         label: 'THANKS, DON\'T MIND IF I DO!',
         cb: function () {
-          let { party } = myEnt().data;
           let dead = '';
           for (let ii = 0; ii < party.length; ++ii) {
             let char = party[ii];

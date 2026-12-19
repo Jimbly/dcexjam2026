@@ -69,7 +69,7 @@ export type DialogButton = {
   cb?: string | (() => void);
   // hotkeys?: number[]; // deprecated: use actions
   hotactions?: ActionKey[];
-  sound?: GameSoundID;
+  sound?: GameSoundID | null;
 };
 export type DialogParam = {
   name?: string;
@@ -407,7 +407,9 @@ export function dialogRun(
       // just "press any key"
       let button = buttons![0];
       if (pressAnyKey()) {
-        playUISound(button.sound || 'button_click');
+        if (button.sound !== null) {
+          playUISound(button.sound || 'button_click');
+        }
         active_dialog = null;
         if (button.cb) {
           if (typeof button.cb === 'string') {

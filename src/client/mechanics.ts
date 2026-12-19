@@ -101,6 +101,8 @@ import { unreachable } from 'glov/common/verify';
 import { myEnt } from './client_entities';
 import { BaseBattleStats, CombatMechanicsState, disambiguate, EntCombatStats } from './combat';
 import { CharData } from './entity_game_client';
+import { playSound } from './play';
+import { GameSoundID } from './sound_data';
 
 const { abs, ceil, floor, max, min, pow, random, round } = Math;
 
@@ -556,6 +558,8 @@ export function skillApply(
 
   char.sp -= skill.sp;
 
+  let sound: GameSoundID | null = null;
+
   for (let ii = 0; ii < targets.length; ++ii) {
     let target_info = targets[ii];
     let target = target_info[2];
@@ -574,6 +578,21 @@ export function skillApply(
       let bonus = 1;
       if (eff_elem !== null) {
         bonus = elemBonus(eff_elem, target.elem);
+        if (bonus > 1) {
+          sound = 'hit_double';
+        } else if (bonus < 1) {
+          if (!sound) {
+            sound = 'hit_half';
+          }
+        } else {
+          if (!sound || sound === 'hit_half') {
+            sound = 'hit';
+          }
+        }
+      }
+      if (skill.value_flat && skill.value_flat < 0) {
+        // healing
+        sound = 'heal';
       }
       let damage_raw_scale = skill.value_scaled || 0;
       let damage = damageRaw(char.atk, target.def, bonus * damage_raw_scale) +
@@ -595,12 +614,15 @@ export function skillApply(
         value: damage,
       });
     } else if (skill.effect === 'haste') {
+      sound = skill.targets === 'enemies' ? 'slow' : 'haste';
       assert(skill.value_flat);
       target.t = max(state.t, target.t - skill.value_flat);
     } else if (skill.effect === 'elem') {
+      sound = 'mkelem';
       assert(typeof skill.elem === 'number');
       target.elem = skill.elem;
     } else if (skill.effect === 'buff') {
+      sound = skill.targets === 'enemies' ? 'debuff' : 'buff';
       let attrib = skill.attrib;
       assert(attrib);
       let v = target[attrib];
@@ -630,6 +652,10 @@ export function skillApply(
     } else {
       unreachable(skill.effect);
     }
+  }
+
+  if (sound) {
+    playSound(sound);
   }
 
   return results;

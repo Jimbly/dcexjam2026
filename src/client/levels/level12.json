@@ -3063,7 +3063,8 @@
           "id": "floor_delta",
           "param": "1"
         }
-      ]
+      ],
+      "h": -0.5
     },
     {
       "id": "open",
@@ -4455,7 +4456,8 @@
           "id": "floor_delta",
           "param": "-1"
         }
-      ]
+      ],
+      "h": 0.125
     },
     {
       "id": "open",
