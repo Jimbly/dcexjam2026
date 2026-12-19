@@ -4945,7 +4945,7 @@
       "walls": [
         "open",
         "solid",
-        "stairs_in",
+        "entrance",
         "solid"
       ]
     },

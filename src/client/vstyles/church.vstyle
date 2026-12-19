@@ -18,8 +18,8 @@ wall_swaps:
   secret_door: brick-secret
   secret_door_unvisited: brick-secret
   solid: brick
-  stairs_in: dun1_exit
-  stairs_out: dun1_exit
+  stairs_in: stairs-up
+  stairs_out: stairs-down
   door_locked: door-brick-locked
   door_locked_unlocked: door-brick-locked-unlocked
   dun1_door2_locked: door2-oldbrick-locked

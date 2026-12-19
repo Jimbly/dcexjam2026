@@ -1425,7 +1425,7 @@ const ENCOUNTERS: TSMap<Encounter> = {
     text: [
       'I am the [c=cyansh]SUPERFLUOUS SAM[/c] and I will stop you!',
       'I DON\'T THINK THAT WORD MEANS WHAT YOU THINK IT MEANS.',
-      'Undeterred, they attack.',
+      'Undeterred, he attacks.',
     ],
     monsters: ['l3bossa'],
   },

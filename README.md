@@ -31,9 +31,6 @@ TESTING
 NEXT
 
 TODO
-* more tilesets and decorate the dungeons
-  * catacombs like caves, but try skull walls
-  * stairs/doors for each
 * intro (after building out town)
 * sort skills by highest affinity
 * height variation in caves/ruins/catacombs

@@ -18,7 +18,7 @@ wall_swaps:
   secret_door: dun1_secret
   secret_door_unvisited: dun1_secret
   solid: dun1_solid
-  stairs_in: dun1_exit
-  stairs_out: dun1_exit
+  stairs_in: stairs-up-cave
+  stairs_out: stairs-down-cave
   door_locked: dun1_door_locked
   door_locked_unlocked: dun1_door_locked_unlocked
