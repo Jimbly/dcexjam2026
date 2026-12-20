@@ -39,7 +39,6 @@ STRETCH
 * SDL native build push to itch
 
 Graphics/level polish
-* final floor is too quick to get to final boss, should see most of the level first, add loop-back
 * use hextiles in more places (ceiling/floor in cellar? and ruins basement?)
 * open up some rooms in church basement
 

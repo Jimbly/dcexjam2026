@@ -540,7 +540,7 @@
     {
       "id": "open",
       "walls": [
-        "open",
+        "secret_door",
         "solid",
         "open",
         "solid"
@@ -551,7 +551,7 @@
       "walls": [
         "open",
         "solid",
-        "open",
+        "secret_door",
         "solid"
       ]
     },
@@ -1012,7 +1012,7 @@
       "id": "open",
       "walls": [
         "open",
-        "solid",
+        "door",
         "solid",
         "open"
       ]
@@ -1236,7 +1236,7 @@
         "solid",
         "open",
         "open",
-        "solid"
+        "door"
       ]
     },
     {
@@ -2026,7 +2026,7 @@
       "id": "open",
       "walls": [
         "solid",
-        "door",
+        "dun1_door2_locked",
         "solid",
         "open"
       ]
@@ -2245,19 +2245,28 @@
       ]
     },
     {
-      "id": "open",
+      "id": "floorswitch",
       "walls": [
         "open",
         "solid",
         "solid",
-        "door"
+        "dun1_door2_locked"
+      ],
+      "props": {
+        "key_cell": "f23loopback"
+      },
+      "events": [
+        {
+          "id": "key_set",
+          "param": ""
+        }
       ]
     },
     {
-      "id": "open",
+      "id": "dun1_open",
       "walls": [
         "solid",
-        "open",
+        "door",
         "open",
         "solid"
       ]
@@ -2487,7 +2496,7 @@
         "open",
         "open",
         "door",
-        "open"
+        "door"
       ]
     },
     {
