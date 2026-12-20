@@ -62,7 +62,7 @@ export const MILESTONES: Milestone[][] = [
     { type: 'skill', id: 'mkice' }, // L18
     { type: 'skill', id: 'buffdefone' }, // L21
     { type: 'skill', id: 'icega2' }, // L24
-    { type: 'attr', id: 'def' }, // L27
+    { type: 'skill', id: 'mklight' }, // L27
     { type: 'skill', id: 'slowone' }, // L30
   ],
   // LIT
@@ -75,7 +75,6 @@ export const MILESTONES: Milestone[][] = [
     { type: 'spd' }, // L18
     { type: 'skill', id: 'cureone2' }, // L21
     { type: 'skill', id: 'holy' }, // L24
-    // { type: 'skill', id: 'mklight' }, // L24
     { type: 'skill', id: 'holaga' }, // L27
     { type: 'spd' }, // L30
   ],
@@ -200,7 +199,7 @@ const SKILLSpre = {
   meteor: elementalAttack(null, 'Meteo', 4.5, true),
   ice: elementalAttack(ELEMENT.ICE, 'Ice I', 1, false),
   icega1: elementalAttack(ELEMENT.ICE, 'Icega I', 2, true),
-  icega2: elementalAttack(ELEMENT.ICE, 'Icega II', 3, false),
+  icega2: elementalAttack(ELEMENT.ICE, 'Icega II', 3, true),
   holy: elementalAttack(ELEMENT.LIGHT, 'Holy', 2.75, false),
   holaga: elementalAttack(ELEMENT.LIGHT, 'Holaga', 3.25, true),
   blight: elementalAttack(ELEMENT.DARK, 'Blight', 1, false),
@@ -217,7 +216,7 @@ const SKILLSpre = {
     desc: 'Slow down all enemies\'s next actions by 2[img=clock-cyan].',
   },
   slowone: {
-    name: 'Slow One',
+    name: 'Stop',
     time: 7,
     sp: 2,
     targets: 'enemies',
@@ -619,6 +618,14 @@ export function skillApply(
       sound = skill.targets === 'enemies' ? 'slow' : 'haste';
       assert(skill.value_flat);
       target.t = max(state.t, target.t - skill.value_flat);
+      if (target.t === char.t) {
+        // ensure we're still ahead of the target
+        if (target.tiebreak < char.tiebreak) {
+          let temp = char.tiebreak;
+          char.tiebreak = target.tiebreak;
+          target.tiebreak = temp;
+        }
+      }
     } else if (skill.effect === 'elem') {
       sound = 'mkelem';
       assert(typeof skill.elem === 'number');

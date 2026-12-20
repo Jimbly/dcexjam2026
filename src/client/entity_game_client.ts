@@ -200,7 +200,7 @@ class EntityClient extends EntityBaseClient implements EntityCrawlerClient {
   }
 
   isAlive(): boolean {
-    return this.data.stats ? this.getData('stats.hp', 0) > 0 : true;
+    return true; // dcexjam26 this.data.stats ? this.getData('stats.hp', 0) > 0 : true;
   }
 
   isEnemy(): boolean {

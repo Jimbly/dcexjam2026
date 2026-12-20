@@ -198,6 +198,9 @@ import {
   MAX_FIGHTS_PER_FLOOR,
   MAX_LEVEL,
   maxElementalAffinity,
+  Milestone,
+  milestoneOneline,
+  MILESTONES,
   POTION_SIZE,
   xpToLevel,
 } from './mechanics';
@@ -1270,15 +1273,14 @@ export function awardLoot(loot: LootInfo): void {
         }
       }
     }
-    let new_milestone = false;
+    let new_milestone: Milestone | null = null;
     for (let ii = 0; ii < elems_order.length; ++ii) {
       let elem = elems_order[ii];
       let oldv = char.elems[elem];
       char.elems[elem] += delta_elems[elem];
       let newv = char.elems[elem];
       if (floor(newv/3) > floor(oldv/3)) {
-        // TODO: list bonuses? only notify if it's a skill?
-        new_milestone = true;
+        new_milestone = MILESTONES[elem][floor(newv/3)];
       }
       if (delta_elems[elem] > 0) {
         gained.push(`+${delta_elems[elem]}&nbsp;${ELEMENT_NAMES[elem]}`);
@@ -1287,17 +1289,19 @@ export function awardLoot(loot: LootInfo): void {
       }
     }
 
+    let msg = gained.join(', ');
+
     if (new_milestone) {
-      gained.push('\nNew elemental milestone!');
+      msg += `\n[c=magenta]Unlocked[/c] ${milestoneOneline(new_milestone)}`;
     }
 
     if (char.level < MAX_LEVEL) {
       if (char.xp >= xpToLevel(char.level + 1)!) {
-        gained.push(`\n${char.name} can [c=cyansh]gain a level[/c] by visiting the [c=cyansh]Training Hall[/c]!`);
+        msg += `\n${char.name} can [c=cyansh]gain a level[/c] by visiting the [c=cyansh]Training Hall[/c]!`;
       }
     }
 
-    msgPush('loot', `[c=cyansh]${char.name}[/c]: ${gained.join(', ')}`);
+    msgPush('loot', `[c=cyansh]${char.name}[/c]: ${msg}`);
     postLooting();
   }
 
@@ -2581,6 +2585,7 @@ export function playStartup(): void {
   autoAtlas('town', 'ceiling');
   autoAtlas('dun1', 'ceiling');
   autoAtlas('portrait', 'items');
+  autoAtlas('easteregg', 'cat');
 
   playActionsInit();
   combatStartup();

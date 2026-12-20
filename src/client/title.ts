@@ -460,6 +460,7 @@ export function stateHighScores(dt: number): void {
     w: 120, h: button_h,
     text: 'Return to Title',
   }) || actionEdge('cancel')) {
+    urlhash.go('');
     queueTransitionDither();
     setState(titleInit);
   }

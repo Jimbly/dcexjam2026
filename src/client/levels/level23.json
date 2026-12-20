@@ -924,7 +924,7 @@
     {
       "id": "open",
       "walls": [
-        "secret_door",
+        "door",
         "solid",
         "solid",
         "solid"
@@ -935,7 +935,7 @@
       "walls": [
         "door",
         "open",
-        "secret_door",
+        "door",
         "open"
       ]
     },
@@ -4752,7 +4752,7 @@
         "solid"
       ],
       "props": {
-        "noai": ""
+        "noai": "1"
       }
     },
     {
@@ -4832,7 +4832,7 @@
       "events": [
         {
           "id": "sign",
-          "param": "NILO: Things really just keep getting weird and weirder... but, at least that cat seems to be following me around.  I'm so happy I'll never see that giant rainbom garbage can again... right?"
+          "param": "NILO: Things really just keep getting weird and weirder... but, at least that cat seems to be following me around.  I'm so happy I'll never see that giant rainbow garbage can again... right?"
         }
       ]
     },

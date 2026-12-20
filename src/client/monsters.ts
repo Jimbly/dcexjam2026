@@ -14,7 +14,7 @@ export type MonsterDef = BaseBattleStats & {
 };
 
 const MONSTER_HP = [
-  0, 10, 25, 40, 60,
+  0, 10, 25, 40, 60, 90
 ];
 let bylevel: TSMap<number> = {};
 function push(
@@ -122,8 +122,8 @@ export function monsterByLevelAndElem(level: number, elem: number): MonsterDef {
 }
 
 export function getEncounterForLevel(): number[] {
-  let count = 2 + floor(random() * random() * 3);
   let level = Number(crawlerGameState().level?.props?.level || '1');
+  let count = 2 + floor(random() * random() * (level <= 2 ? 3 : level < 3.5 ? 4 : 3));
   let ret = [];
   for (let ii = 0; ii < count; ++ii) {
     let eff_level = floor(level);

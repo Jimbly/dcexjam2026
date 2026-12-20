@@ -1551,7 +1551,7 @@ const ENCOUNTERS: TSMap<Encounter> = {
   },
   f23c: {
     name: 'person7',
-    text: 'A battle cry of [c=cyansh]For the bunnies![/c] rings loud through the depths',
+    text: 'A battle cry of [c=cyansh]For the bunnies![/c] rings loud through the depths.',
     monsters: ['l4a', 'l4b', 'l4c', 'l4d'],
   },
   f23bossb: {
@@ -1563,7 +1563,7 @@ const ENCOUNTERS: TSMap<Encounter> = {
     name: 'reward3boss',
     text: 'You fools dare interrupt me?!  Once I put a stop to you, the' +
       ' [c=dead]Beast of Ultimate Destruction[/c] will finally be free!',
-    monsters: ['l5bossa'],
+    monsters: ['l5bossa', 'l4b', 'l4c'],
   },
   f32b: {
     name: 'ogre',

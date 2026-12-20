@@ -3806,7 +3806,7 @@
       "id": "open",
       "walls": [
         "open",
-        "secret_door",
+        "door",
         "solid",
         "solid"
       ]
@@ -4030,7 +4030,7 @@
         "open",
         "solid",
         "open",
-        "secret_door"
+        "door"
       ]
     },
     {
