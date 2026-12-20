@@ -59,3 +59,44 @@ f31boss: Boss before key: I am the [c=cyansh]SUPERFLUOUS SAM[/c] and I will stop
 >> I DON'T THINK THAT WORD MEANS WHAT YOU THINK IT MEANS.
 They attack.
 
+
+
+f12: L2
+  x f12a [drake] The monsters go on alert as soon as you approach. - l2f, l2b, l2d, l2a
+  x f12b [slime] You stumble upon some monsters. - l2a, l2a, l2a, l2c, l2e
+  x f12c [turtle] That is a [c=cyansh]LOT[/c] of baby monsters. - L1 x 7
+  x dialogf12d [person6] Uh, I seem to have lost my way... both literally and metaphorically... is that the exit behind you? >> YEAH, GET OUT OF HERE
+f13: L2.25
+  x f13a [drake] It's awfully cold in here, but the monsters seem to love it - l2f, l3b, l3f
+  x f13b [person2] I was just following orders!  And I have orders to stop you. - l3c, l3e, l3a
+  x f13bossb - reward1 boss - l3bossb
+    [reward1boss] You're too late, I've already completed my part of the ritual!  You'll never stop my brethren!
+  x f13bossc - keyc2 boss - l3bossc
+    [ogre] A giant beast blocks your way.
+
+f22: L3.5
+  x f22a [chimera] The monsters here are especially agitated. - l4a l3b l3e
+  x f22b [dragon] You may love dragons, but in this case it's quite unrequited. - l4e l4e
+  x f22c [guard] You overhear one of the rebels tell another "After this tour of duty, I'm finally going to marry my sweetheart!"\n\nYou have no choice but to attack. - l4d l4b l3b l3c
+  x f22d [drake] That is a [c=cyansh]LOT[/c] of baby monsters. l2f x 5, l2e, l2d
+f23: L4
+  x f23a [chimera] As usual, some monsters block your path. - l4a l4a l4e l4d
+  x f23b [dragon] This dragon loves you.  For dinner. - l4e l4b l4c l4d
+  x f23c [person7] A battle cry of [c=cyansh]For the bunnies![/c] rings loud through the depths - l4a l4b l4c l4d
+  x f23bossb - l4bossb guarding a chest
+    [l4bossb] You'll never take my potion!
+  x f23bossa - reward3 final boss - l5bossa
+    [reward3boss] You fools dare interrupt me?!  Once I put a stop to you, the [c=dead]Beast of Ultimate Destruction[/c] will finally be free!
+
+f32: L2.5
+  x dialogf32a [flowergirl3] I signed up to save the bunnies, I had no idea a cult was involved, just let me out of here! >> OKAY
+  x f32b [ogre] You are stopped by two single-headed eggres - l3c l3c
+  x f32c [kerberos] More monsters.  Yay. - l3d l3f
+  x f32d [scorpion] Some especially powerful monsters blocks your way. l3e l3e l3a l3b
+f33: L3
+  x f33a [lamia] l3f l4c l3f
+  x f33b [person3] "I was just following orders!  Is that a valid excuse?"  You attack. - l4d l3c
+  x f33bossa - reward2 boss - l4bossa
+    [reward2boss] Kill me if you want, I've already done my part to release the [c=dead]Beast of Ultimate Destruction[/c]!
+  x f33bossd - keyb2 boss - l3bossd w/ 3x Kerbeggos
+    [echidna] A giant Eggidna and her brood guard this key.

@@ -29,6 +29,9 @@ function push(
   }
   let bl = (bylevel[lookuplevel] || 0);
   bylevel[lookuplevel] = bl + 1;
+  let bossmult = special === 'boss' ?
+    level > 2 ? 3 : 1 :
+    1;
   MONSTERS.push({
     id: `l${level}${special === 'boss' ? 'boss' : ''}${String.fromCharCode('a'.charCodeAt(0) + bl)}`,
     name,
@@ -36,14 +39,14 @@ function push(
     hp: round(MONSTER_HP[level] * (
       special === 'tough' ? 1.4 :
       special === 'fast' ? 0.8 :
-      special === 'boss' ? 2 :
+      special === 'boss' ? 2 * bossmult :
       1.0)),
     sp: 0,
     atk:
       special === 'sharp' ? 2 + level * 14 :
-      special === 'boss' ? 2 + level * 10 :
+      special === 'boss' ? 2 + level * 10 + 10 * bossmult :
       2 + level * 9,
-    def: 2 + level * (special === 'armored' ? 10 : special === 'boss' ? 8 : 6),
+    def: 2 + level * (special === 'armored' ? 10 : special === 'boss' ? 8 : 6) + 10 * bossmult,
     elem,
     spd: special === 'fast' ? 2 :
       special === 'boss' ? 1 :
@@ -74,12 +77,18 @@ push(3, 'Kerbeggos', 'sharp', ELEMENT.FIRE); // l3d
 push(3, 'Scorpegg', 'fast', ELEMENT.DARK); // l3e
 push(3, 'Lamegga', 'normal', ELEMENT.ICE); // l3f
 push(3, 'Sam', 'boss', ELEMENT.FIRE); // l3bossa
+push(3, 'Ritualist', 'boss', ELEMENT.DARK); // l3bossb
+push(3, 'Eggraga', 'boss', ELEMENT.DARK); // l3bossc
+push(3, 'Eggidna', 'boss', ELEMENT.ICE); // l3bossd
 
 push(4, 'Chimegga', 'normal', ELEMENT.LIGHT);  // l4a
 push(4, 'Hydregga', 'armored', ELEMENT.FIRE);  // l4b
-push(4, 'Meggalodon', 'tough', ELEMENT.ICE);  // l4c
+push(4, 'Meggaldon', 'tough', ELEMENT.ICE);  // l4c
 push(4, 'Egghoul', 'sharp', ELEMENT.DARK);  // l4d
 push(4, 'Dreggon', 'fast', ELEMENT.LIGHT);  // l4e
+push(4, 'Ritualara', 'boss', ELEMENT.LIGHT); // l4bossa
+push(4, 'Apothecary', 'boss', ELEMENT.FIRE); // l4bossb
+push(5, 'Ritualaga', 'boss', ELEMENT.DARK); // l5bossa
 
 export function randomMonster(level: number): number {
   let opts = [];

@@ -145,6 +145,7 @@ import {
 } from './crawler_play';
 import {
   crawlerRenderViewportSet,
+  crawlerRenderVisRadiusSet,
   renderSet3DOffset,
   renderSetScreenShake,
   renderViewportShear,
@@ -1153,6 +1154,7 @@ function postLooting(): void {
     if (!onetime_post_loot_hint) {
       onetime_post_loot_hint = true;
       dialogPush({
+        instant: true,
         text: 'You\'ve won enough battles on this floor that your foes are now afraid of you.' +
           '  The danger of random encounters is greatly reduced.' +
           '\n\nIf you wish to engage in a random fight at any time,' +
@@ -2326,11 +2328,11 @@ function playActionsInit(): void {
 
   actionRegister('party');
   actionBindKB('P', 'party');
-  actionBindPad('X', 'party');
+  actionBindPad('Y', 'party');
 
   actionRegister('order');
   actionBindKB('O', 'order');
-  actionBindPad('Y', 'order');
+  actionBindPad('X', 'order');
 
   actionRegister('danger');
   actionBindKB('G', 'danger');
@@ -2449,7 +2451,7 @@ export function playStartup(): void {
 
   musicStartup({
     dimmer: musicDimmer,
-    base_volume: 0.2,
+    base_volume: 0.4,
   });
 
   let button_param = {
@@ -2577,4 +2579,6 @@ export function playStartup(): void {
 
   playActionsInit();
   combatStartup();
+
+  crawlerRenderVisRadiusSet(6);
 }

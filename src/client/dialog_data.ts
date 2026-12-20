@@ -359,6 +359,7 @@ dialogRegister({
       killChestWhereIStand();
       addItem(id, 1);
       msgPush('loot', `+1 ${ITEM_NAMES[id]}`);
+      playSound('pickup');
     }
   },
   key: function (param: string) {
@@ -366,6 +367,7 @@ dialogRegister({
       myEnt().data.event_count++;
       keySet(param);
       msgPush('loot', `Acquired [c=cyansh]${(USERKEYS as TSMap<string>)[param] || param}[/c]`);
+      playSound('pickup');
     }
     killChestWhereIStand();
   },
@@ -443,8 +445,9 @@ dialogRegister({
                 };
                 char.level++;
                 let hatchery_up = false;
-                if (char.level < 5 && char.level > myEnt().data.new_egg_level) {
-                  myEnt().data.new_egg_level = char.level;
+                let eff_egg_level = char.level < 4 ? char.level : char.level === 4 ? 3 : 4;
+                if (eff_egg_level > myEnt().data.new_egg_level) {
+                  myEnt().data.new_egg_level = eff_egg_level;
                   hatchery_up = true;
                 }
                 applyCharStats(char);
@@ -468,7 +471,7 @@ dialogRegister({
                   text: `[c=cyansh]${char.name}[/c] gains ${changed.join(', ')}` +
                     (char.level <= 3 ? `\n\nNew maximum elemental affinity: [c=cyansh]${maxElementalAffinity(char.level)}[/c]` : '') +
                     `\n\n${new_xp_next ? `XP to next level: [c=cyansh]${char.xp}/${new_xp_next}[/c]` : 'Now at [c=cyansh]MAX LEVEL[/c]!'}` +
-                    (hatchery_up ? `\n\nThe [c=cyansh]HATCHERY[/c] now gives L${char.level} eggs.` : ''),
+                    (hatchery_up ? `\n\nThe [c=cyansh]HATCHERY[/c] now gives L${eff_egg_level} eggs.` : ''),
                   buttons: [{
                     label: 'OKAY',
                     cb: 'train',
@@ -659,14 +662,15 @@ dialogRegister({
           assert(char);
           char.unhatched = false;
           let hatchery_up = false;
-          if (char.level > new_egg_level) {
+          let eff_egg_level = char.level < 3 ? char.level : char.level === 4 ? 3 : 4;
+          if (eff_egg_level > new_egg_level) {
             hatchery_up = true;
-            myEnt().data.new_egg_level = char.level;
+            myEnt().data.new_egg_level = eff_egg_level;
           }
           dialogPush({
             name: 'hatchery',
             text: `Your egg hatches into a L${char.level} ${char.name}!` +
-              (hatchery_up ? `\n\nGood news! The [c=cyansh]HATCHERY[/c] also now stocks L${char.level} eggs!`: ''),
+              (hatchery_up ? `\n\nGood news! The [c=cyansh]HATCHERY[/c] also now stocks L${eff_egg_level} eggs!`: ''),
             buttons: [{
               label: 'YAY',
               cb: 'hatchery',
@@ -736,14 +740,22 @@ dialogRegister({
           cb: function () {
             dialogPush({
               name: 'mayor',
-              text: 'THANKS FOR PLAYING',
+              text: 'I trust you didn\'t run into any trouble down there, just a few kids trying to "save" the monsters?',
               buttons: [{
-                label: 'YOU WIN!',
+                label: 'YEAH, THAT\'S ABOUT IT.',
                 cb: function () {
-                  keySet('won');
-                  autosave();
-
-                  showHighScores();
+                  dialogPush({
+                    name: 'mayor',
+                    text: 'THANKS FOR PLAYING',
+                    buttons: [{
+                      label: 'YOU WIN!',
+                      cb: function () {
+                        keySet('won');
+                        autosave();
+                        showHighScores();
+                      }
+                    }],
+                  });
                 }
               }],
             });
@@ -882,6 +894,30 @@ dialogRegister({
         }
       }],
     });
+  },
+  f12d: function () {
+    if (onetimeEvent()) {
+      myEnt().data.event_count++;
+      dialogPush({
+        name: 'person6',
+        text: 'Uh, I seem to have lost my way... both literally and metaphorically... is that the exit behind you?',
+        buttons: [{
+          label: 'YEAH, GET OUT OF HERE',
+        }],
+      });
+    }
+  },
+  f32a: function () {
+    if (onetimeEvent()) {
+      myEnt().data.event_count++;
+      dialogPush({
+        name: 'flowergirl3',
+        text: 'I signed up to save the bunnies, I had no idea a cult was involved, just let me out of here!',
+        buttons: [{
+          label: 'OKAY',
+        }],
+      });
+    }
   },
 });
 

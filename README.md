@@ -8,7 +8,7 @@ Zones
     11: all L1
       can get to most of floor, find: Key B1, door A1
     12: all L2
-    13: L2.25
+    13: L2.5
       find reward, key C2
   Zone B - ruins
     21: 1.333
@@ -20,33 +20,35 @@ Zones
   Zone C - old church
     31: 1.6667
       most of door behind C1, find key A1
-    32: 2.5
+    32: 2.75
       most behind door C2
     33: all L3
       reward2, find key B2
 
 TESTING
-* play through first 3 floors - done!  Save #1 just entered Cave floor #2
+* Save #1 just entered final 2 floors in ruins
 
 NEXT
 
 TODO
-* SFX - tweak volumes
-* add encounters and story bits to remaining floors - at least need bosses guarding keys and final rewards
 * megaboss - force low initial initiative, but hits insanely hard, require haste/slow/quick hit to beat at max level, counts as an event for score
+  * unlocked after winning game - put note in final screen
+  * door gives "Door is sealed by the power of [c=cyansh]POST-GAME CONTENT[/c]"
+  * sign "Beast of Ultimate Destruction sealed within.  DO NOT OPEN!"
+  * encounter image is a bunny
 
 WRAP UP
 * adjust border color
 
-MAYBE
-* give and spend gold on potions? training? inn?
-
 STRETCH
 * controller/hotkey display
 * texture background from photo on title screen
+* palette switch option
+* golden egg joke at end
 * floppy read sounds
 * skill description text
 * swap party / enemy sides on the battle screen
+* more back and forth dialog in all later boss fights
 
 Elements
   Dark/Black/ATK - Light/White/HP

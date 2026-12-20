@@ -70,11 +70,11 @@ export const MILESTONES: Milestone[][] = [
     { type: 'skill', id: 'cureone' }, // L3
     { type: 'spd' }, // L6
     { type: 'skill', id: 'debuffdefall' }, // L9
-    { type: 'skill', id: 'holy' }, // L12
-    { type: 'skill', id: 'hasteall' }, // L15
-    { type: 'skill', id: 'cureall' }, // L18
-    { type: 'spd' }, // L21
-    { type: 'skill', id: 'cureone2' }, // L24
+    { type: 'skill', id: 'hasteall' }, // L12
+    { type: 'skill', id: 'cureall' }, // L15
+    { type: 'spd' }, // L18
+    { type: 'skill', id: 'cureone2' }, // L21
+    { type: 'skill', id: 'holy' }, // L24
     // { type: 'skill', id: 'mklight' }, // L24
     { type: 'skill', id: 'holaga' }, // L27
     { type: 'spd' }, // L30
@@ -180,8 +180,8 @@ const SKILLSpre = {
     targets: 'chars',
     targets_all: true,
     effect: 'haste',
-    value_flat: 2,
-    desc: 'Speed up all allies\' next action by 2[img=clock-cyan].',
+    value_flat: 3,
+    desc: 'Speed up all allies\' next action by 3[img=clock-cyan].',
   },
   hasteone: {
     name: 'Haste',
@@ -197,11 +197,11 @@ const SKILLSpre = {
   magicmissile: elementalAttack(null, 'Magic Missal', 2, false),
   fire1: elementalAttack(ELEMENT.FIRE, 'Fire I', 2.33, false),
   fire2: elementalAttack(ELEMENT.FIRE, 'Fire II', 3, false),
-  meteor: elementalAttack(null, 'Meteo', 3.5, true),
+  meteor: elementalAttack(null, 'Meteo', 4.5, true),
   ice: elementalAttack(ELEMENT.ICE, 'Ice I', 1, false),
   icega1: elementalAttack(ELEMENT.ICE, 'Icega I', 2, true),
   icega2: elementalAttack(ELEMENT.ICE, 'Icega II', 3, false),
-  holy: elementalAttack(ELEMENT.LIGHT, 'Holy', 2, false),
+  holy: elementalAttack(ELEMENT.LIGHT, 'Holy', 2.75, false),
   holaga: elementalAttack(ELEMENT.LIGHT, 'Holaga', 3.25, true),
   blight: elementalAttack(ELEMENT.DARK, 'Blight', 1, false),
   blightaga: elementalAttack(ELEMENT.DARK, 'Blightaga', 3.5, true),
@@ -589,6 +589,8 @@ export function skillApply(
             sound = 'hit';
           }
         }
+      } else {
+        sound = 'hit';
       }
       if (skill.value_flat && skill.value_flat < 0) {
         // healing

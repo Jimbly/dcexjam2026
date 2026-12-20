@@ -1395,7 +1395,7 @@
       "id": "open",
       "walls": [
         "solid",
-        "open",
+        "fence-church",
         "open",
         "open"
       ],
@@ -1631,7 +1631,7 @@
     {
       "id": "open",
       "walls": [
-        "open",
+        "fence-church",
         "open",
         "solid",
         "solid"
@@ -1642,8 +1642,8 @@
       "id": "open",
       "walls": [
         "open",
-        "open",
-        "open",
+        "fence-church",
+        "fence-church",
         "open"
       ],
       "h": 0.125
@@ -1651,8 +1651,8 @@
     {
       "id": "open",
       "walls": [
-        "open",
-        "open",
+        "fence-church",
+        "fence-church",
         "open",
         "open"
       ],
@@ -1661,10 +1661,16 @@
     {
       "id": "open",
       "walls": [
+        "fence-church",
         "open",
-        "open",
-        "open",
+        "fence-church",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f33bossd"
+        }
       ],
       "h": 0.25
     },
@@ -1672,8 +1678,8 @@
       "id": "open",
       "walls": [
         "open",
-        "open",
-        "open",
+        "fence-church",
+        "fence-church",
         "open"
       ],
       "h": 0.1875
@@ -1681,8 +1687,8 @@
     {
       "id": "open",
       "walls": [
-        "open",
-        "open",
+        "fence-church",
+        "fence-church",
         "open",
         "open"
       ],
@@ -1693,8 +1699,8 @@
       "walls": [
         "open",
         "open",
-        "open",
-        "open"
+        "fence-church",
+        "fence-church"
       ],
       "h": 0.0625
     },
@@ -1940,7 +1946,7 @@
         "open",
         "open",
         "open",
-        "open"
+        "fence-church"
       ],
       "h": 0.0625
     },
@@ -1950,7 +1956,7 @@
         "open",
         "open",
         "open",
-        "open"
+        "fence-church"
       ],
       "h": 0.125
     },
@@ -1970,7 +1976,7 @@
         "open",
         "open",
         "open",
-        "open"
+        "fence-church"
       ],
       "h": 0.125
     },
@@ -1980,7 +1986,7 @@
         "open",
         "open",
         "open",
-        "open"
+        "fence-church"
       ],
       "h": 0.0625
     },
@@ -4049,6 +4055,12 @@
         "open",
         "catacombs"
       ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f33a"
+        }
+      ],
       "h": -0.25
     },
     {
@@ -5145,6 +5157,12 @@
         "catacombs",
         "open",
         "catacombs"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f33bossa"
+        }
       ]
     },
     {
@@ -8813,6 +8831,12 @@
         "open",
         "open",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f33b"
+        }
       ]
     },
     {

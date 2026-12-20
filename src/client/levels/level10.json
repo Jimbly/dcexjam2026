@@ -2716,7 +2716,8 @@
   "props": {
     "is_town": "1",
     "title": "Egghaven",
-    "music": "town"
+    "music": "town",
+    "noexplore": "1"
   },
   "paths": {}
 }

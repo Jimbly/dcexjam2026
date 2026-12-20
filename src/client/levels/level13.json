@@ -309,6 +309,12 @@
         "open",
         "open"
       ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f13bossb"
+        }
+      ],
       "h": -0.0625
     },
     {
@@ -847,6 +853,12 @@
         "open",
         "door",
         "solid"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f13a"
+        }
       ]
     },
     {
@@ -1815,7 +1827,7 @@
       "id": "open",
       "walls": [
         "open",
-        "open",
+        "solid",
         "open",
         "solid"
       ],
@@ -2029,7 +2041,7 @@
     {
       "id": "open",
       "walls": [
-        "open",
+        "solid",
         "solid",
         "solid",
         "open"
@@ -2037,21 +2049,20 @@
       "h": -0.375
     },
     {
-      "id": "open",
+      "id": "solid",
       "walls": [
-        "open",
-        "open",
-        "open",
-        "open"
-      ],
-      "h": -0.3125
+        "solid",
+        "solid",
+        "solid",
+        "solid"
+      ]
     },
     {
       "id": "open",
       "walls": [
         "solid",
         "open",
-        "open",
+        "solid",
         "open"
       ],
       "h": -0.3125
@@ -2273,7 +2284,7 @@
         "open",
         "open",
         "solid",
-        "open"
+        "solid"
       ],
       "props": {
         "noai": "1"
@@ -2287,6 +2298,12 @@
         "open",
         "open",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f13bossc"
+        }
       ],
       "h": -0.375
     },
@@ -5052,6 +5069,12 @@
         "open",
         "door"
       ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f13b"
+        }
+      ],
       "h": 0.0625
     },
     {
@@ -5418,7 +5441,7 @@
   "vstyle": "dun1",
   "seed": "82335365",
   "props": {
-    "level": "2.25",
+    "level": "2.5",
     "title": "Caves Depths",
     "music": "cave"
   },

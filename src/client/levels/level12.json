@@ -953,6 +953,12 @@
         "open",
         "door"
       ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f12c"
+        }
+      ],
       "h": 0.25
     },
     {
@@ -2428,6 +2434,12 @@
         "door",
         "solid",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "f12d"
+        }
       ]
     },
     {
@@ -3107,6 +3119,12 @@
         "solid",
         "open",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f12a"
+        }
       ]
     },
     {
@@ -3221,6 +3239,12 @@
         "door",
         "solid",
         "open"
+      ],
+      "events": [
+        {
+          "id": "dialogpost",
+          "param": "enc f12b"
+        }
       ],
       "h": 0.375
     },

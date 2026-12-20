@@ -29,7 +29,7 @@ import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
 import { dialogPush } from './dialog_system';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
-import { doRepalette, repaletteToggle } from './main';
+import { doRepalette, queueTransitionDither, repaletteToggle } from './main';
 import {
   battleStatsFromCharacter,
   damageRaw,
@@ -1359,7 +1359,7 @@ function stateCombat(dt: number): void {
       victories_per_floor[floor_id] = (victories_per_floor[floor_id] || 0) + 1;
       returnToPlay();
       awardLoot({
-        level: eggguy.level,
+        level: min(eggguy.level, 4),
         elem: eggguy.elem,
         monid: eggguy.monid!,
       });
@@ -1477,12 +1477,137 @@ const ENCOUNTERS: TSMap<Encounter> = {
     ],
     monsters: ['l3bossa'],
   },
+
+
+  f12a: {
+    name: 'drake',
+    text: 'The monsters go on alert as soon as you approach.',
+    monsters: ['l2f', 'l2b', 'l2d', 'l2a'],
+  },
+  f12b: {
+    name: 'slime',
+    text: 'You stumble upon some monsters.',
+    monsters: ['l2a', 'l2a', 'l2a', 'l2c', 'l2e'],
+  },
+  f12c: {
+    name: 'turtle',
+    text: 'That is a [c=cyansh]LOT[/c] of baby monsters.',
+    monsters: ['l1b', 'l1b', 'l1c', 'l1c', 'l1a', 'l1a', 'l1d', 'l1e'],
+  },
+  f13a: {
+    name: 'drake',
+    text: 'It\'s awfully cold in here, but the monsters seem to love it',
+    monsters: ['l2f', 'l3b', 'l3f'],
+  },
+  f13b: {
+    name: 'person2',
+    text: 'I was just following orders!  And I have orders to stop you.',
+    monsters: ['l3c', 'l3e', 'l3a'],
+  },
+  f13bossb: {
+    name: 'reward1boss',
+    text: 'You\'re too late, I\'ve already completed my part of the ritual!  You\'ll never stop my brethren!',
+    monsters: ['l3bossb'],
+  },
+  f13bossc: {
+    name: 'ogre',
+    text: 'A giant beast blocks your way.',
+    monsters: ['l3bossc'],
+  },
+  f22a: {
+    name: 'chimera',
+    text: 'The monsters here are especially agitated.  Perhaps because someone crammed them into such a tiny room.',
+    monsters: ['l4a', 'l3b', 'l3e'],
+  },
+  f22b: {
+    name: 'dragon',
+    text: 'You may love dragons, but in this case it\'s quite unrequited.',
+    monsters: ['l4e', 'l4e'],
+  },
+  f22c: {
+    name: 'guard',
+    text: [
+      'You overhear one of the rebels tell another "After this tour of duty,' +
+      ' I\'m finally going to marry my sweetheart!"',
+      'YOU DO REALIZE WE HAVE NO CHOICE BUT TO ATTACK YOU NOW',
+      'Aww, frak.  I was one day away from a promotion too!'
+    ],
+    monsters: ['l4d', 'l4b', 'l3b', 'l3c'],
+  },
+  f22d: {
+    name: 'drake',
+    text: 'That is a [c=cyansh]LOT[/c] of baby monsters.',
+    monsters: ['l2f', 'l2f', 'l2f', 'l2f', 'l2f', 'l2e', 'l2d', 'l2c'],
+  },
+  f23a: {
+    name: 'chimera',
+    text: 'As usual, some monsters block your path.',
+    monsters: ['l4a', 'l4a', 'l4e', 'l4d'],
+  },
+  f23b: {
+    name: 'dragon',
+    text: 'This dragon loves you.  For dinner.',
+    monsters: ['l4e', 'l4b', 'l4c', 'l4d'],
+  },
+  f23c: {
+    name: 'person7',
+    text: 'A battle cry of [c=cyansh]For the bunnies![/c] rings loud through the depths',
+    monsters: ['l4a', 'l4b', 'l4c', 'l4d'],
+  },
+  f23bossb: {
+    name: 'l4bossb',
+    text: 'You\'ll never take my potion!',
+    monsters: ['l4bossb'],
+  },
+  f23bossa: {
+    name: 'reward3boss',
+    text: 'You fools dare interrupt me?!  Once I put a stop to you, the' +
+      ' [c=dead]Beast of Ultimate Destruction[/c] will finally be free!',
+    monsters: ['l5bossa'],
+  },
+  f32b: {
+    name: 'ogre',
+    text: 'You are stopped by two single-headed eggres.',
+    monsters: ['l3c', 'l3c'],
+  },
+  f32c: {
+    name: 'kerberos',
+    text: 'More monsters.  Yay.',
+    monsters: ['l3d', 'l3d', 'l3d', 'l3f'],
+  },
+  f32d: {
+    name: 'scorpion',
+    text: 'Some especially powerful monsters blocks your way.',
+    monsters: ['l3e', 'l3e', 'l3a', 'l3b'],
+  },
+  f33a: {
+    name: 'lamia',
+    text: 'The monsters here are enraged at your presence.',
+    monsters: ['l3f', 'l4c', 'l3f'],
+  },
+  f33b: {
+    name: 'person3',
+    text: '[c=cyansh]I was just following orders!  Is that a valid excuse?[/c]\n\nYou attack.',
+    monsters: ['l4d', 'l3c'],
+  },
+  f33bossa: {
+    name: 'reward2boss',
+    text: 'Kill me if you want, I\'ve already done my part to unbind the [c=dead]Beast of Ultimate Destruction[/c]!',
+    monsters: ['l4bossa'],
+  },
+  f33bossd: {
+    name: 'echidna',
+    text: 'A giant Eggidna and her brood guard this key.',
+    monsters: ['l3bossd', 'l3d', 'l3d', 'l3d'],
+  },
 };
 
 
 function combatStartInternal(foe: string, callback?: (ran: boolean) => void): void {
   let { data } = myEnt();
   let { party } = data;
+  playSound('battle');
+  queueTransitionDither(500);
 
   data.danger = 0;
   let monidxes = ENCOUNTERS[foe]?.monsters ? getEncounterForIDs(ENCOUNTERS[foe].monsters) : getEncounterForLevel();
@@ -1568,6 +1693,10 @@ function combatStartInternal(foe: string, callback?: (ran: boolean) => void): vo
     finish_cb: callback || nop,
     music_track,
   };
+  orderEnts();
+  if (order[0][0] === 'chars') {
+    combat_state.counter = 600;
+  }
   anim = null;
   setState(stateCombat);
 }
