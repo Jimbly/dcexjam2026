@@ -41,7 +41,6 @@ WRAP UP
 
 STRETCH
 * controller/hotkey display
-* texture background from photo on title screen
 * palette switch option
 * golden egg joke at end
 * floppy read sounds

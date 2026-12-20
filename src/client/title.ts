@@ -208,6 +208,10 @@ function title(dt: number): void {
   autoAtlas('ui', 'title').draw({
     x: 0, y, w: 320, h: 60,
   });
+  autoAtlas('ui', 'title-bg').draw({
+    x: 0, y: 0, z: 1, w: 320, h: 200,
+  });
+
   y += 60;
   uiGetFont().draw({
     style: style_black_on_magenta,
