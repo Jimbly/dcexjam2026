@@ -40,7 +40,6 @@ STRETCH
 
 Graphics/level polish
 * use hextiles in more places (ceiling/floor in cellar? and ruins basement?)
-* open up some rooms in church basement
 
 Elements
   Dark/Black/ATK - Light/White/HP
