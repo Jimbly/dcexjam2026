@@ -24,7 +24,7 @@ import {
 } from 'glov/client/ui';
 import { shuffleArray } from 'glov/common/rand_alea';
 import { TSMap } from 'glov/common/types';
-import { nop } from 'glov/common/util';
+import { clone, nop } from 'glov/common/util';
 import { JSVec2 } from 'glov/common/vmath';
 import { myEnt } from './client_entities';
 import { dialogPush } from './dialog_system';
@@ -603,7 +603,7 @@ function drawEnemyList(): void {
 }
 
 type OrderTriplet = [Team, number, number]; // team, index, time from order_t0
-function cmpOrder(a: OrderTriplet, b: OrderTriplet): number {
+function cmpOrder(a: OrderTriplet | OrderQuadruplet, b: OrderTriplet | OrderQuadruplet): number {
   let elema = combat_state[a[0]][a[1]];
   assert(elema);
   let elemb = combat_state[b[0]][b[1]];
@@ -655,6 +655,12 @@ function orderEnts(): 'won' | 'lost' | 'escaped' | null {
   } else {
     combat_state.active_player = -1;
   }
+  // re-assign tiebreaks to keep current order
+  let tiebreak = 0;
+  for (let ii = 0; ii < order.length; ++ii) {
+    let elem = order[ii];
+    combat_state[elem[0]][elem[1]]!.tiebreak = tiebreak++;
+  }
   return !living_enemies ? 'won' : !active_players ? escaped_players ? 'escaped' : 'lost' : null;
 }
 
@@ -664,6 +670,8 @@ const TICK_W = {
   'tick-one': 5,
 };
 type TickType = keyof typeof TICK_W;
+
+type OrderQuadruplet = [...OrderTriplet, number]; // team, index, time from order_t0, uid
 
 function drawTurnOrder(): void {
   let { t, active_player, shift_px, time_estimate, skill_preview, skill_preview_target } = combat_state;
@@ -676,7 +684,10 @@ function drawTurnOrder(): void {
   let x = 7 + shift_px;
   let y = 14;
 
-  let eff_order = order.slice(0);
+  let eff_order = clone(order) as unknown as OrderQuadruplet[];
+  for (let ii = 0; ii < eff_order.length; ++ii) {
+    eff_order[ii].push(0);
+  }
 
   // adjust predicted order if previewing a haste/slow
   if (skill_preview && skill_preview.effect === 'haste') {
@@ -696,7 +707,7 @@ function drawTurnOrder(): void {
   }
 
   // Add predicted next turns
-  let ghost: OrderTriplet | undefined;
+  let ghost: OrderQuadruplet | undefined;
   {
     let len = eff_order.length;
     for (let ii = 0; ii < len; ++ii) {
@@ -704,7 +715,7 @@ function drawTurnOrder(): void {
       let ent = combat_state[elem[0]][elem[1]];
       assert(ent);
       let dt = skillGetBasic(ent).time;
-      let preview_elem: OrderTriplet = [elem[0], elem[1], elem[2] + dt];
+      let preview_elem: OrderQuadruplet = [elem[0], elem[1], elem[2] + dt, 1];
       eff_order.push(preview_elem);
       if (elem[0] === 'chars' && elem[1] === active_player && time_estimate !== null) {
         preview_elem[2] = elem[2] + time_estimate;
@@ -749,10 +760,13 @@ function drawTurnOrder(): void {
     }
   }
 
+  let do_blend = active_player !== -1 && !shift_px;
+
   for (let ii = 0; ii < eff_order.length; ++ii) {
     let orderelem = eff_order[ii];
     let team = orderelem[0];
     let who = orderelem[1];
+    let uid = orderelem[3];
     let elem_t = order_t0 + orderelem[2];
     let dt = elem_t - t;
     assert(dt >= 0);
@@ -769,22 +783,24 @@ function drawTurnOrder(): void {
       }
     }
     t = elem_t;
+    let effx = do_blend ? round(blend(`turnorder${team},${who},${uid}`, x)) : x;
+    let z = Z.UI + 1 + (combat_state[team][who]!.tiebreak * 0.1);
     autoAtlas('ui',
       team === 'enemies' ? who === selected_enemy ? 'token-enemy-selected' : 'token-enemy' :
       who === selected_player ? 'token-player-selected' :
       who === active_player ? 'token-player-active' :
       'token-player'
     ).draw({
-      x,
+      x: effx,
       y,
-      z: Z.UI,
+      z,
       w: 12, h: 11,
     });
     font.draw({
-      x,
+      x: effx,
       y: y + 1,
       w: 12,
-      z: Z.UI + 1,
+      z: z + 0.01,
       align: ALIGN.HCENTER,
       text: `${who+1}`,
       color: palette_font[
@@ -793,10 +809,15 @@ function drawTurnOrder(): void {
     });
     if (orderelem === ghost) {
       autoAtlas('ui', 'token-dither').draw({
-        x, y, w: 12, h: 11,
-        z: Z.UI + 2,
+        x: effx, y, w: 12, h: 11,
+        z: z + 0.02,
       });
     }
+    autoAtlas('ui', 'tick-behind').draw({
+      x, y, h: 11,
+      w: 12,
+      z: Z.UI - 1,
+    });
     x += 12;
   }
 
@@ -1085,7 +1106,7 @@ function playerChoice(): void {
     combat_state.skill_preview = null;
     let skills = skillsGet(party_char);
     spriteClipPush(Z.UI, x - 2, y - 3, w + 4, 11 * 4 + 5);
-    let num_items = 2 + max(skills.length, 1);
+    let num_items = 2 + skills.length;
     choiceListInit(`playerchoice-${active_player}`, x, y, Z.UI, w, num_items, 11, 12, 1, COLOR_WHITE,
       style_black_on_cyan, style_buttontext);
 
@@ -1130,7 +1151,6 @@ function playerChoice(): void {
         x,
         y: choice_list.y,
       });
-      choiceListSkip();
     }
     let skill_to_show: Skill | null = null;
     for (let ii = 0; ii < skills.length; ++ii) {
