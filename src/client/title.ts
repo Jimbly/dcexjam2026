@@ -469,7 +469,7 @@ export function stateHighScores(dt: number): void {
 export function titleStartup(): void {
   crawlerCommStartup({
     lobby_state: titleInit,
-    title_func: (value: string) => `Crawler Demo | "${value}"`,
+    title_func: (value: string) => 'Egg Haven',
     chat_ui: chatUI(),
   });
 
