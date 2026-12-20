@@ -27,9 +27,49 @@ function toVec4(c: number): Vec4 {
 
 export const palette = palette_font.map(toVec4);
 
-export const palette_packed = new Float32Array(palette.length * 3);
-for (let ii = 0; ii < palette.length; ++ii) {
-  palette_packed[ii * 3] = palette[ii][0];
-  palette_packed[ii * 3 + 1] = palette[ii][1];
-  palette_packed[ii * 3 + 2] = palette[ii][2];
+function packedPalette(pal: number[]): Float32Array {
+  let ret = new Float32Array(4 * 3);
+  for (let ii = 0; ii < 4; ++ii) {
+    let c = vec4ColorFromIntColor(vec4(), pal[ii]);
+    ret[ii * 3] = c[0];
+    ret[ii * 3 + 1] = c[1];
+    ret[ii * 3 + 2] = c[2];
+  }
+  return ret;
 }
+
+export const palette_packed = packedPalette(palette_font);
+
+
+export const palette_variations = [
+  packedPalette([ // default
+    0x0D0F08FF,
+    0x00aaaaFF,
+    0xaa00aaFF,
+    0xffffffFF,
+  ]),
+  packedPalette([ // gameboy
+    0x081820FF,
+    0x88c070FF,
+    0x346856FF,
+    0xe0f8d0FF,
+  ]),
+  packedPalette([ // CGA #1H
+    0x000000FF,
+    0x55ff55ff,
+    0xff5555FF,
+    0xffff55FF,
+  ]),
+  packedPalette([ // CGA #1L
+    0x000000FF,
+    0x00aaaaff,
+    0xaa00aaFF,
+    0xaaaaaaFF,
+  ]),
+  packedPalette([ // CGA #1H
+    0x000000FF,
+    0x55ffffff,
+    0xff55ffFF,
+    0xffffffFF,
+  ]),
+];

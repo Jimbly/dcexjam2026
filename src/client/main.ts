@@ -38,7 +38,7 @@ import {
 } from './crawler_play.js';
 import { crawlerRenderSetLODBiasRange } from './crawler_render';
 import { FONT_HEIGHT, game_height, game_width } from './globals';
-import { palette, palette_packed } from './palette';
+import { palette, palette_packed, palette_variations } from './palette';
 import { playStartup } from './play';
 import { SOUND_DATA } from './sound_data';
 import { style_buttontext, style_buttontext_focused, style_white, style_white_shadow } from './styles';
@@ -95,7 +95,8 @@ export function doRepalette(): void {
         shader: 'repalette',
         params: {
           param: [1, 1],
-          pal: palette_packed,
+          pal_test: palette_packed,
+          pal_apply: palette_variations[settings.palchoice],
         },
       });
     });

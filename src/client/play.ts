@@ -250,6 +250,7 @@ declare module 'glov/client/settings' {
   export let ai_pause: 0 | 1; // TODO: move to ai.ts
   export let show_fps: 0 | 1;
   export let depixel: 0 | 1;
+  export let palchoice: number;
 }
 
 declare module 'glov/client/actions' {
@@ -2164,6 +2165,10 @@ settingsRegister({
         applyAtlasSwaps(); // eslint-disable-line @typescript-eslint/no-use-before-define
       }
     },
+  },
+  palchoice: {
+    default_value: 0,
+    type: cmd_parse.TYPE_INT,
   },
 });
 

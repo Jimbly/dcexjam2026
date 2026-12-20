@@ -27,7 +27,7 @@ import { bindUIOpen } from './uiaction_bind_ui';
 
 const { floor } = Math;
 
-const PAUSE_MENU_W = floor(160/346*game_width);
+const PAUSE_MENU_W = floor(220/346*game_width);
 let pause_menu: SimpleMenu;
 class PauseMenuAction extends UIAction {
   tick(): void {
@@ -69,6 +69,14 @@ class PauseMenuAction extends UIAction {
         uiActionClear();
         bindUIOpen();
       },
+    }, {
+      name: `Palette: ${[
+        'CGA #1 Default', 'GameBoy', 'CGA #0',
+        'CGA #1 Low', 'CGA #1 High',
+      ][settings.palchoice]}`,
+      cb: () => {
+        settingsSet('palchoice', (settings.palchoice + 1) % 5);
+      }
     }];
     // if (isLocal()) {
     //   items.push({

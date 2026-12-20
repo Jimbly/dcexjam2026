@@ -41,7 +41,6 @@ WRAP UP
 
 STRETCH
 * controller/hotkey display
-* palette switch option
 * golden egg joke at end
 * floppy read sounds
 * skill description text
