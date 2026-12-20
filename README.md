@@ -38,7 +38,6 @@ TODO
   * encounter image is a bunny
 
 WRAP UP
-* adjust border color
 
 STRETCH
 * controller/hotkey display

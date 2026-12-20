@@ -381,7 +381,6 @@ export function main(): void {
   v4copy(engine.border_clear_color, clear_color);
   v4copy(engine.border_color, clear_color);
   crawlerRenderSetUIClearColor(clear_color);
-  engine.setBorderClearColor([0.1, 0.1, 0.4, 1]);
 
   if (settings.filter === 0) {
     textureDefaultFilters(gl.NEAREST, gl.NEAREST);
