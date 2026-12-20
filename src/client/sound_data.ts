@@ -33,6 +33,24 @@ export const SOUND_DATA = {
   escape: 'escape',
   healpot: 'heal',
   skillpot: 'buff',
+  stairs: 'stairs',
+  footstep: [{
+    file: 'footstep1',
+    volume: 0.4,
+  }, {
+    file: 'footstep2',
+    volume: 0.4,
+  }, {
+    file: 'footstep3',
+    volume: 0.4,
+  }, {
+    file: 'footstep4',
+    volume: 0.4,
+  }, {
+    file: 'footstep5',
+    volume: 0.4,
+  }],
+  unlock: 'unlock',
 
   // TODO
   haste: 'buff',

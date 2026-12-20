@@ -41,7 +41,7 @@ import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals
 import { addItem, applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_POTS, maxElementalAffinity, xpToLevel } from './mechanics';
 import { msgClear, msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
-import { autosave, randInt, takeMonsterEgg } from './play';
+import { autosave, playSound, randInt, takeMonsterEgg } from './play';
 import { statusPush } from './status';
 import { showHighScores } from './title';
 import { ITEM_NAMES, USERKEYS } from './uiaction_inventory';
@@ -325,6 +325,7 @@ crawlerScriptRegisterEvent({
     let rot = parseRot(params[0]);
     let town_pos = myEnt().data.town_pos;
     let floor_target = town_pos[2];
+    playSound('stairs');
     api.floorAbsolute(floor_target, town_pos[0], town_pos[1], rot ?? undefined);
   },
 });
@@ -389,6 +390,7 @@ dialogRegister({
     if (!keyGet(`${param}_used`)) {
       keySet(`${param}_used`);
       let name = (USERKEYS as TSMap<string>)[param] || param;
+      playSound('unlock');
       msgPush('loot', `You use the [c=cyansh]${name}[/c] to unlock the door.`);
     }
   },

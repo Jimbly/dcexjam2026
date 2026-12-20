@@ -116,6 +116,7 @@ import {
 } from './crawler_render';
 import { CrawlerScriptAPIClient } from './crawler_script_api_client';
 import { crawlerOnScreenButton } from './crawler_ui';
+import { playSound } from './play';
 import { statusPush } from './status';
 
 const { PI, abs, cos, floor, max, min, random, round, sin } = Math;
@@ -1794,6 +1795,7 @@ export class CrawlerController {
   }
 
   floorDelta(delta: number, special_pos_key: string, keep_rot: boolean): void {
+    playSound('stairs');
     let floor_id = this.myEnt().data.floor;
     assert.equal(typeof floor_id, 'number');
     assert(floor_id + delta >= 0);
