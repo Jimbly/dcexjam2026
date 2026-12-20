@@ -72,4 +72,11 @@ export const palette_variations = [
     0xff55ffFF,
     0xffffffFF,
   ]),
+
+  packedPalette([ // temp golden
+    0x0D0F08FF,
+    0x00aaaaFF,
+    0xaa00aaFF,
+    0xffff00FF,
+  ]),
 ];

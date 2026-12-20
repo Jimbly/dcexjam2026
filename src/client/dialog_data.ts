@@ -39,6 +39,7 @@ import {
   entityManager,
 } from './entity_game_client';
 import { render_height, render_width, VIEWPORT_X0, VIEWPORT_Y0 } from './globals';
+import { palOverride } from './main';
 import { addItem, applyCharStats, battleStatsFromCharacter, ELEMENT_NAMES, MAX_POTS, maxElementalAffinity, xpToLevel } from './mechanics';
 import { msgClear, msgPush } from './message_log';
 import { MONSTERS, randomMonster } from './monsters';
@@ -721,6 +722,8 @@ dialogRegister({
     }
     if (keyGet('reward3') && !keyGet('reward3_placed')) {
       keySet('reward3_placed');
+      setTimeout(palOverride.bind(null, 5), 2300);
+      setTimeout(palOverride.bind(null, null), 3300);
       return dialog('sign', 'You place the idol fragment on the altar.  It begins to pulse and glow with a golden, err, maybe magenta... light.');
     }
   },

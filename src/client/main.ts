@@ -88,6 +88,11 @@ export function repaletteToggle(): void {
   }
 }
 
+let pal_override: number | null = null;
+export function palOverride(idx: number | null): void {
+  pal_override = idx;
+}
+
 export function doRepalette(): void {
   if (repalette_on) {
     effectsQueue(Z.REPALETTE, function () {
@@ -96,7 +101,7 @@ export function doRepalette(): void {
         params: {
           param: [1, 1],
           pal_test: palette_packed,
-          pal_apply: palette_variations[settings.palchoice],
+          pal_apply: palette_variations[pal_override === null ? settings.palchoice : pal_override],
         },
       });
     });

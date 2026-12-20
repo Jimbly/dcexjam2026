@@ -29,7 +29,6 @@ TODO
 
 STRETCH
 * controller/hotkey display
-* golden egg joke at end
 * floppy read sounds
 * skill description text
 * swap party / enemy sides on the battle screen
