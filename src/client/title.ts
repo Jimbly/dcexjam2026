@@ -2,6 +2,7 @@ import { actionEdge } from 'glov/client/actions';
 import { AnimationSequencer, animationSequencerCreate } from 'glov/client/animation';
 import { autoAtlas } from 'glov/client/autoatlas';
 import * as camera2d from 'glov/client/camera2d';
+import { platformGetID } from 'glov/client/client_config';
 import {
   DEBUG,
   debugDefineIsSet,
@@ -181,14 +182,17 @@ function title(dt: number): void {
     }
   }
 
-  chatUI().run({
-    hide: true,
-  });
+  if (false) {
+    // This is eating ENTER
+    chatUI().run({
+      hide: true,
+    });
+  }
 
   musicManager('title');
 
   let y = 40;
-  if ((ALLOW_ONLINE || DEBUG) && true) {
+  if ((ALLOW_ONLINE || DEBUG) && platformGetID() !== 'sdl' && false) {
     let next_y = account_ui.showLogin({
       x: camera2d.x0() + 10,
       y: 10,

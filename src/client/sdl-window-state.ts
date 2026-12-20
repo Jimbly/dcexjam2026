@@ -113,7 +113,7 @@ function fullyOnScreen(displays: Sdl.Video.Display[], rect: Rect): boolean {
 export function sdlWindowStateLoad(): { create_opts: SDLWindowCreateOpts; maximized: boolean } {
   let state = stateRead();
   if (!state) {
-    return { create_opts: { width: 1280, height: 720, fullscreen: !MODE_DEVELOPMENT }, maximized: false };
+    return { create_opts: { width: 1280, height: 800, fullscreen: !MODE_DEVELOPMENT }, maximized: false };
   }
   let displays = sdl.video.displays;
   let title_h = titleBarHeight(displays, state.x, state.y);

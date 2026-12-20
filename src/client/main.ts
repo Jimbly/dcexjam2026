@@ -211,7 +211,7 @@ export function main(): void {
     }
   }
 
-  if (engine.DEBUG || true) {
+  if (engine.DEBUG && platformGetID() !== 'sdl') {
     netInit({
       engine,
       cmd_parse,

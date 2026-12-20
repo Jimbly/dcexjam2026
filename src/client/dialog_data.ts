@@ -756,7 +756,7 @@ dialogRegister({
     if (keyGet('reward3_placed')) {
       return dialogPush({
         name: 'mayor',
-        text: 'That\'s it!  You\'ve done it!  Egg Haven is saved!',
+        text: 'That\'s it!  You\'ve done it!  Egghaven is saved!',
         buttons: [{
           label: 'YAY',
           cb: function () {

@@ -332,6 +332,7 @@ WSClient.prototype.connectAfterReady = function (for_reconnect) {
   path = `${path}?${getVersionUrlParams()}${
     for_reconnect && client.id && client.secret ? `&reconnect=${client.id}&secret=${client.secret}` : ''
   }${connect_url_params}`;
+  console.log('!!!', path);
   let socket = new WebSocket(path);
   socket.binaryType = 'arraybuffer';
   client.socket = socket;
