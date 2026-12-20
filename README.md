@@ -25,15 +25,7 @@ Zones Reference
     * 33: all L3
       * reward2, find key B2
 
-TESTING
-* Save #1 just entered final 2 floors in ruins
-
 TODO
-* megaboss - force low initial initiative, but hits insanely hard, require haste/slow/quick hit to beat at max level, counts as an event for score
-  * unlocked after winning game - put note in final screen
-  * door gives "Door is sealed by the power of [c=cyansh]POST-GAME CONTENT[/c]"
-  * sign "Beast of Ultimate Destruction sealed within.  DO NOT OPEN!"
-  * encounter image is a bunny
 
 STRETCH
 * controller/hotkey display

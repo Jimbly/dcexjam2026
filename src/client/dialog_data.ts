@@ -11,6 +11,7 @@ import {
   uiGetFont,
   uiTextHeight,
 } from 'glov/client/ui';
+import * as urlhash from 'glov/client/urlhash';
 import { TSMap, WithRequired } from 'glov/common/types';
 import { isInteger } from 'glov/common/util';
 import { dialogIconsRegister, parseRot } from '../common/crawler_events';
@@ -116,9 +117,9 @@ cmd_parse.register({
   }
 });
 
-function killEntWhereIStand(type_id: string): void {
+function killEntWhereIStand(type_id: string, pos?: JSVec2): void {
   let api = crawlerScriptAPI();
-  let ents = entitiesAt(api.pos, api.getFloor(), true);
+  let ents = entitiesAt(pos || api.pos, api.getFloor(), true);
   ents = ents.filter((ent) => {
     return ent.type_id === type_id;
   });
@@ -349,6 +350,9 @@ dialogIconsRegister({
   enc: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
     return onetimeEvent(true) ? 'icon_exclamation' : null;
   },
+  superboss: (param: string, script_api: CrawlerScriptAPI): CrawlerScriptEventMapIcon => {
+    return onetimeEvent(true) ? 'icon_exclamation' : null;
+  },
 });
 
 dialogRegister({
@@ -410,6 +414,24 @@ dialogRegister({
         }
       });
     }
+  },
+  autosave: function () {
+    autosave();
+  },
+  superboss: function () {
+    let event_pos = crawlerScriptAPI().pos.slice(0) as JSVec2;
+    msgClear();
+    combatStart('superboss', function (ran) {
+      if (ran) {
+        urlhash.go('');
+      } else {
+        crawlerController().forceMoveBackwards();
+        // killEntWhereIStand('beastofdestruction', event_pos);
+        if (onetimeEventForPos(event_pos[0], event_pos[1], false)) {
+          myEnt().data.event_count += 10;
+        }
+      }
+    });
   },
   danger: function () {
     dialogPush({

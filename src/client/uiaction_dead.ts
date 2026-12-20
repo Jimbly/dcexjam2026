@@ -7,6 +7,7 @@ import {
   uiGetFont,
   uiTextHeight,
 } from 'glov/client/ui';
+import * as urlhash from 'glov/client/urlhash';
 import {
   myEnt,
 } from './client_entities';
@@ -26,6 +27,11 @@ import {
 const { ceil, floor } = Math;
 
 class DeadAction extends UIAction {
+  was_superboss: boolean;
+  constructor(was_superboss: boolean) {
+    super();
+    this.was_superboss = was_superboss;
+  }
   tick(): void {
 
     crawlerController().setFadeOverride(0.75);
@@ -47,18 +53,22 @@ class DeadAction extends UIAction {
     if (buttonText({
       x: x + floor(w - button_w)/2, y: y + floor(h/2), z,
       w: button_w,
-      text: 'Awake in town',
+      text: this.was_superboss ? 'Return to Title' : 'Awake in town',
       auto_focus: true,
     })) {
-      let { party } = myEnt().data;
-      for (let ii = 0; ii < party.length; ++ii) {
-        let char = party[ii];
-        if (char && char.char_type === 'hero') {
-          char.hp = 1;
+      if (this.was_superboss) {
+        urlhash.go('');
+      } else {
+        let { party } = myEnt().data;
+        for (let ii = 0; ii < party.length; ++ii) {
+          let char = party[ii];
+          if (char && char.char_type === 'hero') {
+            char.hp = 1;
+          }
         }
+        crawlerController().goToFloor(10, 'stairs_in', 'respawn');
+        uiActionClear();
       }
-      crawlerController().goToFloor(10, 'stairs_in', 'respawn');
-      uiActionClear();
     }
 
     y += h / 2;
@@ -79,8 +89,8 @@ DeadAction.prototype.is_overlay_menu = true;
 DeadAction.prototype.is_fullscreen_ui = true;
 DeadAction.prototype.dim_music = 1;
 
-export function deadOpen(): void {
-  uiAction(new DeadAction());
+export function deadOpen(was_superboss: boolean): void {
+  uiAction(new DeadAction(was_superboss));
 }
 
 export function deadActive(): boolean {

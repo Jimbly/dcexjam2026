@@ -1339,8 +1339,12 @@ function stateCombat(dt: number): void {
   if (resolution && !anim) {
     let egglevel = -1;
     let eggguys: EntCombatStats[] = [];
+    let was_superboss = false;
     for (let ii = 0; ii < combat_state.enemies.length; ++ii) {
       let enemy = combat_state.enemies[ii];
+      if (enemy.monid === 'l6bossa') {
+        was_superboss = true;
+      }
       if (enemy.level > egglevel) {
         egglevel = enemy.level;
         eggguys = [enemy];
@@ -1358,17 +1362,19 @@ function stateCombat(dt: number): void {
       let { victories_per_floor, floor: floor_id } = myEnt().data;
       victories_per_floor[floor_id] = (victories_per_floor[floor_id] || 0) + 1;
       returnToPlay();
-      awardLoot({
-        level: min(eggguy.level, 4),
-        elem: eggguy.elem,
-        monid: eggguy.monid!,
-      });
+      if (!was_superboss) {
+        awardLoot({
+          level: min(eggguy.level, 4),
+          elem: eggguy.elem,
+          monid: eggguy.monid!,
+        });
+      }
       cb(false);
     } else {
       returnToPlay();
       if (resolution === 'lost') {
         playSound('fail');
-        deadOpen();
+        deadOpen(was_superboss);
       } else {
         playSound('escape');
         cb(true);
@@ -1600,6 +1606,12 @@ const ENCOUNTERS: TSMap<Encounter> = {
     text: 'A giant Eggidna and her brood guard this key.',
     monsters: ['l3bossd', 'l3d', 'l3d', 'l3d'],
   },
+  superboss: {
+    name: 'bunny',
+    text: 'He\'s got huge, sharp...\nEh...\nHe can leap about...\nLook at the bones!\n' +
+      '[c=magenta]NOTE: Game will NOT save upon defeat here.',
+    monsters: ['l6bossa'],
+  },
 };
 
 
@@ -1630,7 +1642,7 @@ function combatStartInternal(foe: string, callback?: (ran: boolean) => void): vo
       hp_max: mon_def.hp,
       sp: 0,
       sp_max: 0,
-      t: max(0, 2 + randInt(6) - mon_def.spd),
+      t: mon_def.id === 'l6bossa' ? 8 : max(0, 2 + randInt(6) - mon_def.spd),
       tiebreak: -1,
       attacking: false,
       defending: false,

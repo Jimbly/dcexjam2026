@@ -14,7 +14,7 @@ export type MonsterDef = BaseBattleStats & {
 };
 
 const MONSTER_HP = [
-  0, 10, 25, 40, 60, 90
+  0, 10, 25, 40, 60, 90, 120
 ];
 let bylevel: TSMap<number> = {};
 function push(
@@ -87,8 +87,14 @@ push(4, 'Meggaldon', 'tough', ELEMENT.ICE);  // l4c
 push(4, 'Egghoul', 'sharp', ELEMENT.DARK);  // l4d
 push(4, 'Dreggon', 'fast', ELEMENT.LIGHT);  // l4e
 push(4, 'Ritualara', 'boss', ELEMENT.LIGHT); // l4bossa
-push(4, 'Apothecary', 'boss', ELEMENT.FIRE); // l4bossb
+push(4, 'Apothecari', 'boss', ELEMENT.FIRE); // l4bossb
 push(5, 'Ritualaga', 'boss', ELEMENT.DARK); // l5bossa
+push(6, 'Vorpalegg', 'boss', ELEMENT.ICE, { // l6bossa
+  hp: 2000,
+  atk: 300,
+  def: 300,
+  spd: 1
+});
 
 export function randomMonster(level: number): number {
   let opts = [];

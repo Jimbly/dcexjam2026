@@ -1489,7 +1489,7 @@ function playCrawl(): void {
   //   controller.setMoveBlocker(moveBlockDead);
   // }
   if (!uiActionCurrent() && !dialogActive() && is_dead) {
-    deadOpen();
+    deadOpen(false);
   }
 
   let down = {
