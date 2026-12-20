@@ -51,8 +51,9 @@ Credits
 =======
 * https://free-images.com/display/st_peter_newenden.html
 * https://free-images.com/display/st_paulinus_church_3.html
-* Character set from: https://craftpix.net/product/halfling-characters-pixel-art/
+* Some characters from the set at: https://craftpix.net/product/halfling-characters-pixel-art/
 * Bitfantasy Font (modified): https://nimblebeastscollective.itch.io/nb-pixel-font-bundle https://www.pentacom.jp/pentacom/bitfontmaker2/gallery/?id=4095
 * https://craftpix.net/product/premium-game-icons-of-fantasy-bags-chests-pack-10/
 * https://opengameart.org/content/blood-of-the-last-dragon-original-sound-track
 * Some music (modified) from https://captaincoder.itch.io/limited-dc-jam-2025-assets
+* Some portraits from: https://tylerjwarren.itch.io/

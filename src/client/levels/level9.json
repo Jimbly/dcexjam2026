@@ -2703,16 +2703,7 @@
       ]
     }
   ],
-  "initial_entities": [
-    {
-      "type": "mayor",
-      "pos": [
-        8,
-        2,
-        3
-      ]
-    }
-  ],
+  "initial_entities": [],
   "state": {},
   "vstyle": "introtown",
   "seed": "32845502",
