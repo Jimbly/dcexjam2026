@@ -3,6 +3,9 @@ DCEXJam2026 - Theme: (Stone Egg Image)
 
 Dungeon Crawler Limited Jam 2026 Entry by Jimbly - "Egg Haven"
 
+* Play here: https://www.dashingstrike.com/LudumDare/DCEXJ2026
+* Itch.io page: https://dashingstrike.itch.io/egg-haven
+
 Zones Reference
   * Zone A - cave
     * 11: all L1
