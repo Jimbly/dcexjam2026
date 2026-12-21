@@ -1043,6 +1043,7 @@ function resolveCombat(): void {
   combat_state = null!;
 }
 
+let last_scroll = 0;
 function playerChoice(): void {
   let { active_player, chars, choosing_target, chose_target, choosing_target_skill } = combat_state;
   let x = 162 - 158;
@@ -1115,15 +1116,19 @@ function playerChoice(): void {
     let can_scroll_down = false;
     if (num_items > 4) {
       // need to scroll
-      let desired_scroll = 0;
-      if (choice_list.idx > 1) {
-        can_scroll_up = true;
-        desired_scroll = 11 * min(choice_list.idx - 1.5, num_items - 4);
+      if (autoResetSkippedFrames('choicelistscroll')) {
+        last_scroll = 0;
       }
-      if (choice_list.idx < skills.length - 1) {
-        can_scroll_down = true;
+      if (last_scroll < min(choice_list.idx - 2, skills.length - 2)) {
+        last_scroll = min(choice_list.idx - 2, skills.length - 2);
       }
-      choice_list.y -= round(blend('choicescroll', desired_scroll));
+      if (last_scroll > max(choice_list.idx - 1, 0)) {
+        last_scroll = max(choice_list.idx - 1, 0);
+      }
+      can_scroll_up = last_scroll > 0;
+      can_scroll_down = last_scroll < skills.length - 2;
+
+      choice_list.y -= round(blend('choicescroll', last_scroll * 11));
     }
 
     let skill_basic = skillGetBasic(char);
