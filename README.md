@@ -28,7 +28,6 @@ Zones Reference
 TODO
 
 STRETCH
-* controller/hotkey display
 * floppy read sounds
 * skill description text
 * swap party / enemy sides on the battle screen

@@ -239,6 +239,7 @@ import {
   style_white,
   style_white_shadow,
 } from './styles';
+import { fmthotkey } from './textutil';
 import { setScore } from './title';
 import { uiActionClear, uiActionCurrent, uiActionTick } from './uiaction';
 import { deadOpen } from './uiaction_dead';
@@ -1742,7 +1743,7 @@ function playCrawl(): void {
     if (choose_character_can_cancel) {
       if (buttonText({
         x: x + 22, y: y + floor(h * 3/5), z, w: w - 22*2,
-        text: '[c=hotkey]Esc[/c] CANCEL',
+        text: fmthotkey({ key: 'MENU_CANCEL', actions: ['cancel'] }),
         hotactions: ['cancel', 'party', 'order'],
         pad_focusable: false,
         markdown: true,
@@ -1804,13 +1805,13 @@ function playCrawl(): void {
       w: 214,
       h: game_height - 141 - 3,
     });
-    if (hudButton('[c=hotkey]P[/c]ARTY', 'party')) {
+    if (hudButton(fmthotkey({ key: 'MENU_PARTY', action: 'party' }), 'party')) {
       chooseCharacter('SELECT A CHARACTER', function (char_idx) {
         playSound('button_click');
         viewCharacter(char_idx);
       });
     }
-    if (hudButton('[c=hotkey]O[/c]RDER', 'order')) {
+    if (hudButton(fmthotkey({ key: 'MENU_ORDER', action: 'order' }), 'order')) {
       chooseCharacter('SELECT A CHARACTER', function (char_idx) {
         playSound('button_click');
         moveCharacter(char_idx);
@@ -1818,13 +1819,13 @@ function playCrawl(): void {
       choose_character_skip_first = true;
       choose_character_no_expand = true;
     }
-    if (hudButton('[c=hotkey]I[/c]TEMS', 'items')) {
+    if (hudButton(fmthotkey({ key: 'MENU_ITEMS', action: 'items' }), 'items')) {
       inventoryOpen();
     }
-    if (hudButton('[c=hotkey]M[/c]AP', 'map')) {
+    if (hudButton(fmthotkey({ key: 'MENU_MAP', action: 'map' }), 'map')) {
       mapViewToggle();
     }
-    if (hudButton('[c=hotkey]Esc[/c]\x03MENU', 'menu')) {
+    if (hudButton(fmthotkey({ key: 'MENU_MENU', action: 'menu' }), 'menu')) {
       up_edge.menu++;
     }
 

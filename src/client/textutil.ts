@@ -142,11 +142,11 @@ export function fmthotkey(param: {
   const he = disabled ? '' : '[/c]';
 
   function wrap(hotkey: string): string {
-    if (hotkey.includes('[img')) {
+    if (hotkey.includes('[img') || true) { // dcexjam26
       if (twolinewrap && str) {
         return splitTwoLine(`${hotkey} ${str}`);
       } else {
-        return str ? `${hotkey}${twoline ? '\n' : ' '}${str}` : hotkey;
+        return str ? `${hs}${hotkey}${he}${twoline ? '\n' : '\x03'}${str}` : hotkey; // dcexjam26
       }
     } else {
       if (twolinewrap && str) {

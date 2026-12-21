@@ -30,6 +30,7 @@ import {
   style_magenta,
   style_white_shadow,
 } from './styles';
+import { fmthotkey } from './textutil';
 import {
   uiAction,
   UIAction,
@@ -120,7 +121,7 @@ class ViewCharacterAction extends UIAction {
       y: y0 + h - uiButtonHeight() - 4,
       w: 80,
       z,
-      text: `[c=hotkey]Esc[/c] ${this.mode === 'char' ? 'CLOSE' : 'BACK'}`,
+      text: fmthotkey({ key: this.mode === 'char' ? 'MENU_CLOSE' : 'MENU_BACK', action: 'cancel' }),
       hotactions: ['cancel', 'party', ...(this.mode === 'char' ? [] : ['viewelem'] as const)],
       pad_focusable: false,
       markdown: true,

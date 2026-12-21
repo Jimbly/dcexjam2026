@@ -51,6 +51,7 @@ import {
   style_cyan_on_black,
   style_white_shadow,
 } from './styles';
+import { fmthotkey } from './textutil';
 import {
   uiAction,
   UIAction,
@@ -113,7 +114,7 @@ class InventoryAction extends UIAction {
       y: y0 + h - uiButtonHeight() - 4,
       w: 80,
       z,
-      text: '[c=hotkey]Esc[/c] CLOSE',
+      text: fmthotkey({ key: 'MENU_CLOSE', action: 'cancel' }),
       hotactions: ['cancel', 'items'],
       pad_focusable: false,
       markdown: true,

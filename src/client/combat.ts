@@ -74,6 +74,7 @@ import {
   style_white,
   style_white_shadow,
 } from './styles';
+import { fmthotkey } from './textutil';
 import { deadOpen } from './uiaction_dead';
 
 const { floor, max, min, round } = Math;
@@ -1088,7 +1089,7 @@ function playerChoice(): void {
       y += 11;
       if (buttonText({
         x, y, w,
-        text: '[c=hotkey]Esc[/c] CANCEL',
+        text: fmthotkey({ key: 'MENU_CANCEL', action: 'cancel' }),
         hotaction: 'cancel',
         pad_focusable: false,
         markdown: true,

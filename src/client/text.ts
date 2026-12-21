@@ -11,4 +11,12 @@ export const TEXT = {
   KEY_CLEARED: 'Used {PARAM1}',
   // KEY_ACQUIRED: 'Acquired key "{PARAM1}"',
   // KEY_CLEARED: 'Cleared key "{PARAM1}"',
+  MENU_PARTY: 'PARTY',
+  MENU_ORDER: 'ORDER',
+  MENU_ITEMS: 'ITEMS',
+  MENU_MAP: 'MAP',
+  MENU_MENU: 'MENU',
+  MENU_CANCEL: 'CANCEL',
+  MENU_CLOSE: 'CLOSE',
+  MENU_BACK: 'BACK',
 };
