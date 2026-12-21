@@ -1538,7 +1538,13 @@ const ENCOUNTERS: TSMap<Encounter> = {
   },
   f13bossb: {
     name: 'reward1boss',
-    text: 'You\'re too late, I\'ve already completed my part of the ritual!  You\'ll never stop my brethren!',
+    text: [
+      'You\'ll never stop us!',
+      'ACTUALY, I THINK I\'M ABOUT TO...',
+      'Well, you [c=cyansh]might[/c] defeat me, but I\'ve already completed my' +
+        ' part of the ritual!\n\nYou can\'t possibly stop my brethren too!',
+      'WE\'LL SEE ABOUT THAT...',
+    ],
     monsters: ['l3bossb'],
   },
   f13bossc: {
@@ -1548,7 +1554,8 @@ const ENCOUNTERS: TSMap<Encounter> = {
   },
   f22a: {
     name: 'chimera',
-    text: 'The monsters here are especially agitated.  Perhaps because someone crammed them into such a tiny room.',
+    text: 'The monsters here are especially agitated.\n\nPerhaps because some' +
+      ' sadistic dungeon designer crammed them into such a tiny room.',
     monsters: ['l4a', 'l3b', 'l3e'],
   },
   f22b: {
@@ -1561,7 +1568,7 @@ const ENCOUNTERS: TSMap<Encounter> = {
     text: [
       'You overhear one of the rebels tell another "After this tour of duty,' +
       ' I\'m finally going to marry my sweetheart!"',
-      'YOU DO REALIZE WE HAVE NO CHOICE BUT TO ATTACK YOU NOW',
+      'YOU DO REALIZE WE HAVE NO CHOICE BUT TO ATTACK YOU NOW...',
       'Aww, frak.  I was one day away from a promotion too!'
     ],
     monsters: ['l4d', 'l4b', 'l3b', 'l3c'],
@@ -1624,7 +1631,17 @@ const ENCOUNTERS: TSMap<Encounter> = {
   },
   f33bossa: {
     name: 'reward2boss',
-    text: 'Kill me if you want, I\'ve already done my part to unbind the [c=dead]Beast of Ultimate Destruction[/c]!',
+    text: [
+      'Kill me if you want, I\'ve already done my part.',
+      'WHAT ARE YOU DOING, EXACTLY?',
+      'You\'re trying to stop us, and you don\'t know?',
+      'YEAH, YOU JUST SEEMED KINDA EVIL.',
+      'Well, you seem kind of evil to me, perhaps we\'re the good guys and' +
+        ' you\'re just following the orders of a corrupt mayor?',
+      'HUH.  WELL, CONVINCE ME.',
+      'With my part done, we\'ve just about completely unbound the [c=dead]Beast of Ultimate Destruction[/c]!',
+      'OKAY, NEVERMIND...'
+    ],
     monsters: ['l4bossa'],
   },
   f33bossd: {
