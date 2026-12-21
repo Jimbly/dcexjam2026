@@ -1,3 +1,5 @@
+import { platformAdapterGet } from 'glov/client/engine';
+import { PlatformAdapter } from 'glov/client/platform-adapter';
 import { MenuItem } from 'glov/client/selection_box';
 import * as settings from 'glov/client/settings';
 import { settingsSet } from 'glov/client/settings';
@@ -79,6 +81,19 @@ class PauseMenuAction extends UIAction {
         settingsSet('palchoice', (settings.palchoice + 1) % 5);
       }
     }];
+    let platform_adapter: PlatformAdapter = platformAdapterGet();
+    if (platform_adapter.fscreenAvailable()) {
+      items.push({
+        name: platform_adapter.fscreenActive() ? 'Exit Fullscreen' : 'Enter Fullescreen',
+        cb: function () {
+          if (platform_adapter.fscreenActive()) {
+            platform_adapter.fscreenExit();
+          } else {
+            platform_adapter.fscreenEnter();
+          }
+        }
+      });
+    }
     // if (isLocal()) {
     //   items.push({
     //     name: 'Save game',
