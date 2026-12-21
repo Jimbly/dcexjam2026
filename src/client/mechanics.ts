@@ -131,7 +131,13 @@ const MIN_ATTRIB = {
   spd: -5,
 };
 
-function elementalAttack(elem: number | null, name: string, tier: number, targets_all: boolean): Optional<Skill, 'id'> {
+function elementalAttack(
+  elem: number | null,
+  name: string,
+  tier: number,
+  targets_all: boolean,
+  desc?: string
+): Optional<Skill, 'id'> {
   let value_flat = 5 + tier * 5;
   if (targets_all) {
     value_flat -= 5;
@@ -148,9 +154,11 @@ function elementalAttack(elem: number | null, name: string, tier: number, target
     value_flat,
     value_elem,
     elem,
-    desc: elem === null ?
+    desc: (elem === null ?
       `Deals NON-ELEMENTAL damage equal to ${value_flat}` :
-      `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} + ${ELEMENT_NAMES[elem]}&nbsp;Affinity&nbsp;/&nbsp;4`,
+      `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} +` +
+      ` ${ELEMENT_NAMES[elem]}&nbsp;Affinity&nbsp;/&nbsp;4`) +
+      (desc ? `\n\n[c=magenta]${desc}[/c]` : ''),
   };
 }
 const SKILLSpre = {
@@ -196,7 +204,8 @@ const SKILLSpre = {
   },
 
   firaga: elementalAttack(ELEMENT.FIRE, 'Firaga', 1, true),
-  magicmissile: elementalAttack(null, 'Magic Missal', 2, false),
+  magicmissile: elementalAttack(null, 'Magic Missal', 2, false,
+    'Throw a textbook at your foe.  Those things are heavy.'),
   fire1: elementalAttack(ELEMENT.FIRE, 'Fire I', 2.33, false),
   fire2: elementalAttack(ELEMENT.FIRE, 'Fire II', 3, false),
   meteor: elementalAttack(null, 'Meteo', 4.5, true),
