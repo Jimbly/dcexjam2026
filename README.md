@@ -28,7 +28,6 @@ Zones Reference
 TODO
 
 STRETCH
-* skill description text
 * swap party / enemy sides on the battle screen
 * switch action choice to be [F]ire (4)/[I]ce / etc and then skill list, so skills are always the same hotkeys?
 * more back and forth dialog in all later boss fights

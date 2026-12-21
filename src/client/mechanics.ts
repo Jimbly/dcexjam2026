@@ -137,7 +137,7 @@ function elementalAttack(elem: number | null, name: string, tier: number, target
     value_flat -= 5;
   }
   value_flat = round(value_flat);
-  let value_elem = 0.2;
+  let value_elem = 0.25;
   return {
     name,
     time: targets_all ? 10 : 8,
@@ -150,7 +150,7 @@ function elementalAttack(elem: number | null, name: string, tier: number, target
     elem,
     desc: elem === null ?
       `Deals NON-ELEMENTAL damage equal to ${value_flat}` :
-      `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} + ${ELEMENT_NAMES[elem]}&nbsp;Affinity&nbsp;/&nbsp;5`,
+      `Deals ${ELEMENT_NAMES[elem]} damage equal to ${value_flat} + ${ELEMENT_NAMES[elem]}&nbsp;Affinity&nbsp;/&nbsp;4`,
   };
 }
 const SKILLSpre = {
@@ -170,7 +170,8 @@ const SKILLSpre = {
     targets: 'enemies',
     effect: 'damage',
     value_scaled: 1,
-    desc: 'A quick hit dealing full attack damage in greatly reduced time to a single enemy.',
+    desc: 'A quick hit dealing full attack damage in greatly reduced time to a single' +
+      ' enemy.\n\n[c=magenta]And again!  And again!',
   },
   hasteall: {
     name: 'Hastega',
@@ -180,7 +181,8 @@ const SKILLSpre = {
     targets_all: true,
     effect: 'haste',
     value_flat: 3,
-    desc: 'Speed up all allies\' next action by 3[img=clock-cyan].',
+    desc: 'Speed up all allies\' next action by 3[img=clock-cyan].\n\n[c=magenta]"We' +
+      ' could all keep casting this all day!"[/c]',
   },
   hasteone: {
     name: 'Haste',
@@ -189,7 +191,8 @@ const SKILLSpre = {
     targets: 'chars',
     effect: 'haste',
     value_flat: 6,
-    desc: 'Speed up one ally\'s next action by 6[img=clock-cyan].',
+    desc: 'Speed up one ally\'s next action by 6[img=clock-cyan].\n\n[c=magenta]Literally' +
+      ' light a fire under them to get them moving quicker.',
   },
 
   firaga: elementalAttack(ELEMENT.FIRE, 'Firaga', 1, true),
@@ -213,7 +216,8 @@ const SKILLSpre = {
     targets_all: true,
     effect: 'haste',
     value_flat: -2,
-    desc: 'Slow down all enemies\'s next actions by 2[img=clock-cyan].',
+    desc: 'Slow down all enemies\'s next actions by 2[img=clock-cyan].\n\n[c=magenta]This' +
+      ' slight reprieve may be what you need to survive.[/c]',
   },
   slowone: {
     name: 'Stop',
@@ -222,7 +226,8 @@ const SKILLSpre = {
     targets: 'enemies',
     effect: 'haste',
     value_flat: -6,
-    desc: 'Slow down one enemy\'s next actions by 6[img=clock-cyan].',
+    desc: 'Slow down one enemy\'s next actions by 6[img=clock-cyan].\n\n[c=magenta]If' +
+      ' you try that again, I\'ll just do this again.[/c]',
   },
   cureone: {
     name: 'Cure I',
@@ -264,7 +269,8 @@ const SKILLSpre = {
     effect: 'buff',
     value_scaled: 0.5,
     attrib: 'def',
-    desc: 'Reduces the DEF of all enemies by half.',
+    desc: 'Reduces the DEF of all enemies by half.\n[c=magenta]Not a magical spell, but' +
+      ' simply a skill employing cutting insults to make a foe question their resolve.[/c]',
   },
   buffatkone: {
     name: 'Boost',
@@ -274,7 +280,7 @@ const SKILLSpre = {
     effect: 'buff',
     attrib: 'atk',
     value_scaled: 2,
-    desc: 'Doubles the ATK of one ally.',
+    desc: 'Doubles the ATK of one ally.\n\n[c=magenta]Training montage not included.[/c]',
   },
   buffatkall: {
     name: 'Encourage',
@@ -285,7 +291,7 @@ const SKILLSpre = {
     effect: 'buff',
     attrib: 'atk',
     value_flat: 10,
-    desc: 'Increases the ATK of all allies by 10.',
+    desc: 'Increases the ATK of all allies by 10.\n\n[c=magenta]Go team![/c]',
   },
   buffdefall: {
     name: 'Taunt',
@@ -296,7 +302,8 @@ const SKILLSpre = {
     effect: 'buff',
     attrib: 'def',
     value_flat: 10,
-    desc: 'Increases the DEF of all allies by 10.',
+    desc: 'Increases the DEF of all allies by 10.\n\n[c=magenta]Doesn\'t change' +
+      ' who the enemy attacks, just distracts them as they do it.[/c]',
   },
   buffdefone: {
     name: 'Guard',
@@ -306,7 +313,7 @@ const SKILLSpre = {
     effect: 'buff',
     attrib: 'def',
     value_scaled: 2,
-    desc: 'Doubles the DEF of one ally.',
+    desc: 'Doubles the DEF of one ally.\n\n[c=magenta]Who needs armor when you have friends?[/c]',
   },
   debuffatkone: {
     name: 'Weaken',
@@ -316,7 +323,8 @@ const SKILLSpre = {
     effect: 'buff',
     attrib: 'atk',
     value_scaled: 0.5,
-    desc: 'Reduces the ATK of an enemy by half',
+    desc: 'Reduces the ATK of an enemy by half.\n\n[c=magenta]Employs the power' +
+      ' of hypnosis to convince the foe they are weaker than they are.[/c]',
   },
 
   mkfire: {
@@ -326,7 +334,8 @@ const SKILLSpre = {
     targets: 'enemies',
     effect: 'elem',
     elem: ELEMENT.FIRE,
-    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.FIRE]}.`,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.FIRE]}` +
+      '\n\n[c=magenta]...by setting them on fire.[/c]',
   },
   mkice: {
     name: 'Enice',
@@ -335,7 +344,8 @@ const SKILLSpre = {
     targets: 'enemies',
     effect: 'elem',
     elem: ELEMENT.ICE,
-    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.ICE]}.`,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.ICE]}` +
+      '\n\n[c=magenta]...by freezing their bank accounts.[/c]',
   },
   mklight: {
     name: 'Enlight',
@@ -344,7 +354,8 @@ const SKILLSpre = {
     targets: 'enemies',
     effect: 'elem',
     elem: ELEMENT.LIGHT,
-    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.LIGHT]}.`,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.LIGHT]}` +
+      '\n\n[c=magenta]...by showing them the light of true faith.',
   },
   mkdark: {
     name: 'Endark',
@@ -353,7 +364,8 @@ const SKILLSpre = {
     targets: 'enemies',
     effect: 'elem',
     elem: ELEMENT.DARK,
-    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.DARK]}.`,
+    desc: `Changes an enemy's elemental affinity to ${ELEMENT_NAMES[ELEMENT.DARK]}.` +
+      '\n\n[c=magenta]Who turned out the lights?[/c]',
   },
 } satisfies TSMap<Optional<Skill, 'id'>>;
 export type SkillID = keyof typeof SKILLSpre;
