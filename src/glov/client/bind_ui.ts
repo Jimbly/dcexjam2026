@@ -241,7 +241,7 @@ function modToString(bindtype: BindType, modifiers: number, images: boolean): st
         if (name) {
           if (images) {
             let img = name.toLowerCase();
-            if (autoAtlasContains('gamepad', img)) {
+            if (autoAtlasContains('gamepad-11px', img)) {
               name = `[img=${img}]`;
             } else {
               name = formatKeyName(name);
@@ -630,8 +630,8 @@ export function bindUIStartup(): void {
     base_binds[bindToString(bind)] = bind;
   }
 
-  markdownImageRegisterAutoAtlas('gamepad');
-  autoAtlas('gamepad', 'a'); // start it loading
+  markdownImageRegisterAutoAtlas('gamepad-11px');
+  autoAtlas('gamepad-11px', 'a'); // start it loading
 
   user_binds = localStorageGetJSON<UserBinds>('binds', {});
 
@@ -691,13 +691,20 @@ function keyLocalName(key: ValidKey): string | undefined {
 
 let cur_icon_set: ControllerIcons = 'xbox';
 const ATLAS_BY_CONTROLLER: Record<ControllerIcons, string> = {
-  auto: 'gamepad', // never used
-  xbox: 'gamepad',
-  xboxone: 'gamepad-xboxone',
-  ps4: 'gamepad-ps4',
-  ps5: 'gamepad-ps5',
-  switch: 'gamepad-switch',
-  steamdeck: 'gamepad-steamdeck',
+  // auto: 'gamepad', // never used
+  // xbox: 'gamepad',
+  // xboxone: 'gamepad-xboxone',
+  // ps4: 'gamepad-ps4',
+  // ps5: 'gamepad-ps5',
+  // switch: 'gamepad-switch',
+  // steamdeck: 'gamepad-steamdeck',
+  auto: 'gamepad-11px',
+  xbox: 'gamepad-11px',
+  xboxone: 'gamepad-11px',
+  ps4: 'gamepad-11px',
+  ps5: 'gamepad-11px',
+  switch: 'gamepad-11px',
+  steamdeck: 'gamepad-11px',
 };
 
 export function bindLocalName(bind: {
@@ -732,12 +739,12 @@ export function bindLocalName(bind: {
       }
       if (new_set !== cur_icon_set) {
         cur_icon_set = new_set;
-        autoAtlasSwap('gamepad', ATLAS_BY_CONTROLLER[new_set]);
+        autoAtlasSwap('gamepad-11px', ATLAS_BY_CONTROLLER[new_set]);
       }
     }
     let main_name;
     let img = bind.key.toLowerCase();
-    if (autoAtlasContains('gamepad', img)) {
+    if (autoAtlasContains('gamepad-11px', img)) {
       main_name = `[img=${img}]`;
     } else {
       main_name = formatKeyName(bind.key);
@@ -1011,7 +1018,7 @@ export function bindUIRun(opts: UIBox & {
   const avail_w = w - pad * (binds_per_row + 1) - label_w - (tiny_add_new ? bind_remove_w + pad : 0);
   let bind_button_w = max(row_h, (avail_w / binds_per_row) - bind_remove_w);
 
-  if (bind_ui_state.page === 'controller') {
+  if (bind_ui_state.page === 'controller' && 0) { // dcexjam26
     x = 0;
     font.draw({
       style: label_style,
