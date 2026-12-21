@@ -685,7 +685,7 @@ dialogRegister({
           assert(char);
           char.unhatched = false;
           let hatchery_up = false;
-          let eff_egg_level = char.level < 3 ? char.level : char.level === 4 ? 3 : 4;
+          let eff_egg_level = char.level <= 3 ? char.level : char.level === 4 ? 3 : 4;
           if (eff_egg_level > new_egg_level) {
             hatchery_up = true;
             myEnt().data.new_egg_level = eff_egg_level;
