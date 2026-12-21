@@ -2,7 +2,7 @@ import { actionEdge } from 'glov/client/actions';
 import { AnimationSequencer, animationSequencerCreate } from 'glov/client/animation';
 import { autoAtlas } from 'glov/client/autoatlas';
 import * as camera2d from 'glov/client/camera2d';
-import { platformGetID } from 'glov/client/client_config';
+import { getAbilityExit, platformGetID } from 'glov/client/client_config';
 import {
   DEBUG,
   debugDefineIsSet,
@@ -293,6 +293,20 @@ function title(dt: number): void {
     text: 'View High Scores',
   })) {
     showHighScores();
+  }
+
+  if (getAbilityExit()) {
+    button_w = 100;
+    if (buttonText({
+      font_style_normal: style_buttontext_on_cyan,
+      x: 2,
+      w: button_w,
+      y: game_height - uiButtonHeight() - 2,
+      sound_button: null,
+      text: 'Exit to DOS',
+    })) {
+      window.close();
+    }
   }
 }
 

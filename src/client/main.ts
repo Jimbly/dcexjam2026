@@ -61,7 +61,8 @@ Z.DIALOG = 140;
 Z.STATUS = 160;
 Z.CHAT_FOCUSED = 200;
 Z.FLOATERS = 250;
-Z.REPALETTE = 99999;
+Z.REPALETTE = 9800;
+Z.TRANSITION_FINAL = 9900;
 
 let font_tiny: Font;
 
@@ -326,6 +327,9 @@ export function main(): void {
     xpad: 3,
   });
   let font = { info: font_info, texture: 'font/dcexj26' };
+  if (platformGetID() === 'sdl') {
+    use_fbos = 1; // not working without them after a resize for some reason
+  }
   settingsPush({
     'use_fbos': use_fbos, // If needed for our effects
   });

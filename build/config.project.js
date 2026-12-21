@@ -3,6 +3,7 @@ const gb = require('glov-build');
 const nodeSDL = require('./sdl-build');
 const textureIndex = require('./texture-index.js');
 const yamlproc = require('./yamlproc.js');
+const zip = require('./zip.js');
 
 module.exports = function (config) {
   config.extra_index.push({
@@ -85,8 +86,8 @@ module.exports = function (config) {
 
   // SDL native app support
   nodeSDL(config, {
-    exe_name: 'sdltest',
-    company_name: 'Company Name',
+    exe_name: 'EggHaven',
+    company_name: 'Dashing Strike',
     native_mappings: [
       ['node_modules/alphafix/prebuilds', 'native/alphafix'],
       ['node_modules/console-api/prebuilds', 'native/console-api'],
@@ -110,4 +111,33 @@ module.exports = function (config) {
   });
   config.client_png.push('texture-index:**');
   config.client_png.push(...indexed_atlases.map((a) => `client_autoatlas:!client/img/atlas_${a}.png`));
+
+  gb.task({
+    name: 'itchnative-prep',
+    input: [
+      'sdlpackage-prod:dist/**/*',
+    ],
+    type: gb.SINGLE,
+    func: function (job, done) {
+      let file = job.getFile();
+      let { relative, contents } = file;
+      relative = relative.replace(/^dist[/\\]?/, '');
+      job.out({
+        relative,
+        contents,
+      });
+      done();
+    }
+  });
+  gb.task({
+    name: 'itchnative-zip',
+    input: [
+      'itchnative-prep:**',
+    ],
+    target: 'prod',
+    ...zip({
+      name: 'client/itchnative.zip',
+    }),
+  });
+
 };

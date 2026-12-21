@@ -93,10 +93,9 @@ function shutdownAnimStart(is_test: boolean): void {
     registered_pre_tick = true;
   }
   let init = true;
-  // QP2ATODO: hook this playUISound('power_down');
   function tickFunc(): void {
     if (init) {
-      transition.queue(Z.TRANSITION_FINAL, shutdownAnimFunc.bind(null, 250, is_test));
+      transition.queue(100000, shutdownAnimFunc.bind(null, 250, is_test));
       init = false;
     }
     if (doing_shutdown) {
@@ -116,6 +115,7 @@ export function sdlShutdownBeforeClose(): void {
     sdlEventQueue(onCloseRequested);
   } else {
     if (doing_shutdown) {
+      sdlEventQueue(onCloseRequested);
       return;
     }
     doing_shutdown = true;
