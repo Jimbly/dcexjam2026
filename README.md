@@ -29,9 +29,9 @@ TODO
 
 STRETCH
 * swap party / enemy sides on the battle screen
-* switch action choice to be [F]ire (4)/[I]ce / etc and then skill list, so skills are always the same hotkeys?
 * more back and forth dialog in all later boss fights
 * SDL native build push to itch
+* switch action choice to be [F]ire (4)/[I]ce / etc and then skill list, so skills are always the same hotkeys?
 
 Graphics/level polish
 * use hextiles in more places (ceiling/floor in cellar? and ruins basement?)

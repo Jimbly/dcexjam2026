@@ -17,6 +17,7 @@ import {
   game_width,
 } from './globals';
 import { queueTransition } from './play';
+import { setScore } from './title';
 import {
   uiAction,
   UIAction,
@@ -91,6 +92,7 @@ class PauseMenuAction extends UIAction {
     items.push({
       name: isOnline() ? 'Return to Title' : 'Save and Exit',
       cb: function () {
+        setScore();
         if (!isOnline()) {
           crawlerSaveGame('auto');
         }
