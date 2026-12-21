@@ -62,6 +62,8 @@ import {
   style_white,
   style_white_shadow,
 } from './styles';
+import { uiActionClear, uiActionTick } from './uiaction';
+import { pauseMenuOpen } from './uiaction_pause_menu';
 
 let score_system: ScoreSystem<Score>;
 
@@ -155,6 +157,8 @@ function title(dt: number): void {
 
   stateTitleInit();
   spotSetNavtype(SPOT_NAVTYPE_EXTENDED);
+
+  uiActionTick(dt);
 
   if (title_frame === 0) {
     drawRect(0, 0, game_width, game_height, 1, palette[0]);
@@ -295,24 +299,36 @@ function title(dt: number): void {
     showHighScores();
   }
 
+  button_w = 100;
+  y = game_height - uiButtonHeight() - 2;
   if (getAbilityExit()) {
-    button_w = 100;
     if (buttonText({
       font_style_normal: style_buttontext_on_cyan,
       x: 2,
       w: button_w,
-      y: game_height - uiButtonHeight() - 2,
+      y,
       sound_button: null,
       text: 'Exit to DOS',
     })) {
       window.close();
     }
   }
+  if (buttonText({
+    font_style_normal: style_buttontext_on_cyan,
+    x: game_width - button_w - 2,
+    w: button_w,
+    y,
+    sound_button: null,
+    text: 'Settings',
+  })) {
+    pauseMenuOpen(true);
+  }
 }
 
 export function titleInit(dt: number): void {
   account_ui = account_ui || createAccountUI();
   localStorageCachedInit();
+  uiActionClear();
   setState(title);
   title(dt);
 

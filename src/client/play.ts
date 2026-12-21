@@ -1864,7 +1864,7 @@ function playCrawl(): void {
         uiActionClear();
       }
     } else {
-      pauseMenuOpen();
+      pauseMenuOpen(false);
     }
   }
 

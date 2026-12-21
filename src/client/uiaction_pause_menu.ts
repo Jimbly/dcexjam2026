@@ -30,6 +30,8 @@ import { bindUIOpen } from './uiaction_bind_ui';
 
 const { floor } = Math;
 
+let pause_menu_is_title = true;
+
 const PAUSE_MENU_W = floor(220/346*game_width);
 let pause_menu: SimpleMenu;
 class PauseMenuAction extends UIAction {
@@ -50,9 +52,12 @@ class PauseMenuAction extends UIAction {
       });
     }
     let items: MenuItem[] = [{
-      name: 'Return to game',
+      name: pause_menu_is_title ? 'Return to Title' : 'Return to game',
       cb: function () {
         uiActionClear();
+        if (pause_menu_is_title) {
+          queueTransition();
+        }
       },
     }, {
       name: 'SFX',
@@ -94,36 +99,38 @@ class PauseMenuAction extends UIAction {
         }
       });
     }
-    // if (isLocal()) {
-    //   items.push({
-    //     name: 'Save game',
-    //     cb: function () {
-    //       crawlerSaveGame('manual');
-    //       statusPush('Game saved.');
-    //       uiActionClear();
-    //     },
-    //   });
-    // }
-    items.push({
-      name: isOnline() ? 'Return to Title' : 'Save and Exit',
-      cb: function () {
-        setScore();
-        if (!isOnline()) {
-          crawlerSaveGame('auto');
-        }
-        urlhash.go('');
-        queueTransition();
-      },
-    });
-    // if (isLocal()) {
-    //   items.push({
-    //     name: 'Exit without saving',
-    //     cb: function () {
-    //       urlhash.go('');
-    //       queueTransition();
-    //     },
-    //   });
-    // }
+    if (!pause_menu_is_title) {
+      // if (isLocal()) {
+      //   items.push({
+      //     name: 'Save game',
+      //     cb: function () {
+      //       crawlerSaveGame('manual');
+      //       statusPush('Game saved.');
+      //       uiActionClear();
+      //     },
+      //   });
+      // }
+      items.push({
+        name: isOnline() ? 'Return to Title' : 'Save and Exit',
+        cb: function () {
+          setScore();
+          if (!isOnline()) {
+            crawlerSaveGame('auto');
+          }
+          urlhash.go('');
+          queueTransition();
+        },
+      });
+      // if (isLocal()) {
+      //   items.push({
+      //     name: 'Exit without saving',
+      //     cb: function () {
+      //       urlhash.go('');
+      //       queueTransition();
+      //     },
+      //   });
+      // }
+    }
 
     let volume_item = items[1];
     volume_item.value = settings.volume_sound;
@@ -146,7 +153,10 @@ class PauseMenuAction extends UIAction {
 PauseMenuAction.prototype.name = 'PauseMenu';
 PauseMenuAction.prototype.is_overlay_menu = true;
 
-export function pauseMenuOpen(): void {
+export function pauseMenuOpen(is_title?: boolean): void {
+  if (is_title !== undefined) {
+    pause_menu_is_title = is_title;
+  }
   // In case they're about to exit
   crawlerSavePlayTime('manual');
   crawlerSavePlayTime('auto');
