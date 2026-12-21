@@ -325,7 +325,7 @@ function drawPartyList(): void {
   if (choosing_target_team !== 'chars') {
     choosing_target = false;
   }
-  let x0 = 162;
+  let x0 = 162 - 158;
   let y = 29;
   let columns: [string, number, number][] = [
     ['', 12, 1],
@@ -517,7 +517,7 @@ function drawEnemyList(): void {
   if (choosing_target_team !== 'enemies') {
     choosing_target = false;
   }
-  let x0 = 5;
+  let x0 = 5 + 158;
   let y = 30;
 
   let cw = [
@@ -1045,9 +1045,9 @@ function resolveCombat(): void {
 
 function playerChoice(): void {
   let { active_player, chars, choosing_target, chose_target, choosing_target_skill } = combat_state;
-  let x = 162;
+  let x = 162 - 158;
   let y = 92;
-  let w = game_width - 4 - x;
+  let w = game_width - 4 - 162;
   let char = chars[active_player];
   assert(char);
   let { party } = myEnt().data;
