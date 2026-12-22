@@ -93,7 +93,7 @@ function musicCycle(key: MusicKey | null): string | null {
     if (cycle_idx === -1) {
       do {
         cycle_idx = floor(random() * list.length);
-      } while (list[cycle_idx] === last_played_track);
+      } while (list[cycle_idx] === last_played_track && list.length > 1);
       last_played_track = list[cycle_idx];
       console.log(`Playing new track "${list[cycle_idx]}"`);
     } else {
