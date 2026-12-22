@@ -737,6 +737,7 @@ function drawTurnOrder(): void {
       eff_order[idx] = last;
       last = thisone;
       idx++;
+      assert(idx < 40);
     }
     eff_order[idx] = last;
   }
@@ -779,6 +780,7 @@ function drawTurnOrder(): void {
       tick('tick-one');
       --dt;
       while (dt) {
+        assert(dt >0);
         tick('tick-plusone');
         --dt;
       }
@@ -879,8 +881,10 @@ function startMonsterAttack(idx: number): void {
   let enemy = enemies[idx];
   enemy.attacking = true;
   let target_idx;
+  let loops = 0;
   do {
     target_idx = randInt(chars.length);
+    assert(++loops < 10000);
   } while (!chars[target_idx] || !chars[target_idx]!.hp);
   let target = chars[target_idx];
   assert(target);
